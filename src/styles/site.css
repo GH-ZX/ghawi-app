@@ -276,7 +276,6 @@ body { overflow-x: clip; }
 .project__links { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* more on GitHub */
-.more { margin-top: 64px; }
 .more__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .more__head h3 { font-size: 20px; font-weight: 800; }
 .repo__name { font-family: var(--font-mono); font-size: 14px; font-weight: 600; direction: ltr; unicode-bidi: isolate; }
@@ -745,9 +744,6 @@ body { overflow-x: clip; }
   .principle p { display: none; }
   .botcase__phone--main { width: min(230px, 58%); }
 }
-
-/* More on GitHub: one row, the account itself */
-.more__github { border-radius: 22px; background: var(--surface); border: 1px solid var(--line); }
 
 /* Pricing: "quote within 24 h" once, under the section title. */
 .plans__quote { display: inline-flex; align-items: center; gap: 6px; }

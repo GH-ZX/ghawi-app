@@ -4,7 +4,6 @@ import {
   BellIcon,
   BotIcon,
   CardIcon,
-  ChannelMark,
   ChevronIcon,
   CloudIcon,
   CodeIcon,
@@ -218,28 +217,8 @@ export function Work({ ctx }: { ctx: PageContext }) {
           ))}
         </div>
 
-        <More t={t} githubUrl={ctx.urls.github} handle={ctx.profile.github} />
       </div>
     </section>
-  );
-}
-
-/** No repository list: one link to the GitHub account, for anyone who wants to look. */
-function More({ t, githubUrl, handle }: { t: Dictionary; githubUrl: string; handle: string }) {
-  return (
-    <div className="more" data-reveal>
-      <a className="list-row more__github" href={githubUrl} target="_blank" rel="noopener noreferrer" data-track="github">
-        <ChannelMark id="github" />
-        <span className="list-row__main">
-          <span className="list-row__title">{t.more.title}</span>
-          <span className="list-row__meta">
-            <bdi>github.com/{handle}</bdi>
-          </span>
-        </span>
-        <ChevronIcon className="list-row__chev" />
-        <span className="sr-only"> {t.ui.newTab}</span>
-      </a>
-    </div>
   );
 }
 

@@ -20,7 +20,7 @@ const GROUPS: Group[] = [
   { id: "hero", label: "Hero", keys: ["hero"], note: "The first screen. The badge colour is under Basics → Availability." },
   { id: "work", label: "Work · GH Store", keys: ["work", "store"] },
   { id: "bot", label: "Work · client bot", keys: ["bot"] },
-  { id: "projects", label: "Work · other", keys: ["projects", "more"] },
+  { id: "projects", label: "Work · other", keys: ["projects"] },
   { id: "testimonials", label: "Testimonials", keys: ["testimonials"], note: "The section appears once there is at least one quote with a name." },
   { id: "services", label: "Services", keys: ["services"] },
   { id: "pricing", label: "Pricing", keys: ["pricing"], note: "Leave a price empty and the section shows the quote line once, under its title." },

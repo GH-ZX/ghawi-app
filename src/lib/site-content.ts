@@ -108,6 +108,17 @@ function sanitizeSettings(input: unknown): Settings {
   };
 }
 
+/** A link to one GitHub repository (github.com/<owner>/<repo>), not to the account itself. */
+export const isRepoUrl = (url: string) => /^https?:\/\/(www\.)?github\.com\/[^/?#]+\/[^/?#]+/i.test(url.trim());
+
+/**
+ * The CV lists live products, never repositories: a project that links to a
+ * GitHub repo is dropped, even from a copy the CV builder saved before.
+ */
+function withoutRepoProjects(dict: Dictionary): Dictionary {
+  return { ...dict, cv: { ...dict.cv, projects: dict.cv.projects.filter((project) => !isRepoUrl(project.url)) } };
+}
+
 export function sanitizeContent(input: unknown): SiteContent {
   const raw = isPlain(input) ? input : {};
   const profile = shape(DEFAULT_CONTENT.profile, raw.profile, "profile");
@@ -120,8 +131,8 @@ export function sanitizeContent(input: unknown): SiteContent {
     },
     links: shape(DEFAULT_CONTENT.links, raw.links, "links"),
     settings: sanitizeSettings(raw.settings),
-    en: shape(DEFAULT_CONTENT.en, raw.en, ""),
-    ar: shape(DEFAULT_CONTENT.ar, raw.ar, ""),
+    en: withoutRepoProjects(shape(DEFAULT_CONTENT.en, raw.en, "")),
+    ar: withoutRepoProjects(shape(DEFAULT_CONTENT.ar, raw.ar, "")),
   };
 }
 
