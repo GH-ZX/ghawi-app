@@ -23,6 +23,11 @@ export type HomeService = {
   href: string;
   /** Other pages of the same service. */
   more?: HomeLink[];
+  /**
+   * How the status dot is found: "self" for a service this Worker serves (if the page loaded, the Worker
+   * is up, so only its database is checked), or the URL to ask for any other service.
+   */
+  check: "self" | string;
 };
 
 export const HOME_SERVICES: HomeService[] = [
@@ -32,12 +37,14 @@ export const HOME_SERVICES: HomeService[] = [
     icon: "globe",
     href: "https://ghawi.app",
     more: [{ label: "Arabic", href: "https://ghawi.app/ar" }],
+    check: "self",
   },
   {
     name: "Admin",
     about: "Contact inbox, site content, theme and stats. The wedding invitation is under Other.",
     icon: "chip",
     href: "https://ghawi.app/admin",
+    check: "self",
   },
   {
     name: "boti",
@@ -45,6 +52,7 @@ export const HOME_SERVICES: HomeService[] = [
     icon: "bot",
     href: "https://boti.ghawi.app",
     more: [{ label: "Repo", href: "https://github.com/GH-ZX/boti" }],
+    check: "self",
   },
   {
     name: "Stori",
@@ -55,6 +63,7 @@ export const HOME_SERVICES: HomeService[] = [
       { label: "Showcase", href: "https://stori.ghawi.app" },
       { label: "Repo", href: "https://github.com/GH-ZX/stori" },
     ],
+    check: "https://stori.ghawi.app",
   },
   {
     name: "GH-Cash",
@@ -65,6 +74,7 @@ export const HOME_SERVICES: HomeService[] = [
       { label: "Site", href: GH_CASH_URL },
       { label: "Docs", href: `${GH_CASH_URL}/docs` },
     ],
+    check: GH_CASH_URL,
   },
   {
     name: "GH net",
@@ -75,6 +85,7 @@ export const HOME_SERVICES: HomeService[] = [
       { label: "Bridge", href: "https://net.ghawi.app/connect" },
       { label: "Repo", href: "https://github.com/GH-ZX/ghawi-net" },
     ],
+    check: "https://net.ghawi.app",
   },
   {
     name: "CV",
@@ -85,6 +96,7 @@ export const HOME_SERVICES: HomeService[] = [
       { label: "Arabic", href: "https://cv.ghawi.app/ar" },
       { label: "Builder", href: "https://cv.ghawi.app/edit" },
     ],
+    check: "self",
   },
   {
     name: "Invitation",
@@ -92,5 +104,6 @@ export const HOME_SERVICES: HomeService[] = [
     icon: "spark",
     href: "https://invite.ghawi.app",
     more: [{ label: "Settings", href: "https://ghawi.app/admin/other" }],
+    check: "self",
   },
 ];

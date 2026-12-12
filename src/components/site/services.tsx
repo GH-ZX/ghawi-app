@@ -20,18 +20,14 @@ export function Services({ ctx }: { ctx: PageContext }) {
               <span className="service__icon" aria-hidden="true">
                 <ServiceIcon name={item.icon} />
               </span>
-              <h3>{item.title}</h3>
+              {/* The title leads to the work that proves it; no extra "see an example" line. */}
+              <h3>{item.proof ? <a href={item.proof} className="service__proof">{item.title}</a> : item.title}</h3>
               <p>{item.body}</p>
               <div className="service__links">
                 <a href="#contact" className="service__cta" data-topic={item.topic} data-track={`service-${item.topic || "contact"}`}>
                   {services.cta}
                   <ArrowIcon size={15} />
                 </a>
-                {item.proof ? (
-                  <a href={item.proof} className="service__proof">
-                    {services.proof}
-                  </a>
-                ) : null}
               </div>
             </li>
           ))}

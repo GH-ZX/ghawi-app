@@ -6,6 +6,7 @@ import { TopicLink } from "./work";
 export function Pricing({ ctx }: { ctx: PageContext }) {
   const { pricing } = ctx.t;
   if (!pricing.items.length) return null;
+  const unpriced = pricing.items.some((plan) => !plan.price);
 
   return (
     <section id="pricing" className="section" aria-labelledby="pricing-title">
@@ -16,6 +17,12 @@ export function Pricing({ ctx }: { ctx: PageContext }) {
             {pricing.title}
           </h2>
           {pricing.lead ? <p className="section__lead">{pricing.lead}</p> : null}
+          {unpriced && pricing.quote ? (
+            <span className="badge badge--soft plans__quote">
+              <ClockIcon size={14} />
+              {pricing.quote}
+            </span>
+          ) : null}
         </header>
         <ul className="plans">
           {pricing.items.map((plan) => (
@@ -24,16 +31,13 @@ export function Pricing({ ctx }: { ctx: PageContext }) {
                 <h3>{plan.name}</h3>
                 {plan.featured && pricing.featured ? <span className="badge">{pricing.featured}</span> : null}
               </div>
-              <p className="plan__price">
-                {plan.price ? (
-                  <>
-                    <span className="plan__from">{pricing.from}</span>
-                    <strong className="num">{plan.price}</strong>
-                  </>
-                ) : (
-                  <strong className="plan__quote">{pricing.quote}</strong>
-                )}
-              </p>
+              {/* No price: the section says "quote within 24 h" once, not on every card. */}
+              {plan.price ? (
+                <p className="plan__price">
+                  <span className="plan__from">{pricing.from}</span>
+                  <strong className="num">{plan.price}</strong>
+                </p>
+              ) : null}
               {plan.timeline ? (
                 <p className="plan__time">
                   <ClockIcon size={15} />

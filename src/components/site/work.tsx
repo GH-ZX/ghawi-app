@@ -5,7 +5,6 @@ import {
   BotIcon,
   CardIcon,
   ChannelMark,
-  CheckIcon,
   ChevronIcon,
   CloudIcon,
   CodeIcon,
@@ -202,7 +201,6 @@ export function Work({ ctx }: { ctx: PageContext }) {
                     <div>
                       <h4>{principle.title}</h4>
                       <p>{principle.body}</p>
-                      {principle.tech ? <p className="principle__tech">{principle.tech}</p> : null}
                     </div>
                   </li>
                 );
@@ -260,15 +258,8 @@ function ProjectCard({ project, locale, newTab, caseLabel }: { project: Project;
         <h3 id={`${project.id}-title`} className="project__title">
           {project.title}
         </h3>
+        {/* The details live on the case study; the home page keeps it to a line. */}
         <p className="project__text">{project.body}</p>
-        <ul className="points">
-          {project.points.map((point) => (
-            <li key={point}>
-              <CheckIcon size={16} />
-              {point}
-            </li>
-          ))}
-        </ul>
         <div className="project__foot">
           <div className="project__links">
             {project.cta.label ? (
@@ -383,14 +374,6 @@ export function BotShowcase({ bot, locale, caseLabel, compact = false }: { bot: 
           {bot.title}
         </h3>
         <p className="project__text">{bot.body}</p>
-        <ul className="points">
-          {bot.points.map((point) => (
-            <li key={point}>
-              <CheckIcon size={16} />
-              {point}
-            </li>
-          ))}
-        </ul>
         <p className="botcase__note">{bot.note}</p>
         {!compact ? (
           <div className="botcase__actions">

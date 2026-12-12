@@ -68,6 +68,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Test
+        run: pnpm test
+
       # `pnpm run`, not `pnpm deploy`: the latter is pnpm's own built-in
       # workspace command and never reaches the package script.
       - name: Build and deploy
