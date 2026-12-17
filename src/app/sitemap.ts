@@ -23,5 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     }));
   });
-  return [...pages, ...cv];
+  const social = { url: `${SITE_URL}/social`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.7 };
+  return [...pages, social, ...cv];
 }

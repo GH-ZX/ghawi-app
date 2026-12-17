@@ -28,6 +28,7 @@ const GROUPS: Group[] = [
   { id: "about", label: "About", keys: ["about"] },
   { id: "contact", label: "Contact & form", keys: ["contact"] },
   { id: "cases", label: "Case studies", keys: ["cases"] },
+  { id: "social", label: "Social page", keys: ["social"], note: "ghawi.app/social. The handles and the ShamCash account are under Basics; a channel with no handle is hidden." },
   { id: "chrome", label: "Menus & footer", keys: ["nav", "ui", "footer"] },
 ];
 

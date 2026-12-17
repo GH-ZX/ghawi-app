@@ -79,10 +79,15 @@ export default async function config(): Promise<NextConfig> {
       const boti = [{ type: "host" as const, value: String.raw`boti\.(?:ghawi\.app|localhost)` }];
       // home.ghawi.app is the owner's door to every ghawi service, served from /home.
       const home = [{ type: "host" as const, value: String.raw`home\.(?:ghawi\.app|localhost)` }];
+      // social.ghawi.app, once its domain is added in wrangler.jsonc, is the link page at /social
+      // (ghawi.app/social keeps working: the printed QR points there).
+      const social = [{ type: "host" as const, value: String.raw`social\.(?:ghawi\.app|localhost)` }];
       return {
         beforeFiles: [
           { source: "/", has: boti, destination: "/boti" },
           { source: "/", has: home, destination: "/home" },
+          { source: "/", has: social, destination: "/social" },
+          { source: "/contact.vcf", has: social, destination: "/social/contact.vcf" },
           { source: "/", has: invite, destination: "/invite/general" },
           { source: "/:slug((?!api$|invite$)[a-z0-9][a-z0-9-]*)", has: invite, destination: "/invite/:slug" },
           { source: "/", has: cv, destination: "/resume/en" },

@@ -62,6 +62,7 @@ function nameOf(label: string): string {
   if (label.startsWith("cta-")) return `Button · ${label.slice(4)} (to the form)`;
   if (label.startsWith("service-")) return `Services · Start this · ${label.slice(8)}`;
   if (label.startsWith("footer-")) return `Footer · ${label.slice(7)}`;
+  if (label.startsWith("social-")) return `Social page · ${label.slice(7).replace(/-/g, " ")}`;
   return label;
 }
 

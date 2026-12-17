@@ -213,6 +213,20 @@ export const DownloadIcon = ({ size = 18 }: P) => (
   </Svg>
 );
 
+export const ShareIcon = ({ size = 18 }: P) => (
+  <Svg size={size}>
+    <path d="M12 15V3.5M8 7.5l4-4 4 4" {...line} strokeWidth="1.9" />
+    <path d="M8.5 10.5H7A2 2 0 0 0 5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5" {...line} strokeWidth="1.9" />
+  </Svg>
+);
+
+export const ContactAddIcon = ({ size = 18 }: P) => (
+  <Svg size={size}>
+    <circle cx="9.5" cy="8" r="3.6" {...line} strokeWidth="1.8" />
+    <path d="M3 20c.9-3.6 3.4-5.6 6.5-5.6 1.4 0 2.6.4 3.6 1.1M18 13.5v6M15 16.5h6" {...line} strokeWidth="1.8" />
+  </Svg>
+);
+
 export const PrintIcon = ({ size = 18 }: P) => (
   <Svg size={size}>
     <path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" {...line} strokeWidth="1.8" />
@@ -354,12 +368,17 @@ const INSTAGRAM_PATH =
 const LINKEDIN_PATH =
   "M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z";
 
+/** The "f" alone, drawn to sit in a round mark (the network's own round logo already has the circle). */
+const FACEBOOK_PATH =
+  "M13.4 23v-8.6h2.9l.44-3.38H13.4V8.87c0-.98.27-1.64 1.67-1.64h1.78V4.21c-.31-.04-1.37-.13-2.6-.13-2.57 0-4.33 1.57-4.33 4.45v2.49H7v3.38h2.92V23z";
+
 const CHANNEL = {
   telegram: { bg: "#229ED9", path: TELEGRAM_PATH, scale: 0.6 },
   whatsapp: { bg: "#25D366", path: WHATSAPP_PATH, scale: 0.5 },
   github: { bg: "#1F2328", path: GITHUB_PATH, scale: 0.52 },
   linkedin: { bg: "#0A66C2", path: LINKEDIN_PATH, scale: 0.46 },
   instagram: { bg: "linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF)", path: INSTAGRAM_PATH, scale: 0.48 },
+  facebook: { bg: "#1877F2", path: FACEBOOK_PATH, scale: 0.62 },
 } as const;
 
 export type ChannelMarkId = keyof typeof CHANNEL;

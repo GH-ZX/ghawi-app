@@ -61,6 +61,8 @@ export function Basics({
           {text("profile", "whatsapp", "WhatsApp number", "As people should read it; the link keeps the digits.")}
           {text("profile", "telegram", "Telegram username", "Without the @.")}
           {text("profile", "instagram", "Instagram username", "Without the @. Empty hides it.")}
+          {text("profile", "facebook", "Facebook", "Username or page link. Empty hides it.")}
+          {text("profile", "shamcash", "ShamCash account", "The 32-character account number; /social shows it as a QR. Empty hides it.")}
           {text("profile", "github", "GitHub username")}
           {text("profile", "linkedin", "LinkedIn link")}
           {text("profile", "timeZone", "Time zone", "For the clock in the footer, e.g. Asia/Damascus.")}

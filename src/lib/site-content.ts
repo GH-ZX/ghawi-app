@@ -119,6 +119,30 @@ function withoutRepoProjects(dict: Dictionary): Dictionary {
   return { ...dict, cv: { ...dict.cv, projects: dict.cv.projects.filter((project) => !isRepoUrl(project.url)) } };
 }
 
+/** A ShamCash account: 32 hexadecimal characters, as the ShamCash app shows it. */
+export const SHAMCASH_RE = /^[0-9a-f]{32}$/;
+
+/**
+ * The Facebook page as a path on facebook.com: "ahmed.gh" from "@ahmed.gh",
+ * "facebook.com/ahmed.gh" or a full link (a profile.php?id= link keeps its id).
+ * Anything that isn't a facebook.com address or a plain username is dropped.
+ */
+export function facebookHandle(input: string): string {
+  const value = input.trim().replace(/^@/, "");
+  if (!value) return "";
+  if (/^[\w.-]{1,80}$/.test(value) && !/^(www\.|m\.)?(facebook|fb)\.com$/i.test(value)) return value;
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    if (!/(^|\.)(facebook|fb)\.com$/i.test(url.hostname)) return "";
+    const id = url.searchParams.get("id");
+    if (/\/profile\.php$/i.test(url.pathname) && id && /^\d+$/.test(id)) return `profile.php?id=${id}`;
+    const path = url.pathname.replace(/^\/+|\/+$/g, "");
+    return /^[\w.-]{1,80}(\/[\w.-]{1,80}){0,2}$/.test(path) ? path : "";
+  } catch {
+    return "";
+  }
+}
+
 export function sanitizeContent(input: unknown): SiteContent {
   const raw = isPlain(input) ? input : {};
   const profile = shape(DEFAULT_CONTENT.profile, raw.profile, "profile");
@@ -128,6 +152,8 @@ export function sanitizeContent(input: unknown): SiteContent {
       telegram: profile.telegram.trim().replace(/^@/, ""),
       instagram: profile.instagram.trim().replace(/^@/, ""),
       github: profile.github.trim().replace(/^@/, ""),
+      facebook: facebookHandle(profile.facebook),
+      shamcash: SHAMCASH_RE.test(profile.shamcash.trim().toLowerCase()) ? profile.shamcash.trim().toLowerCase() : "",
     },
     links: shape(DEFAULT_CONTENT.links, raw.links, "links"),
     settings: sanitizeSettings(raw.settings),
@@ -144,6 +170,7 @@ export type ContactUrls = {
   telegram: string;
   whatsapp: string;
   instagram: string;
+  facebook: string;
   github: string;
   linkedin: string;
   email: string;
@@ -156,6 +183,7 @@ export function contactUrls(profile: Profile, whatsappText = ""): ContactUrls {
     telegram: `https://t.me/${encodeURIComponent(profile.telegram)}`,
     whatsapp: `https://wa.me/${digits}${whatsappText ? `?text=${encodeURIComponent(whatsappText)}` : ""}`,
     instagram: `https://www.instagram.com/${encodeURIComponent(profile.instagram)}/`,
+    facebook: profile.facebook ? `https://www.facebook.com/${profile.facebook}` : "",
     github: `https://github.com/${encodeURIComponent(profile.github)}`,
     linkedin: profile.linkedin,
     email: `mailto:${profile.email}`,
@@ -170,7 +198,9 @@ export function channelValue(id: string, profile: Profile): string {
     case "whatsapp":
       return profile.whatsapp;
     case "instagram":
-      return `@${profile.instagram}`;
+      return profile.instagram ? `@${profile.instagram}` : "";
+    case "facebook":
+      return profile.facebook.startsWith("profile.php") ? profile.name : profile.facebook.split("/").pop() ?? "";
     case "github":
       return profile.github;
     case "linkedin":

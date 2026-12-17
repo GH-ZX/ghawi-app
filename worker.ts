@@ -24,7 +24,8 @@ export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-nex
 
 type Env = { CONTACT_DB?: D1Database; CF_VERSION_METADATA?: { id?: string } };
 
-const PAGE = /^\/(en|ar)(\/work\/[a-z0-9-]+)?\/?$/;
+// /social carries both languages in one page (src/app/social/layout.tsx), so one copy serves everyone.
+const PAGE = /^\/(?:(en|ar)(\/work\/[a-z0-9-]+)?|social)\/?$/;
 /** cv.ghawi.app's two pages ("/" and "/ar"; "/en" too). */
 const CV_PAGE = /^\/(en|ar)?\/?$/;
 const TTL_MS = 30_000;

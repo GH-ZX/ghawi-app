@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const locale = body.loc === "ar" || body.loc === "en" ? body.loc : "";
   if (!kind || !LABEL_RE.test(label)) return done();
   // Views are of this site's pages only; anything else is noise or mischief.
-  if (kind === "view" && !/^\/(en|ar)(\/[a-z0-9/-]*)?$/.test(label)) return done();
+  if (kind === "view" && !/^\/(en|ar)(\/[a-z0-9/-]*)?$/.test(label) && !/^\/social(\/qr)?$/.test(label)) return done();
 
   const env = ((await getEnv()) ?? {}) as AdminEnv;
   const db = env.CONTACT_DB;

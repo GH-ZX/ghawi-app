@@ -53,6 +53,10 @@ export interface Profile {
   /** As people should read it; the wa.me link keeps the digits. */
   whatsapp: string;
   linkedin: string;
+  /** A Facebook username or a full page link; empty hides it. */
+  facebook: string;
+  /** The ShamCash account (32 hex characters) shown as a QR on /social; empty hides it. */
+  shamcash: string;
   timeZone: string;
 }
 
@@ -89,7 +93,7 @@ export interface Settings {
 export const ICON_NAMES = ["store", "bot", "code", "globe", "cloud", "chip", "plug"] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
-export const CHANNEL_IDS = ["telegram", "whatsapp", "instagram", "github", "linkedin"] as const;
+export const CHANNEL_IDS = ["telegram", "whatsapp", "instagram", "facebook", "github", "linkedin"] as const;
 export type ChannelId = (typeof CHANNEL_IDS)[number];
 
 /** Where a "see an example" link may point: the three showcases. */
@@ -336,6 +340,29 @@ export interface Dictionary {
     more: string;
     items: CaseStudy[];
   };
+  /** ghawi.app/social: the link page that the printed QR opens. */
+  social: {
+    title: string;
+    description: string;
+    /** One line under the name. */
+    tagline: string;
+    channelsTitle: string;
+    /** Shown in this order; a channel whose handle is empty (Basics) is hidden. `note` is a small tag. */
+    links: { id: string; label: string; note: string }[];
+    storeTitle: string;
+    store: { site: string; bot: string; channel: string };
+    payTitle: string;
+    payName: string;
+    payNote: string;
+    payAddress: string;
+    copy: string;
+    copied: string;
+    saveQr: string;
+    share: string;
+    shared: string;
+    saveContact: string;
+    site: string;
+  };
   cv: {
     title: string;
     description: string;
@@ -389,6 +416,8 @@ const profile: Profile = {
   github: "GH-ZX",
   whatsapp: "+963 968 098 330",
   linkedin: "https://www.linkedin.com/in/ahmed-gh-17aa35227/",
+  facebook: "",
+  shamcash: "be1fd32e7f5773b276f94558fc1dbd0c",
   // Syria has kept UTC+3 all year since 2022.
   timeZone: "Asia/Damascus",
 };
@@ -889,6 +918,7 @@ const en: Dictionary = {
       { id: "telegram", label: "Telegram" },
       { id: "whatsapp", label: "WhatsApp" },
       { id: "instagram", label: "Instagram" },
+      { id: "facebook", label: "Facebook" },
       { id: "github", label: "GitHub" },
       { id: "linkedin", label: "LinkedIn" },
     ],
@@ -1072,6 +1102,32 @@ const en: Dictionary = {
     ],
   },
 
+  social: {
+    title: "GH. · Ahmed Ghawi",
+    description: "Every way to reach Ahmed Ghawi and GH Store, and how to pay by ShamCash.",
+    tagline: "Stores, Telegram bots and websites that take real money.",
+    channelsTitle: "Talk to me",
+    links: [
+      { id: "whatsapp", label: "WhatsApp", note: "" },
+      { id: "telegram", label: "Telegram", note: "Fastest reply" },
+      { id: "instagram", label: "Instagram", note: "" },
+      { id: "facebook", label: "Facebook", note: "" },
+      { id: "email", label: "Email", note: "" },
+    ],
+    storeTitle: "GH Store",
+    store: { site: "The store", bot: "Store bot", channel: "Store channel" },
+    payTitle: "Pay",
+    payName: "ShamCash",
+    payNote: "Scan the code in the ShamCash app, or copy the account number.",
+    payAddress: "Account number",
+    copy: "Copy",
+    copied: "Copied",
+    saveQr: "Save code",
+    share: "Share",
+    shared: "Link copied",
+    saveContact: "Save contact",
+    site: "ghawi.app",
+  },
   cv: {
     title: "Ahmed Ghawi — CV",
     description:
@@ -1681,6 +1737,7 @@ const ar: Dictionary = {
       { id: "telegram", label: "تيليجرام" },
       { id: "whatsapp", label: "واتساب" },
       { id: "instagram", label: "إنستغرام" },
+      { id: "facebook", label: "فيسبوك" },
       { id: "github", label: "GitHub" },
       { id: "linkedin", label: "لينكدإن" },
     ],
@@ -1864,6 +1921,32 @@ const ar: Dictionary = {
     ],
   },
 
+  social: {
+    title: "GH. · أحمد غاوي",
+    description: "كل طرق التواصل مع أحمد غاوي و GH Store، والدفع عبر شام كاش.",
+    tagline: "متاجر وبوتات تيليجرام ومواقع تستقبل أموالاً حقيقية.",
+    channelsTitle: "تواصل معي",
+    links: [
+      { id: "whatsapp", label: "واتساب", note: "" },
+      { id: "telegram", label: "تيليجرام", note: "الأسرع رداً" },
+      { id: "instagram", label: "إنستغرام", note: "" },
+      { id: "facebook", label: "فيسبوك", note: "" },
+      { id: "email", label: "البريد الإلكتروني", note: "" },
+    ],
+    storeTitle: "GH Store",
+    store: { site: "المتجر", bot: "بوت المتجر", channel: "قناة المتجر" },
+    payTitle: "الدفع",
+    payName: "شام كاش",
+    payNote: "امسح الرمز من تطبيق شام كاش، أو انسخ رقم الحساب.",
+    payAddress: "رقم الحساب",
+    copy: "نسخ",
+    copied: "تم النسخ",
+    saveQr: "حفظ الرمز",
+    share: "مشاركة",
+    shared: "تم نسخ الرابط",
+    saveContact: "حفظ جهة الاتصال",
+    site: "ghawi.app",
+  },
   cv: {
     title: "أحمد غاوي — السيرة الذاتية",
     description:
