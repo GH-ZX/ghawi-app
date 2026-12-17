@@ -60,7 +60,7 @@ export default async function ResumePage({ params }: Params) {
       image: `${SITE_URL}${PORTRAIT}`,
       email: `mailto:${content.profile.email}`,
       address: { "@type": "PostalAddress", addressLocality: "Aleppo", addressCountry: "SY" },
-      sameAs: [`${SITE_URL}/${lang}`, urls.github, urls.linkedin, urls.telegram],
+      sameAs: [`${SITE_URL}/${lang}`, urls.github, urls.linkedin, urls.telegram].filter(Boolean),
     },
   };
 

@@ -31,7 +31,9 @@ export function Hero({ ctx }: { ctx: PageContext }) {
   const productsValue = withProducts(hero.productsCard.value, shown);
 
   // The second button goes straight to a chat when it can: most clients would rather message than fill a form.
-  const channel = settings.heroChannel;
+  // A channel with no handle in Admin → Basics falls back to the contact form.
+  const wanted = settings.heroChannel;
+  const channel = (wanted === "telegram" && !urls.telegram) || (wanted === "whatsapp" && !urls.whatsapp) ? "contact" : wanted;
   const second =
     channel === "telegram"
       ? { href: urls.telegram, icon: <TelegramGlyph />, external: true }

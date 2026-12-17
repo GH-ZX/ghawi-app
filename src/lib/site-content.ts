@@ -176,17 +176,17 @@ export type ContactUrls = {
   email: string;
 };
 
-/** Every contact link, built from the handles in the profile. */
+/** Every contact link, built from the handles in the profile. An empty handle gives "" (hidden), never a bare t.me/. */
 export function contactUrls(profile: Profile, whatsappText = ""): ContactUrls {
   const digits = profile.whatsapp.replace(/[^\d]/g, "");
   return {
-    telegram: `https://t.me/${encodeURIComponent(profile.telegram)}`,
-    whatsapp: `https://wa.me/${digits}${whatsappText ? `?text=${encodeURIComponent(whatsappText)}` : ""}`,
-    instagram: `https://www.instagram.com/${encodeURIComponent(profile.instagram)}/`,
+    telegram: profile.telegram ? `https://t.me/${encodeURIComponent(profile.telegram)}` : "",
+    whatsapp: digits ? `https://wa.me/${digits}${whatsappText ? `?text=${encodeURIComponent(whatsappText)}` : ""}` : "",
+    instagram: profile.instagram ? `https://www.instagram.com/${encodeURIComponent(profile.instagram)}/` : "",
     facebook: profile.facebook ? `https://www.facebook.com/${profile.facebook}` : "",
-    github: `https://github.com/${encodeURIComponent(profile.github)}`,
+    github: profile.github ? `https://github.com/${encodeURIComponent(profile.github)}` : "",
     linkedin: profile.linkedin,
-    email: `mailto:${profile.email}`,
+    email: profile.email ? `mailto:${profile.email}` : "",
   };
 }
 
@@ -194,7 +194,7 @@ export function contactUrls(profile: Profile, whatsappText = ""): ContactUrls {
 export function channelValue(id: string, profile: Profile): string {
   switch (id) {
     case "telegram":
-      return `@${profile.telegram}`;
+      return profile.telegram ? `@${profile.telegram}` : "";
     case "whatsapp":
       return profile.whatsapp;
     case "instagram":

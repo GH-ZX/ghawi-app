@@ -11,7 +11,7 @@ export function Footer({ ctx }: { ctx: PageContext }) {
     { label: "GH Store", href: links.store, track: "footer-store" },
     { label: "@" + links.storeBot.replace(/\/+$/, "").split("/").pop(), href: links.storeBot, track: "footer-bot" },
     { label: "Telegram", href: urls.telegram, track: "footer-telegram" },
-    { label: "Instagram", href: profile.instagram ? urls.instagram : "", track: "footer-instagram" },
+    { label: "Instagram", href: urls.instagram, track: "footer-instagram" },
     { label: "Facebook", href: urls.facebook, track: "footer-facebook" },
     { label: "GitHub", href: urls.github, track: "footer-github" },
     { label: "LinkedIn", href: urls.linkedin, track: "footer-linkedin" },
