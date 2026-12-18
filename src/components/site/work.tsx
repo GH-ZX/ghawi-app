@@ -4,6 +4,7 @@ import {
   BellIcon,
   BotIcon,
   CardIcon,
+  CheckIcon,
   ChevronIcon,
   CloudIcon,
   CodeIcon,
@@ -217,8 +218,62 @@ export function Work({ ctx }: { ctx: PageContext }) {
           ))}
         </div>
 
+        <ContactPages cards={t.cards} newTab={t.ui.newTab} />
       </div>
     </section>
+  );
+}
+
+/** Contact pages made for business owners, each shown as its printed QR desk card. */
+function ContactPages({ cards, newTab }: { cards: Dictionary["cards"]; newTab: string }) {
+  const items = cards.items.filter((item) => item.name && item.url);
+  if (!items.length) return null;
+  return (
+    <div id="contact-pages" className="pages">
+      <header className="pages__head" data-reveal>
+        <div>
+          <h3>{cards.title}</h3>
+          <p>{cards.lead}</p>
+        </div>
+        {cards.cta.label ? (
+          <TopicLink topic={cards.cta.topic} className="btn btn--sm press">
+            {cards.cta.label}
+          </TopicLink>
+        ) : null}
+      </header>
+      <ul className="pages__list">
+        {items.map((item) => (
+          <li key={item.id || item.url} className="page-card spot" data-reveal>
+            <div className="page-card__in">
+              <div className="page-card__visual">
+                <span className="page-card__glow" aria-hidden="true" />
+                <figure className="page-card__stand">
+                  <Image src={`/media/cards/${item.id}.webp`} alt={item.alt} width={760} height={1078} sizes="(max-width: 760px) 46vw, 220px" />
+                </figure>
+              </div>
+              <div className="page-card__body">
+                <p className="page-card__name">{item.name}</p>
+                <p className="page-card__line">{item.line}</p>
+                {item.points.length ? (
+                  <ul className="page-card__points">
+                    {item.points.map((point) => (
+                      <li key={point}>
+                        <CheckIcon size={14} />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Out href={item.url} newTab={newTab} className="btn btn--sm btn--ghost press page-card__open" track={`page-${item.id}`}>
+                  {cards.open}
+                  <ExternalIcon size={14} />
+                </Out>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

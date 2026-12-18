@@ -221,6 +221,14 @@ export interface Dictionary {
     cta: { label: string; topic: string };
   };
   projects: Project[];
+  /** Contact pages with a printed QR card, made for business owners (public/media/cards/<id>.webp). */
+  cards: {
+    title: string;
+    lead: string;
+    cta: { label: string; topic: string };
+    open: string;
+    items: { id: string; name: string; line: string; points: string[]; url: string; alt: string }[];
+  };
   more: {
     title: string;
     all: string;
@@ -695,6 +703,30 @@ const en: Dictionary = {
     },
   ],
 
+  cards: {
+    title: "Contact pages with a QR, for business owners",
+    lead: "One page with WhatsApp, the business accounts and a ShamCash code to pay, plus a QR card printed for the desk.",
+    cta: { label: "I want a page like this", topic: "web" },
+    open: "Open the page",
+    items: [
+      {
+        id: "abo-halab",
+        name: "Abo Halab",
+        line: "Game and app top-ups, digital services and AI.",
+        points: ["WhatsApp first", "Pay by ShamCash", "Light and dark"],
+        url: "https://gh-zx.github.io/Abo-Halab/",
+        alt: "Abo Halab's printed desk card with its QR code",
+      },
+      {
+        id: "al-fateh",
+        name: "Al-Fateh",
+        line: "An internet provider: installs, repairs and network parts.",
+        points: ["WhatsApp, Telegram, Instagram", "Pay by ShamCash", "A5 card to print"],
+        url: "https://gh-zx.github.io/Al-Fateh/",
+        alt: "Al-Fateh's printed desk card with its QR code",
+      },
+    ],
+  },
   more: {
     title: "More on GitHub",
     all: "All repositories",
@@ -1514,6 +1546,30 @@ const ar: Dictionary = {
     },
   ],
 
+  cards: {
+    title: "صفحات تواصل مع رمز QR لأصحاب الأعمال",
+    lead: "صفحة واحدة فيها واتساب وحسابات العمل ورمز شام كاش للدفع، ومعها بطاقة QR مطبوعة توضع على المكتب.",
+    cta: { label: "أريد صفحة مثلها", topic: "web" },
+    open: "افتح الصفحة",
+    items: [
+      {
+        id: "abo-halab",
+        name: "أبو حلب",
+        line: "شحن ألعاب وتطبيقات، خدمات رقمية وذكاء اصطناعي.",
+        points: ["واتساب أولاً", "دفع عبر شام كاش", "وضع فاتح وداكن"],
+        url: "https://gh-zx.github.io/Abo-Halab/",
+        alt: "بطاقة أبو حلب المطبوعة مع رمز QR",
+      },
+      {
+        id: "al-fateh",
+        name: "شركة الفتح",
+        line: "خدمة اتصالات وإنترنت: تركيب وصيانة وقطع جملة ومفرق.",
+        points: ["واتساب وتيليجرام وإنستغرام", "دفع عبر شام كاش", "بطاقة A5 للطباعة"],
+        url: "https://gh-zx.github.io/Al-Fateh/",
+        alt: "بطاقة شركة الفتح المطبوعة مع رمز QR",
+      },
+    ],
+  },
   more: {
     title: "المزيد على GitHub",
     all: "كل المستودعات",
