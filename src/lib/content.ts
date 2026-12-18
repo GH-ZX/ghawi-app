@@ -1133,7 +1133,7 @@ const en: Dictionary = {
     channelsTitle: "Talk to me",
     links: [
       { id: "whatsapp", label: "WhatsApp", note: "" },
-      { id: "telegram", label: "Telegram", note: "Fastest reply" },
+      { id: "telegram", label: "Telegram", note: "" },
       { id: "instagram", label: "Instagram", note: "" },
       { id: "facebook", label: "Facebook", note: "" },
       { id: "email", label: "Email", note: "" },
@@ -1967,7 +1967,7 @@ const ar: Dictionary = {
     channelsTitle: "تواصل معي",
     links: [
       { id: "whatsapp", label: "واتساب", note: "" },
-      { id: "telegram", label: "تيليجرام", note: "الأسرع رداً" },
+      { id: "telegram", label: "تيليجرام", note: "" },
       { id: "instagram", label: "إنستغرام", note: "" },
       { id: "facebook", label: "فيسبوك", note: "" },
       { id: "email", label: "البريد الإلكتروني", note: "" },
