@@ -226,8 +226,9 @@ export interface Dictionary {
     title: string;
     lead: string;
     cta: { label: string; topic: string };
-    open: string;
-    items: { id: string; name: string; line: string; points: string[]; url: string; alt: string }[];
+    points: string[];
+    /** Desk cards in the themes of pages I've made, each redrawn with my own details: public/media/cards/<id>.webp. */
+    shots: { id: string; alt: string }[];
   };
   more: {
     title: string;
@@ -705,26 +706,17 @@ const en: Dictionary = {
 
   cards: {
     title: "Contact pages with a QR, for business owners",
-    lead: "One page with WhatsApp, the business accounts and a ShamCash code to pay, plus a QR card printed for the desk.",
+    lead: "One page for your business with WhatsApp, your accounts and a ShamCash code to pay, plus an A5 card printed for the desk. Each page gets a look of its own.",
     cta: { label: "I want a page like this", topic: "web" },
-    open: "Open the page",
-    items: [
-      {
-        id: "abo-halab",
-        name: "Abo Halab",
-        line: "Game and app top-ups, digital services and AI.",
-        points: ["WhatsApp first", "Pay by ShamCash", "Light and dark"],
-        url: "https://gh-zx.github.io/Abo-Halab/",
-        alt: "Abo Halab's printed desk card with its QR code",
-      },
-      {
-        id: "al-fateh",
-        name: "Al-Fateh",
-        line: "An internet provider: installs, repairs and network parts.",
-        points: ["WhatsApp, Telegram, Instagram", "Pay by ShamCash", "A5 card to print"],
-        url: "https://gh-zx.github.io/Al-Fateh/",
-        alt: "Al-Fateh's printed desk card with its QR code",
-      },
+    points: [
+      "WhatsApp first, then Telegram, Instagram, Facebook and TikTok",
+      "A ShamCash code to pay, drawn like the app's",
+      "A two-sided A5 card, ready to print",
+      "Opens fast on any phone, on your own domain",
+    ],
+    shots: [
+      { id: "teal", alt: "A desk card with a QR in a green theme with an eight-point star" },
+      { id: "sun", alt: "A desk card with a QR in a yellow theme with rings" },
     ],
   },
   more: {
@@ -1548,26 +1540,17 @@ const ar: Dictionary = {
 
   cards: {
     title: "صفحات تواصل مع رمز QR لأصحاب الأعمال",
-    lead: "صفحة واحدة فيها واتساب وحسابات العمل ورمز شام كاش للدفع، ومعها بطاقة QR مطبوعة توضع على المكتب.",
+    lead: "صفحة واحدة لعملك فيها واتساب وحساباتك ورمز شام كاش للدفع، ومعها بطاقة A5 مطبوعة توضع على المكتب. لكل صفحة شكل خاص بصاحبها.",
     cta: { label: "أريد صفحة مثلها", topic: "web" },
-    open: "افتح الصفحة",
-    items: [
-      {
-        id: "abo-halab",
-        name: "أبو حلب",
-        line: "شحن ألعاب وتطبيقات، خدمات رقمية وذكاء اصطناعي.",
-        points: ["واتساب أولاً", "دفع عبر شام كاش", "وضع فاتح وداكن"],
-        url: "https://gh-zx.github.io/Abo-Halab/",
-        alt: "بطاقة أبو حلب المطبوعة مع رمز QR",
-      },
-      {
-        id: "al-fateh",
-        name: "شركة الفتح",
-        line: "خدمة اتصالات وإنترنت: تركيب وصيانة وقطع جملة ومفرق.",
-        points: ["واتساب وتيليجرام وإنستغرام", "دفع عبر شام كاش", "بطاقة A5 للطباعة"],
-        url: "https://gh-zx.github.io/Al-Fateh/",
-        alt: "بطاقة شركة الفتح المطبوعة مع رمز QR",
-      },
+    points: [
+      "واتساب أولاً، ثم تيليجرام وإنستغرام وفيسبوك وتيك توك",
+      "رمز شام كاش للدفع بشكل التطبيق",
+      "بطاقة A5 بوجهين جاهزة للطباعة",
+      "تفتح بسرعة على أي هاتف، وعلى نطاقك الخاص",
+    ],
+    shots: [
+      { id: "teal", alt: "بطاقة QR بثيم أخضر وزخرفة نجمة ثمانية" },
+      { id: "sun", alt: "بطاقة QR بثيم أصفر مع حلقات" },
     ],
   },
   more: {

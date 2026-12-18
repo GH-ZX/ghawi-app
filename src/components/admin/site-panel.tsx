@@ -21,7 +21,7 @@ const GROUPS: Group[] = [
   { id: "work", label: "Work · GH Store", keys: ["work", "store"] },
   { id: "bot", label: "Work · client bot", keys: ["bot"] },
   { id: "projects", label: "Work · other", keys: ["projects"] },
-  { id: "cards", label: "Work · contact pages", keys: ["cards"], note: "Each card's picture is public/media/cards/<id>.webp; a card with no name or link is hidden." },
+  { id: "cards", label: "Work · contact pages", keys: ["cards"], note: "One block in Work. Each picture is public/media/cards/<id>.webp: a desk card in a client page's theme, redrawn with your details, so no client name shows." },
   { id: "testimonials", label: "Testimonials", keys: ["testimonials"], note: "The section appears once there is at least one quote with a name." },
   { id: "services", label: "Services", keys: ["services"] },
   { id: "pricing", label: "Pricing", keys: ["pricing"], note: "Leave a price empty and the section shows the quote line once, under its title." },
