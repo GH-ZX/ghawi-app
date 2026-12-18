@@ -356,8 +356,8 @@ export interface Dictionary {
     /** One line under the name. */
     tagline: string;
     channelsTitle: string;
-    /** Shown in this order; a channel whose handle is empty (Basics) is hidden. `note` is a small tag. */
-    links: { id: string; label: string; note: string }[];
+    /** Shown in this order; a channel whose handle is empty (Basics) is hidden. */
+    links: { id: string; label: string }[];
     storeTitle: string;
     store: { site: string; bot: string; channel: string };
     payTitle: string;
@@ -1132,11 +1132,11 @@ const en: Dictionary = {
     tagline: "Stores, Telegram bots and websites that take real money.",
     channelsTitle: "Talk to me",
     links: [
-      { id: "whatsapp", label: "WhatsApp", note: "" },
-      { id: "telegram", label: "Telegram", note: "" },
-      { id: "instagram", label: "Instagram", note: "" },
-      { id: "facebook", label: "Facebook", note: "" },
-      { id: "email", label: "Email", note: "" },
+      { id: "whatsapp", label: "WhatsApp" },
+      { id: "telegram", label: "Telegram" },
+      { id: "instagram", label: "Instagram" },
+      { id: "facebook", label: "Facebook" },
+      { id: "email", label: "Email" },
     ],
     storeTitle: "GH Store",
     store: { site: "The store", bot: "Store bot", channel: "Store channel" },
@@ -1966,11 +1966,11 @@ const ar: Dictionary = {
     tagline: "متاجر وبوتات تيليجرام ومواقع تستقبل أموالاً حقيقية.",
     channelsTitle: "تواصل معي",
     links: [
-      { id: "whatsapp", label: "واتساب", note: "" },
-      { id: "telegram", label: "تيليجرام", note: "" },
-      { id: "instagram", label: "إنستغرام", note: "" },
-      { id: "facebook", label: "فيسبوك", note: "" },
-      { id: "email", label: "البريد الإلكتروني", note: "" },
+      { id: "whatsapp", label: "واتساب" },
+      { id: "telegram", label: "تيليجرام" },
+      { id: "instagram", label: "إنستغرام" },
+      { id: "facebook", label: "فيسبوك" },
+      { id: "email", label: "البريد الإلكتروني" },
     ],
     storeTitle: "GH Store",
     store: { site: "المتجر", bot: "بوت المتجر", channel: "قناة المتجر" },

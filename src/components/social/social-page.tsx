@@ -11,7 +11,6 @@ export type { Pair };
 export type SocialLink = {
   id: string;
   label: Pair;
-  note: Pair;
   value: string;
   /** WhatsApp's link carries a greeting in the reader's language. */
   href: Pair;
@@ -61,11 +60,7 @@ function LinkRow({ link, index, newTab, group }: { link: SocialLink; index: numb
         <span className="sl-link__main">
           <span className="sl-link__title">
             <T t={link.label} />
-            {link.note.ar || link.note.en ? (
-              <span className="sl-note">
-                <T t={link.note} />
-              </span>
-            ) : null}
+
           </span>
           <span className="sl-link__meta">
             <bdi dir="ltr">{link.value}</bdi>

@@ -25,7 +25,6 @@ export default async function Social() {
       return {
         id: item.id,
         label: { ar: item.label, en: twin?.label || item.label },
-        note: { ar: item.note, en: twin?.note ?? "" },
         value: valueOf(item.id),
         href: { ar: hrefOf(item.id, urlsAr), en: hrefOf(item.id, urlsEn) },
       };
@@ -48,7 +47,6 @@ export default async function Social() {
     .map((item) => ({
       id: item.id,
       label: { ar: ar.social.store[item.label], en: en.social.store[item.label] },
-      note: { ar: "", en: "" },
       value: item.value,
       href: { ar: item.url, en: item.url },
     }));
