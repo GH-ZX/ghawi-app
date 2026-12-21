@@ -14,11 +14,9 @@ export function Contact({ ctx }: { ctx: PageContext }) {
       <div className="shell contact">
         <div className="contact__intro">
           <header className="section__head" style={{ marginBottom: 0 }}>
-            <p className="section__label">{contact.label}</p>
             <h2 id="contact-title" className="section__title">
               {contact.title}
             </h2>
-            <p className="section__lead">{contact.body}</p>
             {contact.reply ? (
               <p className="contact__reply">
                 {contact.reply}
@@ -28,7 +26,7 @@ export function Contact({ ctx }: { ctx: PageContext }) {
 
           {channels.length ? (
             <div className="contact__email">
-              <span className="contact__label">{contact.channelsTitle}</span>
+              <span className="sr-only">{contact.channelsTitle}</span>
               <ul className="list">
                 {channels.map((channel) => (
                   <li key={channel.id}>
@@ -56,7 +54,7 @@ export function Contact({ ctx }: { ctx: PageContext }) {
           ) : null}
 
           <div className="contact__email">
-            <span className="contact__label">{contact.emailLabel}</span>
+            <span className="sr-only">{contact.emailLabel}</span>
             <div className="copy-box">
               <MailIcon size={18} />
               <a href={urls.email} data-track="contact-email">

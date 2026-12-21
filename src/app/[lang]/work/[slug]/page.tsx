@@ -162,6 +162,34 @@ export default async function CasePage({ params }: Params) {
             <h2>{t.cases.result}</h2>
             <p>{item.result}</p>
           </section>
+          {slug === "gh-store" && t.store.doors.length ? (
+            <section className="case__part">
+              <h2>{t.store.title}</h2>
+              <ul className="doors">
+                {t.store.doors.map((door) => (
+                  <li key={door.name} className="door">
+                    <strong>{door.name}</strong>
+                    <span>
+                      <bdi>{door.detail}</bdi>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {slug === "gh-store" && t.store.principles.length ? (
+            <section className="case__part">
+              <h2>{t.store.principlesTitle}</h2>
+              <ul className="principles">
+                {t.store.principles.map((principle) => (
+                  <li key={principle.title} className="principle">
+                    <h3>{principle.title}</h3>
+                    <p>{principle.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
 
         {project?.shots.more ? (

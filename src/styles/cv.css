@@ -18,25 +18,27 @@
 [lang="ar"] { --font: var(--ff-plex-ar), var(--ff-inter), system-ui, sans-serif; --font-heading: var(--font); }
 
 /* ───────────────────────────── the page around the paper */
-.cv-page { min-height: 100dvh; padding: 84px 12px 48px; }
+.cv-page { min-height: 100dvh; padding: 88px 12px 48px; }
 @media (min-width: 900px) { .cv-page { padding-inline: 24px; } }
 @media (max-width: 560px) { .cv-page { padding-top: 120px; } }
 
 .cv-bar {
-  position: fixed; z-index: 30; top: 12px; inset-inline: 12px; max-width: 900px; margin: 0 auto; min-height: 56px;
-  border-radius: 16px; border: 1px solid var(--line); padding: 8px 10px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  position: fixed; z-index: 30; top: 0; inset-inline: 0; min-height: 64px;
+  border-bottom: 1px solid var(--line); background: var(--surface);
+  /* Lines up with the paper, which is 210mm wide. */
+  padding: 8px max(12px, calc(50% - 105mm));
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
 }
-.cv-bar__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--ink); text-decoration: none; padding-inline: 6px; }
-.cv-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cv-bar__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; }
+.cv-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cv-bar .btn, .cvb__bar .btn { border-radius: 8px; font-weight: 600; }
+@media (hover: hover) { .cv-bar .btn:not(.btn--ghost):hover { box-shadow: none; } }
 
 /* ───────────────────────────── the paper */
 .cv-sheet {
   --cv-ink: #111418; --cv-muted: #4b5260; --cv-rule: #111418; --cv-hair: #cfd3da;
   max-width: 210mm; margin: 0 auto; background: #fff; color: var(--cv-ink);
-  border-radius: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 18px 50px -20px rgb(0 0 0 / .25);
+  border: 1px solid var(--line);
   padding: 28px 22px; font-family: var(--font); font-size: 13.5px; line-height: 1.5;
 }
 @media (min-width: 720px) { .cv-sheet { padding: 16mm 17mm; } }
@@ -90,7 +92,7 @@
   html, body { background: #fff !important; }
   .cv-bar, .cvb__editor, .cvb__bar, .cvb__note, nextjs-portal { display: none !important; }
   .cv-page, .cvb, .cvb__preview { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: #fff !important; display: block !important; }
-  .cv-sheet { max-width: none; border-radius: 0; box-shadow: none; padding: 0; font-size: 12.5px; }
+  .cv-sheet { max-width: none; border: 0; padding: 0; font-size: 12.5px; }
   .cv-rows > div { grid-template-columns: 130px minmax(0, 1fr); gap: 12px; }
   .cv-item, .cv-rows > div { break-inside: avoid; }
   .cv-block h2 { break-after: avoid; }
@@ -101,7 +103,7 @@
 .cvb--loading { display: grid; place-items: center; padding: 24px; }
 .cvb__bar {
   position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .cvb__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }

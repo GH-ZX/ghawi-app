@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ExternalIcon, MoonIcon, ServiceIcon, SunIcon } from "@/components/icons";
+import Image from "next/image";
+import { useEffect, useState, type CSSProperties } from "react";
+import { MoonIcon, ServiceIcon, SunIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { HOME_SERVICES } from "@/lib/home-links";
 import type { ServiceStatus, StatusReport } from "@/lib/home-status";
 import { getEffectiveMode, setMode } from "@/lib/theme-client";
-
-const host = (href: string) => new URL(href).host + new URL(href).pathname.replace(/\/$/, "");
 
 const REFRESH_MS = 60_000;
 
@@ -15,7 +14,7 @@ const REASONS = { timeout: "no answer in 5 s", unreachable: "unreachable", datab
 
 function describe(status: ServiceStatus | undefined): string {
   if (!status) return "Checking…";
-  if (status.state === "up") return status.ms === undefined ? "Up" : `Up · ${status.ms} ms`;
+  if (status.state === "up") return status.ms === undefined ? "Up" : `${status.ms} ms`;
   return `Down · ${REASONS[status.reason]}${status.code ? ` (${status.code})` : ""}`;
 }
 
@@ -65,7 +64,7 @@ export function HomeConsole() {
         <div className="admin__bar-inner">
           <span className="admin__brand">
             <Logo height={20} />
-            home <span>/ ghawi services</span>
+            home
           </span>
           <div className="admin__actions">
             <button
@@ -85,31 +84,29 @@ export function HomeConsole() {
         </div>
       </header>
 
-      <main className="admin__main">
+      <main className="admin__main home">
         <Summary report={report} />
         <ul className="home-grid">
           {HOME_SERVICES.map((service) => {
             const status = report?.services[service.name];
             return (
-            <li key={service.name} className="home-card" data-state={status?.state ?? "checking"}>
-              <a className="home-card__main press" href={service.href} target="_blank" rel="noopener noreferrer">
-                <span className="home-card__icon" aria-hidden="true">
-                  <ServiceIcon name={service.icon} size={22} />
+            <li key={service.name} className="home-card">
+              <a className="home-card__main" href={service.href} target="_blank" rel="noopener noreferrer" title={service.about}>
+                <span className="home-card__stage" style={{ "--tone": `var(--tone-${service.tone})` } as CSSProperties} aria-hidden="true">
+                  {service.shot ? <Image src={service.shot} alt="" width={2000} height={1250} sizes="(max-width: 640px) 92vw, 380px" /> : <ServiceIcon name={service.icon} size={72} />}
                 </span>
-                <span className="home-card__text">
-                  <span className="home-card__name">
-                    <span className="home-dot" data-state={status?.state ?? "checking"} aria-hidden="true" />
-                    {service.name} <ExternalIcon size={14} />
+                <span className="home-card__name">
+                  <span className="home-dot" data-state={status?.state ?? "checking"} aria-hidden="true" />
+                  {service.name}
+                  <span className="home-card__status" data-state={status?.state}>
+                    {describe(status)}
                   </span>
-                  <span className="home-card__status">{describe(status)}</span>
-                  <span className="home-card__host">{host(service.href)}</span>
-                  <span className="home-card__about">{service.about}</span>
                 </span>
               </a>
               {service.more?.length ? (
                 <div className="home-card__more">
                   {service.more.map((link) => (
-                    <a key={link.href} className="btn btn--xs btn--ghost press" href={link.href} target="_blank" rel="noopener noreferrer">
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
                       {link.label}
                     </a>
                   ))}

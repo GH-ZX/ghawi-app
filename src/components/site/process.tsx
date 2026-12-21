@@ -10,11 +10,9 @@ export function Process({ ctx }: { ctx: PageContext }) {
     <section id="process" className="section" aria-labelledby="process-title">
       <div className="shell">
         <header className="section__head">
-          <p className="section__label">{process.label}</p>
           <h2 id="process-title" className="section__title">
             {process.title}
           </h2>
-          {process.lead ? <p className="section__lead">{process.lead}</p> : null}
         </header>
         <ol className="steps" style={{ "--steps": process.steps.length } as CSSProperties}>
           {process.steps.map((step, index) => (

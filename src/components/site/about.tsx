@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { DocIcon } from "@/components/icons";
 import { cvHref } from "@/lib/content";
 import type { PageContext } from "@/lib/site-content";
@@ -9,15 +10,13 @@ export function About({ ctx }: { ctx: PageContext }) {
       <div className="shell about">
         <div>
           <header className="section__head">
-            <p className="section__label">{about.label}</p>
             <h2 id="about-title" className="section__title">
               {about.title}
             </h2>
           </header>
           <div className="about__body">
-            {about.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+            {/* The first paragraph here; the CV tells the rest. */}
+            <p>{about.body[0]}</p>
             {about.also ? <p className="about__also">{about.also}</p> : null}
           </div>
           {about.cv ? (
@@ -28,20 +27,15 @@ export function About({ ctx }: { ctx: PageContext }) {
           ) : null}
         </div>
 
-        <div className="layers">
-          <div className="layers__head">
-            <h3>{about.layersTitle}</h3>
-            <span>{about.layersNote}</span>
-          </div>
-            <ol className="layers__list">
-              {about.layers.map((layer) => (
-                <li key={layer.name} className="layer">
-                  <strong>{layer.name}</strong>
-                  <span>{layer.tools}</span>
-                </li>
-              ))}
-            </ol>
-        </div>
+        {/* The stack, drawn as one: each layer sits on a darker one. */}
+        <ol className="layers" aria-label={about.layersTitle}>
+          {about.layers.map((layer, index) => (
+            <li key={layer.name} className="layer" style={{ "--depth": index } as CSSProperties}>
+              <strong>{layer.name}</strong>
+              <span>{layer.tools}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

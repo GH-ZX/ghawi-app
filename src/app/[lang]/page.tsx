@@ -8,7 +8,6 @@ import { Hero } from "@/components/site/hero";
 import { Pricing } from "@/components/site/pricing";
 import { Process } from "@/components/site/process";
 import { Services } from "@/components/site/services";
-import { StackStrip } from "@/components/site/stack-strip";
 import { Tabbar } from "@/components/site/tabbar";
 import { Testimonials } from "@/components/site/testimonials";
 import { Track } from "@/components/site/track";
@@ -92,7 +91,6 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 
       <main id="main">
         <Hero ctx={ctx} />
-        <StackStrip items={settings.stack} />
         {sections.map((id) => {
           const Section = SECTIONS[id];
           return <Section key={id} ctx={ctx} />;

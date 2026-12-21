@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-server";
 import { chromeColors, prePaintScript, presetCss, storeTheme } from "@/lib/theme";
 import "@/styles/base.css";
+import "@/styles/tones.css";
 import "@/styles/social.css";
 
 /*

@@ -4,6 +4,7 @@ import { fontVariables } from "@/lib/fonts";
 import { chromeColors, prePaintScript, presetCss, storeTheme } from "@/lib/theme";
 import "@/styles/base.css";
 import "@/styles/admin.css";
+import "@/styles/tones.css";
 import "@/styles/home.css";
 
 export const metadata: Metadata = {

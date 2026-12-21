@@ -5,6 +5,7 @@ import { chromeColors, prePaintScript, presetCss, storeTheme } from "@/lib/theme
 import { defaultLocale, dirOf, isLocale, locales, SITE_URL } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-server";
 import "@/styles/base.css";
+import "@/styles/tones.css";
 import "@/styles/site.css";
 
 type Params = { params: Promise<{ lang: string }> };

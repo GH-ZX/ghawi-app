@@ -21,9 +21,11 @@ ghawi.app is built on **GH Store's own design system**, not a lookalike:
 - **Components.** `src/styles/base.css` mirrors the store's building blocks — `.btn`,
   `.seg`, `.card`, `.badge`, `.num` and the self-drawing logo — for the admin, boti and
   the CV builder. The public pages keep the store's colours and fonts but have their own
-  layout in `src/styles/site.css`: a ledger, with content on hairline rules instead of
-  cards, one accent, no glows or gradients, and a double rule under the hero's accent
-  phrase, the way an accountant marks a final total.
+  layout in `src/styles/site.css`: big real screens, each on its product's flat colour
+  (`src/styles/tones.css`, also used by `/social` and home.ghawi.app) with a line under
+  it, and the rest on hairline rules instead of cards. No glows or gradients.
+- **Replacing a project's screens.** Optimised images are cached for a week, so put new
+  pictures in a new folder and point `src/lib/media.ts` at it.
 - **The live look.** At build time `next.config.ts` reads
   `https://gh-store.me/api/config` and renders the site in whichever preset and
   default mode the store's owner last picked in GH Store's admin. If the store can't

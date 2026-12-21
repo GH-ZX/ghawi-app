@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BotIcon, ChannelMark, ChevronIcon, ContactAddIcon, isChannelMarkId, MailIcon, StoreIcon, TelegramGlyph } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import type { Availability } from "@/lib/content";
+import { mediaFolder } from "@/lib/media";
 import { LangSwitch, ModeSwitch, PayActions, ShareButton, SocialTrack } from "./social-client";
 import { T, type Pair } from "./text";
 
@@ -44,10 +46,31 @@ function Mark({ id }: { id: string }) {
   );
 }
 
-function LinkRow({ link, index, newTab, group }: { link: SocialLink; index: number; newTab: Pair; group: string }) {
+/** What he builds, before a word is read: live products in their own colours. Leads to ghawi.app. */
+function Cover({ label }: { label: Pair }) {
+  return (
+    <Link className="sl-cover" href="/" prefetch={false} data-track="social-cover">
+      {["stori", "gh-cash", "net", "storefront"].map((id) => (
+        <span key={id} className="sl-cover__col" style={{ "--tone": `var(--tone-${id})` } as CSSProperties}>
+          {(["ar", "en"] as const).map((lang) => (
+            // Lazy on purpose: the language that's hidden never loads.
+            <span key={lang} data-l={lang}>
+              <Image src={`${mediaFolder(id)}/mobile-${lang}.webp`} alt="" width={780} height={1688} sizes="110px" />
+            </span>
+          ))}
+        </span>
+      ))}
+      <span className="sr-only">
+        <T t={label} />
+      </span>
+    </Link>
+  );
+}
+
+function LinkRow({ link, newTab, group }: { link: SocialLink; newTab: Pair; group: string }) {
   const external = !link.href.ar.startsWith("mailto:");
   return (
-    <li className="sl-item" style={{ "--i": index } as CSSProperties}>
+    <li>
       <a
         className="sl-link press"
         href={link.href.ar}
@@ -60,7 +83,6 @@ function LinkRow({ link, index, newTab, group }: { link: SocialLink; index: numb
         <span className="sl-link__main">
           <span className="sl-link__title">
             <T t={link.label} />
-
           </span>
           <span className="sl-link__meta">
             <bdi dir="ltr">{link.value}</bdi>
@@ -91,27 +113,17 @@ export function SocialPage(props: {
   words: SocialWords;
 }) {
   const { name, tagline, status, availability, channelsTitle, channels, storeTitle, store, pay, words } = props;
-  // One running count, so the rows rise in reading order across the sections.
-  const offset = channels.length;
 
   return (
     <div className="sl">
-      <div className="sl-aura" aria-hidden="true">
-        <span />
-        <span />
-      </div>
-
       <header className="sl-bar">
         <LangSwitch />
         <ModeSwitch toLight={words.toLight} toDark={words.toDark} />
       </header>
 
       <main className="sl-main">
+        <Cover label={words.site} />
         <section className="sl-hero" aria-labelledby="sl-name">
-          <div className="sl-avatar">
-            <span className="sl-avatar__ring" aria-hidden="true" />
-            <Logo height={46} draw label="GH." />
-          </div>
           <h1 id="sl-name" className="sl-name">
             <T t={name} />
           </h1>
@@ -140,8 +152,8 @@ export function SocialPage(props: {
               <T t={channelsTitle} />
             </h2>
             <ul className="sl-list">
-              {channels.map((link, i) => (
-                <LinkRow key={link.id} link={link} index={i} newTab={words.newTab} group="" />
+              {channels.map((link) => (
+                <LinkRow key={link.id} link={link} newTab={words.newTab} group="" />
               ))}
             </ul>
           </section>
@@ -153,19 +165,15 @@ export function SocialPage(props: {
               <T t={storeTitle} />
             </h2>
             <ul className="sl-list">
-              {store.map((link, i) => (
-                <LinkRow key={link.id} link={link} index={offset + i} newTab={words.newTab} group="store-" />
+              {store.map((link) => (
+                <LinkRow key={link.id} link={link} newTab={words.newTab} group="store-" />
               ))}
             </ul>
           </section>
         ) : null}
 
         {pay ? (
-          <section
-            className="sl-section sl-pay"
-            aria-labelledby="sl-pay"
-            style={{ "--i": offset + store.length } as CSSProperties}
-          >
+          <section className="sl-section sl-pay" aria-labelledby="sl-pay">
             <h2 id="sl-pay" className="sl-heading">
               <T t={pay.title} />
             </h2>
@@ -180,7 +188,6 @@ export function SocialPage(props: {
               </div>
               <div className="sl-qr">
                 <div className="sl-qr__code" id="sl-pay-qr" dangerouslySetInnerHTML={{ __html: pay.qr }} />
-                <span className="sl-qr__scan" aria-hidden="true" />
               </div>
               <div className="sl-pay__address">
                 <span className="sl-pay__label">

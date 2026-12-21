@@ -1,7 +1,8 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { TelegramGlyph, WhatsAppGlyph } from "@/components/icons";
-import { handleOf, withProducts, type PageContext } from "@/lib/site-content";
+import { mediaFolder } from "@/lib/media";
+import type { PageContext } from "@/lib/site-content";
 
 /** The title with its accent phrase wrapped, wherever the phrase falls. */
 function Title({ title, accent }: { title: string; accent: string }) {
@@ -17,11 +18,8 @@ function Title({ title, accent }: { title: string; accent: string }) {
 }
 
 export function Hero({ ctx }: { ctx: PageContext }) {
-  const { t, links, settings, urls, products } = ctx;
+  const { t, settings, urls } = ctx;
   const { hero } = t;
-  // Rounded down to the ten, so the claim stays true as the catalogue moves.
-  const shown = products >= 10 ? Math.floor(products / 10) * 10 : 0;
-  const productsValue = withProducts(hero.productsCard.value, shown);
 
   // The second button goes straight to a chat when it can: most clients would rather message than fill a form.
   // A channel with no handle in Admin → Basics falls back to the contact form.
@@ -36,18 +34,18 @@ export function Hero({ ctx }: { ctx: PageContext }) {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="shell hero__grid">
-        <div className="hero__text">
-          <h1 id="hero-title" className="hero__title">
-            <Title title={hero.title} accent={hero.titleAccent} />
-          </h1>
-          <p className="hero__lead">{hero.lead}</p>
+      <div className="shell hero__top">
+        <h1 id="hero-title" className="hero__title">
+          <Title title={hero.title} accent={hero.titleAccent} />
+        </h1>
+        <div className="hero__side">
+          <p className="hero__status">
+            <span className={`status-dot status-dot--${settings.availability}`} aria-hidden="true" />
+            {hero.status}
+          </p>
           <div className="hero__actions">
-            <a className="btn press" href="#work">
-              {hero.primary}
-            </a>
             <a
-              className="btn btn--ghost press"
+              className="btn press"
               href={second.href}
               data-track={`hero-${channel}`}
               {...(second.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -55,96 +53,58 @@ export function Hero({ ctx }: { ctx: PageContext }) {
               {second.icon}
               {hero.secondary[channel]}
             </a>
-          </div>
-          {hero.bot ? (
-            <a className="hero__bot" href={links.storeBot} target="_blank" rel="noopener noreferrer" data-track="hero-bot">
-              {hero.bot} <bdi dir="ltr">{handleOf(links.storeBot)}</bdi>
-              <span className="sr-only"> {t.ui.newTab}</span>
+            <a className="btn btn--ghost press" href="#work">
+              {hero.primary}
             </a>
-          ) : null}
-          {hero.facts.length ? (
-            <ul className="hero__facts">
-              {hero.facts.map((fact) => (
-                <li key={fact}>{fact}</li>
-              ))}
-            </ul>
-          ) : null}
+          </div>
         </div>
-        <Phones ctx={ctx} />
       </div>
-
-      {/* What used to float around the hero, as one line of the ledger. */}
-      <div className="shell">
-        <ul className="tally">
-          <li>
-            <strong className="tally__status">
-              <span className={`status-dot status-dot--${settings.availability}`} aria-hidden="true" />
-              {hero.status}
-            </strong>
-            {hero.proof ? <span>{hero.proof}</span> : null}
-          </li>
-          {productsValue ? (
-            <li>
-              <strong>
-                <bdi dir="ltr">{productsValue}</bdi>
-              </strong>
-              <span>{hero.productsCard.label}</span>
-            </li>
-          ) : null}
-          <li>
-            <strong>{hero.languageCard.value}</strong>
-            <span>{hero.languageCard.label}</span>
-          </li>
-          <li>
-            <strong>
-              <a href={links.store} target="_blank" rel="noopener noreferrer" data-track="hero-store">
-                {hero.liveChip}
-                <span className="sr-only"> {t.ui.newTab}</span>
-              </a>
-            </strong>
-            <span>
-              <bdi dir="ltr">{links.store.replace(/^https?:\/\/|\/+$/g, "")}</bdi>
-            </span>
-          </li>
-        </ul>
-      </div>
+      <Wall ctx={ctx} />
     </section>
   );
 }
 
-/** Three things he built, on the phones people use them on: a client's shop, GH Store, a store bot. */
-function Phones({ ctx }: { ctx: PageContext }) {
-  const { t, locale } = ctx;
-  const stori = t.projects.find((project) => project.id === "stori");
-  const sizes = "(max-width: 959px) 31vw, 190px";
-
-  return (
-    <div className="phones" dir="ltr">
-      {stori ? (
-        <Phone href="#stori">
-          <Image src={`/media/stori/mobile-${locale}.webp`} alt={stori.shots.mobile} width={780} height={1688} sizes={sizes} loading="eager" />
-        </Phone>
-      ) : null}
-      <Phone href="#gh-store">
-        {(["light", "dark"] as const).map((mode) => (
-          <span key={mode} className={`shot-swap when-${mode}`}>
-            {/* Lazy on purpose: the half the mode hides never loads. */}
-            <Image src={`/media/store/mobile-${locale}-${mode}.webp`} alt={t.store.shots.mobile} width={780} height={1688} sizes={sizes} fetchPriority="high" />
-          </span>
-        ))}
-      </Phone>
-      <Phone href="#store-bot" framed>
-        <Image src={`/media/bot/${locale}-2.webp`} alt={t.bot.stills[1] ?? ""} width={600} height={1239} sizes={sizes} loading="eager" />
-      </Phone>
-    </div>
-  );
+/** The phone screen each product shows on the wall; the bot's already has its phone around it. */
+function screenOf(id: string, { t, locale }: PageContext) {
+  if (id === "store-bot") return { src: `/media/bot/${locale}-2.webp`, alt: t.bot.stills[1] ?? "", framed: true };
+  const project = t.projects.find((item) => item.id === id);
+  return project ? { src: `${mediaFolder(id)}/mobile-${locale}.webp`, alt: project.shots.mobile, framed: false } : null;
 }
 
-/** `framed`: the screenshot already has its phone around it. */
-function Phone({ href, framed = false, children }: { href: string; framed?: boolean; children: ReactNode }) {
+/**
+ * Everything he built, side by side: one column per product in its own colour,
+ * a real screen in each, leading to it further down. The list and its order are
+ * Work → Glance in the admin; an entry with no screen is left out.
+ */
+function Wall({ ctx }: { ctx: PageContext }) {
+  const { t, locale } = ctx;
+  const sizes = "(max-width: 899px) 38vw, 210px";
   return (
-    <a className={framed ? "phone phone--framed" : "phone"} href={href}>
-      {children}
-    </a>
+    <ul className="wall">
+      {t.work.glance.map((item, index) => {
+        const id = item.href.replace(/^#/, "");
+        const screen = screenOf(id, ctx);
+        if (id !== "gh-store" && !screen) return null;
+        return (
+          <li key={item.href + item.name} style={{ "--tone": `var(--tone-${id}, var(--tone-plain))` } as CSSProperties}>
+            <a href={item.href}>
+              <strong>{item.name}</strong>
+              <span className={screen?.framed ? "phone phone--framed" : "phone"} dir="ltr">
+                {screen ? (
+                  <Image src={screen.src} alt={screen.alt} width={780} height={screen.framed ? 1611 : 1688} sizes={sizes} loading={index < 4 ? "eager" : "lazy"} />
+                ) : (
+                  (["light", "dark"] as const).map((mode) => (
+                    <span key={mode} className={`shot-swap when-${mode}`}>
+                      {/* Lazy on purpose: the half the mode hides never loads. */}
+                      <Image src={`/media/store/mobile-${locale}-${mode}.webp`} alt={t.store.shots.mobile} width={780} height={1688} sizes={sizes} fetchPriority="high" />
+                    </span>
+                  ))
+                )}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

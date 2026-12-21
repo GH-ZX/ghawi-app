@@ -627,8 +627,8 @@ const en: Dictionary = {
       live: true,
       links: [],
       shots: {
-        desktop: "The store's home page: a featured game and the full catalogue strip",
-        mobile: "A game's page on a phone: packs with prices and buy buttons",
+        desktop: "The store's gift cards page: PlayStation, Apple, Netflix, Xbox and more",
+        mobile: "Telegram Stars on a phone: packs with prices and buy buttons",
         bar: "Live store",
         more: "",
         gallery: [],
@@ -1461,8 +1461,8 @@ const ar: Dictionary = {
       live: true,
       links: [],
       shots: {
-        desktop: "الصفحة الرئيسية للمتجر: لعبة مميّزة وشريط الكتالوج كاملاً",
-        mobile: "صفحة لعبة على الهاتف: الباقات بأسعارها وأزرار الشراء",
+        desktop: "صفحة بطاقات الهدايا في المتجر: PlayStation وApple وNetflix وXbox وغيرها",
+        mobile: "نجوم تيليجرام على الهاتف: الباقات بأسعارها وأزرار الشراء",
         bar: "متجر يعمل الآن",
         more: "",
         gallery: [],
