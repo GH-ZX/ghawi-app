@@ -37,7 +37,7 @@ export const HOME_SERVICES: HomeService[] = [
     name: "ghawi.app",
     about: "The public site: work, services, contact.",
     icon: "globe",
-    shot: "/media/home/site-2.webp",
+    shot: "/media/home/site-3.webp",
     href: "https://ghawi.app",
     more: [{ label: "Arabic", href: "https://ghawi.app/ar" }],
     check: "self",
@@ -73,7 +73,7 @@ export const HOME_SERVICES: HomeService[] = [
     name: "GH-Cash",
     about: "ShamCash payment confirmation by API: merchants, wallets, invoices.",
     icon: "card",
-    shot: "/media/gh-cash/desktop-en.webp",
+    shot: "/media/gh-cash-2/desktop-en.webp",
     href: GH_CASH_ADMIN_URL,
     more: [
       { label: "Site", href: GH_CASH_URL },

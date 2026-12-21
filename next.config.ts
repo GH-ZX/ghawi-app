@@ -104,6 +104,8 @@ export default async function config(): Promise<NextConfig> {
         // Earlier experiments, folded into the one design. Kept so old links land.
         { source: "/film/:lang(en|ar)", destination: "/:lang", permanent: true },
         { source: "/atlas/:lang(en|ar)", destination: "/:lang", permanent: true },
+        // Where every link preview used to point.
+        { source: "/og.png", destination: "/share/home-en.jpg", permanent: false },
         { source: "/admin/login", destination: "/admin", permanent: false },
       ];
     },

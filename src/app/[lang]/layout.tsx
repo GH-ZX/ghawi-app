@@ -51,13 +51,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_SY"],
       firstName: profile.name.split(" ")[0],
       lastName: profile.name.split(" ").slice(1).join(" "),
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: t.meta.ogAlt, type: "image/png" }],
+      images: [{ url: `/share/home-${locale}.jpg`, width: 1200, height: 630, alt: t.meta.ogAlt, type: "image/jpeg" }],
     },
     twitter: {
       card: "summary_large_image",
       title: t.meta.title,
       description: t.meta.description,
-      images: [{ url: "/og.png", alt: t.meta.ogAlt }],
+      images: [{ url: `/share/home-${locale}.jpg`, alt: t.meta.ogAlt }],
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
     icons: {

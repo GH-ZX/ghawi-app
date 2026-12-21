@@ -40,24 +40,3 @@ export function Logo({
     </svg>
   );
 }
-
-/*
- * "GHAWI." — the GH. mark spelled out, drawn on the same 120-unit grid with
- * the same 24-unit strokes and cut corners. G and dot take the accent, the
- * rest the ink, as in the mark. The link-preview card shows it.
- */
-// From the fixed grid (not the synced paths), so the spelled-out letters always line up.
-const WORD = [
-  { d: FALLBACK[0], accent: true },
-  { d: FALLBACK[1] },
-  { d: "M224 110V40L242 22H266L284 40V110M224 66H284" },
-  { d: "M326 10V80L344 98H396L414 80V10M370 98V40" },
-  { d: "M456 10V110" },
-];
-const WORD_DOT = "M486 86H498L504 92V104L498 110H486L480 104V92Z";
-
-/** The wordmark as an SVG string in fixed colours (the link-preview image can't read CSS variables). */
-export function wordmarkSvg({ g, ink, dot }: { g: string; ink: string; dot: string }): string {
-  const paths = WORD.map((letter) => `<path d="${letter.d}" fill="none" stroke="${letter.accent ? g : ink}" stroke-width="24"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 514 120">${paths}<path d="${WORD_DOT}" fill="${dot}"/></svg>`;
-}

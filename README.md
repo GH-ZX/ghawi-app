@@ -87,7 +87,8 @@ use `?preset=nocturne` (or `pnpm run preview`) to see a pinned theme.
 | `/api/contact` | Dynamic | Contact form endpoint |
 | `/api/track` | Dynamic | The page's visit and click counter (no cookies) |
 | `/api/admin/*` | Dynamic | Sign-in, sign-out, messages, site content, files, stats, theme, invitation |
-| `/og.png`, `/favicon.svg`, `/apple-touch-icon.png` | Static | Generated at build from the synced tokens |
+| `/favicon.svg`, `/apple-touch-icon.png` | Static | Generated at build from the synced tokens |
+| `/share/*.jpg` | Static | Link previews, 1200×630: one per language, one for `/social`, one per case study and language. Pictures of the pages, so retake them when the title or look changes, under a new name: chat apps keep an old picture by its address |
 | `/sitemap.xml`, `/robots.txt` | Static | |
 | `/film/*`, `/atlas/*` | 308 | Old experiments, redirected to `/en` / `/ar` |
 

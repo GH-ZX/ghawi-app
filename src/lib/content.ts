@@ -656,7 +656,7 @@ const en: Dictionary = {
       ],
       shots: {
         desktop: "GH-Cash's home page in a desktop browser, in Arabic",
-        mobile: "GH-Cash's hosted payment page on a phone: the exact amount, the wallet to pay and a countdown",
+        mobile: "GH-Cash on a phone: a ShamCash payment received and confirmed",
         bar: "sham.ghawi.app",
         more: "GH-Cash's API docs: the signed webhook and how to verify it",
         gallery: [],
@@ -1490,7 +1490,7 @@ const ar: Dictionary = {
       ],
       shots: {
         desktop: "الصفحة الرئيسية لـ GH-Cash في متصفح الحاسوب",
-        mobile: "صفحة الدفع من GH-Cash على الهاتف: المبلغ المطلوب بالضبط، والمحفظة، وعدّاد الوقت",
+        mobile: "GH-Cash على الهاتف: دفعة شام كاش وصلت وتأكّدت",
         bar: "sham.ghawi.app",
         more: "توثيق GH-Cash: الـ Webhook الموقّع وطريقة التحقّق منه",
         gallery: [],

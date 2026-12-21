@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: cv.title,
     description: cv.description,
     alternates: { canonical: cvUrl(locale), languages: { en: cvUrl("en"), ar: cvUrl("ar"), "x-default": cvUrl("en") } },
-    openGraph: { type: "profile", title: cv.title, description: cv.description, url: cvUrl(locale), images: [`${SITE_URL}/og.png`] },
+    openGraph: { type: "profile", title: cv.title, description: cv.description, url: cvUrl(locale), images: [`${SITE_URL}/share/home-${locale}.jpg`] },
     icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   };
 }

@@ -38,9 +38,9 @@ export async function generateMetadata(): Promise<Metadata> {
       url: "/social",
       locale: "ar_SY",
       alternateLocale: ["en_US"],
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: en.social.title, type: "image/png" }],
+      images: [{ url: "/share/social.jpg", width: 1200, height: 630, alt: en.social.title, type: "image/jpeg" }],
     },
-    twitter: { card: "summary_large_image", title: en.social.title, description: en.social.description, images: ["/og.png"] },
+    twitter: { card: "summary_large_image", title: en.social.title, description: en.social.description, images: ["/share/social.jpg"] },
     icons: {
       icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],

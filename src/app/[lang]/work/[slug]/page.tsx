@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!isCaseSlug(slug)) return {};
   const item = caseOf((await getSiteContent())[locale], slug);
   if (!item) return {};
+  const image = `/share/${slug}-${locale}.jpg`;
   return {
     title: `${item.title} · ${locale === "ar" ? "أحمد غاوي" : "Ahmed Ghawi"}`,
     description: item.description,
@@ -32,7 +33,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       canonical: `/${locale}/work/${slug}`,
       languages: { en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, "x-default": `/en/work/${slug}` },
     },
-    openGraph: { type: "article", title: item.title, description: item.description, url: `/${locale}/work/${slug}`, images: ["/og.png"] },
+    openGraph: {
+      type: "article",
+      title: item.title,
+      description: item.description,
+      url: `/${locale}/work/${slug}`,
+      images: [{ url: image, width: 1200, height: 630, alt: item.title, type: "image/jpeg" }],
+    },
+    twitter: { card: "summary_large_image", title: item.title, description: item.description, images: [{ url: image, alt: item.title }] },
   };
 }
 
