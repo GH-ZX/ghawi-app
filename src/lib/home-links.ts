@@ -20,8 +20,6 @@ export type HomeService = {
   about: string;
   /** ServiceIcon name (components/icons.tsx), shown large when there is no picture. */
   icon: string;
-  /** The colour behind it (styles/tones.css). */
-  tone: string;
   /** Its real screen, 16:10, under public/. */
   shot?: string;
   href: string;
@@ -39,8 +37,7 @@ export const HOME_SERVICES: HomeService[] = [
     name: "ghawi.app",
     about: "The public site: work, services, contact.",
     icon: "globe",
-    tone: "site",
-    shot: "/media/home/site.webp",
+    shot: "/media/home/site-2.webp",
     href: "https://ghawi.app",
     more: [{ label: "Arabic", href: "https://ghawi.app/ar" }],
     check: "self",
@@ -49,7 +46,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "Admin",
     about: "Contact inbox, site content, theme and stats. The wedding invitation is under Other.",
     icon: "chip",
-    tone: "plain",
     href: "https://ghawi.app/admin",
     check: "self",
   },
@@ -57,7 +53,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "boti",
     about: "The Plus Store X client bots: quick setup, clients, ship, API library.",
     icon: "bot",
-    tone: "store-bot",
     href: "https://boti.ghawi.app",
     more: [{ label: "Repo", href: "https://github.com/GH-ZX/boti" }],
     check: "self",
@@ -66,7 +61,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "Stori",
     about: "Supermarket web stores: the showcase and the owner panel.",
     icon: "store",
-    tone: "stori",
     shot: "/media/stori/desktop-en.webp",
     href: "https://stori.ghawi.app/panel",
     more: [
@@ -79,7 +73,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "GH-Cash",
     about: "ShamCash payment confirmation by API: merchants, wallets, invoices.",
     icon: "card",
-    tone: "gh-cash",
     shot: "/media/gh-cash/desktop-en.webp",
     href: GH_CASH_ADMIN_URL,
     more: [
@@ -92,7 +85,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "GH net",
     about: "MikroTik manager: lessons, visuals, script wizards and a live router console.",
     icon: "router",
-    tone: "net",
     shot: "/media/net/desktop-en.webp",
     href: "https://net.ghawi.app",
     more: [
@@ -105,7 +97,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "CV",
     about: "The CV in English and Arabic, and its builder.",
     icon: "doc",
-    tone: "plain",
     href: "https://cv.ghawi.app",
     more: [
       { label: "Arabic", href: "https://cv.ghawi.app/ar" },
@@ -117,7 +108,6 @@ export const HOME_SERVICES: HomeService[] = [
     name: "Invitation",
     about: "The wedding invitation (ended). Guests and RSVPs are in Admin → Other.",
     icon: "spark",
-    tone: "storefront",
     href: "https://invite.ghawi.app",
     more: [{ label: "Settings", href: "https://ghawi.app/admin/other" }],
     check: "self",

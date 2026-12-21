@@ -18,7 +18,7 @@ import { getIn, setIn, type Group, type Lang, type Path, type Status } from "./s
 const GROUPS: Group[] = [
   { id: "meta", label: "Search & sharing", keys: ["meta", "person"], note: "The title and description Google and link previews show." },
   { id: "hero", label: "Hero", keys: ["hero"], note: "The first screen: the title, the status and the two buttons. The badge colour is under Basics → Availability. The lead, facts, proof line and small cards are saved but not shown." },
-  { id: "work", label: "Work · GH Store", keys: ["work", "store"], note: "Glance is the wall of phones under the title: its order and names. The doors and principles show on the GH Store case study." },
+  { id: "work", label: "Work · GH Store", keys: ["work", "store"], note: "Glance is the wall of phones under the title: its order, names and lines. The doors are the coloured buttons on the GH Store panel. The home page shows the principles by title; their text is on the GH Store case study." },
   { id: "bot", label: "Work · client bot", keys: ["bot"] },
   { id: "projects", label: "Work · other", keys: ["projects"], note: "The home page shows the picture, name, title and first link. The body, points and button text are saved but not shown there." },
   { id: "cards", label: "Work · contact pages", keys: ["cards"], note: "One block in Work. Each picture is public/media/cards/<id>.webp: a desk card in a client page's theme, redrawn with your details, so no client name shows." },

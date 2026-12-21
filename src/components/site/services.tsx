@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
+import { ArrowIcon, ServiceIcon } from "@/components/icons";
 import type { PageContext } from "@/lib/site-content";
 
-/** Each service leads somewhere: to the form with its topic picked, and to the work that proves it. */
+/** What he can be asked for: a card each, which opens the form with its topic picked. */
 export function Services({ ctx }: { ctx: PageContext }) {
   const { services } = ctx.t;
   return (
@@ -12,13 +14,19 @@ export function Services({ ctx }: { ctx: PageContext }) {
           </h2>
         </header>
         <ul className="services">
-          {services.items.map((item) => (
-            <li key={item.title} className="service">
-              {/* The title leads to the work that proves it; no extra "see an example" line. */}
-              <h3>{item.proof ? <a href={item.proof} className="service__proof">{item.title}</a> : item.title}</h3>
-              <a href="#contact" className="service__cta" data-topic={item.topic} data-track={`service-${item.topic || "contact"}`}>
-                {services.cta}
-                <span className="sr-only">: {item.title}</span>
+          {services.items.map((item, index) => (
+            <li key={item.title} data-move="" style={{ "--i": index } as CSSProperties}>
+              <a href="#contact" className="service press" data-topic={item.topic} data-track={`service-${item.topic || "contact"}`}>
+                <span className="service__icon" aria-hidden="true">
+                  <ServiceIcon name={item.icon} size={56} />
+                </span>
+                <h3>{item.title}</h3>
+                <span className="service__go">
+                  {services.cta}
+                  <span className="service__arrow" aria-hidden="true">
+                    <ArrowIcon size={18} />
+                  </span>
+                </span>
               </a>
             </li>
           ))}

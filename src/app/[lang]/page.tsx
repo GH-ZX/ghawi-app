@@ -5,6 +5,7 @@ import { Contact } from "@/components/site/contact";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
+import { Motion } from "@/components/site/motion";
 import { Pricing } from "@/components/site/pricing";
 import { Process } from "@/components/site/process";
 import { Services } from "@/components/site/services";
@@ -100,6 +101,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <Footer ctx={ctx} />
       <Tabbar nav={t.nav} label={t.ui.nav} items={nav} sections={sections} />
       <Track locale={lang} />
+      <Motion />
 
       <script
         type="application/ld+json"

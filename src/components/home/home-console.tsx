@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { MoonIcon, ServiceIcon, SunIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { HOME_SERVICES } from "@/lib/home-links";
@@ -92,7 +92,7 @@ export function HomeConsole() {
             return (
             <li key={service.name} className="home-card">
               <a className="home-card__main" href={service.href} target="_blank" rel="noopener noreferrer" title={service.about}>
-                <span className="home-card__stage" style={{ "--tone": `var(--tone-${service.tone})` } as CSSProperties} aria-hidden="true">
+                <span className="home-card__stage" aria-hidden="true">
                   {service.shot ? <Image src={service.shot} alt="" width={2000} height={1250} sizes="(max-width: 640px) 92vw, 380px" /> : <ServiceIcon name={service.icon} size={72} />}
                 </span>
                 <span className="home-card__name">

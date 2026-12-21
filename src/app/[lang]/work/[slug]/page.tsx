@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowIcon, ExternalIcon } from "@/components/icons";
+import { Doors } from "@/components/site/doors";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { StoreShots } from "@/components/site/store-shots";
@@ -165,16 +166,7 @@ export default async function CasePage({ params }: Params) {
           {slug === "gh-store" && t.store.doors.length ? (
             <section className="case__part">
               <h2>{t.store.title}</h2>
-              <ul className="doors">
-                {t.store.doors.map((door) => (
-                  <li key={door.name} className="door">
-                    <strong>{door.name}</strong>
-                    <span>
-                      <bdi>{door.detail}</bdi>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <Doors ctx={ctx} />
             </section>
           ) : null}
           {slug === "gh-store" && t.store.principles.length ? (

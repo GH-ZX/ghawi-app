@@ -21,9 +21,12 @@ ghawi.app is built on **GH Store's own design system**, not a lookalike:
 - **Components.** `src/styles/base.css` mirrors the store's building blocks — `.btn`,
   `.seg`, `.card`, `.badge`, `.num` and the self-drawing logo — for the admin, boti and
   the CV builder. The public pages keep the store's colours and fonts but have their own
-  layout in `src/styles/site.css`: big real screens, each on its product's flat colour
-  (`src/styles/tones.css`, also used by `/social` and home.ghawi.app) with a line under
-  it, and the rest on hairline rules instead of cards. No glows or gradients.
+  layout in `src/styles/site.css`: one screen-sized panel per project, and
+  icon cards. Colour is 60/30/10 from the store's theme on every public page: the page
+  itself, its tint (`--tile`) and the accent for what you press. No product colours,
+  glows or gradients.
+- **Motion.** `src/components/site/motion.tsx` runs everything that moves on scroll on
+  the home page; without scripts, or with reduced motion on, the page shows finished.
 - **Replacing a project's screens.** Optimised images are cached for a week, so put new
   pictures in a new folder and point `src/lib/media.ts` at it.
 - **The live look.** At build time `next.config.ts` reads

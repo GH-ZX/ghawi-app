@@ -1,6 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
-import { TelegramGlyph, WhatsAppGlyph } from "@/components/icons";
+import { ArrowDownIcon, TelegramGlyph, WhatsAppGlyph } from "@/components/icons";
 import { mediaFolder } from "@/lib/media";
 import type { PageContext } from "@/lib/site-content";
 
@@ -80,15 +79,21 @@ function Wall({ ctx }: { ctx: PageContext }) {
   const { t, locale } = ctx;
   const sizes = "(max-width: 899px) 38vw, 210px";
   return (
-    <ul className="wall">
+    <ul className="wall" data-scroll="">
       {t.work.glance.map((item, index) => {
         const id = item.href.replace(/^#/, "");
         const screen = screenOf(id, ctx);
         if (id !== "gh-store" && !screen) return null;
         return (
-          <li key={item.href + item.name} style={{ "--tone": `var(--tone-${id}, var(--tone-plain))` } as CSSProperties}>
+          <li key={item.href + item.name} className={id === "gh-store" ? "is-main" : undefined}>
             <a href={item.href}>
-              <strong>{item.name}</strong>
+              <span className="wall__head">
+                <strong>{item.name}</strong>
+                <span className="wall__arrow" aria-hidden="true">
+                  <ArrowDownIcon size={18} />
+                </span>
+                <span className="wall__line">{item.line}</span>
+              </span>
               <span className={screen?.framed ? "phone phone--framed" : "phone"} dir="ltr">
                 {screen ? (
                   <Image src={screen.src} alt={screen.alt} width={780} height={screen.framed ? 1611 : 1688} sizes={sizes} loading={index < 4 ? "eager" : "lazy"} />

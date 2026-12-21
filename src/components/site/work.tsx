@@ -1,11 +1,13 @@
-import type { CSSProperties, ReactNode } from "react";
-import { ArrowIcon, ExternalIcon } from "@/components/icons";
+import type { ReactNode } from "react";
+import { ArrowIcon, BellIcon, BotIcon, CardIcon, ChatIcon, ExternalIcon, GamepadIcon, SendIcon, ShieldIcon, StoreIcon, TelegramGlyph } from "@/components/icons";
 import Image from "next/image";
 import { CASE_SLUGS, type Dictionary, type Locale, type Project } from "@/lib/content";
 import { mediaFolder } from "@/lib/media";
-import { withProducts, type PageContext } from "@/lib/site-content";
+import type { PageContext } from "@/lib/site-content";
 import { BotVideo } from "./bot-video";
+import { Doors } from "./doors";
 import { StoreShots } from "./store-shots";
+import { Trust } from "./trust";
 
 /** An outbound link that says so to screen readers. */
 export function Out({
@@ -40,183 +42,174 @@ export function TopicLink({ topic, children, className = "btn btn--sm press", ho
   );
 }
 
-/** "Read the case study", for the showcases that have one. */
-function CaseLink({ slug, locale, label }: { slug: string; locale: Locale; label: string }) {
+/**
+ * One project, the size of the screen: its name set large, an arrow
+ * to its story and its real screens. The panels stick, so the next one slides
+ * over the last. The anchor sits outside: a stuck element can't be scrolled to.
+ */
+function Panel({ id, kind = "", mark, kicker, name, title, children, media }: {
+  id: string;
+  kind?: string;
+  mark?: ReactNode;
+  kicker?: string;
+  name: string;
+  title: string;
+  children: ReactNode;
+  media: ReactNode;
+}) {
+  return (
+    <>
+      <span id={id} className="deck__anchor" />
+      <article className={`panel ${kind}`} aria-labelledby={`${id}-title`} data-move="" data-scroll="">
+        <div className="panel__text">
+          {mark}
+          {kicker ? <p className="panel__kicker">{kicker}</p> : null}
+          <h3 id={`${id}-title`} className="panel__name">
+            {name}
+          </h3>
+          <p className="panel__line">{title}</p>
+          {children}
+        </div>
+        <div className="panel__media">{media}</div>
+      </article>
+    </>
+  );
+}
+
+/** The arrow into a case study. */
+function Go({ slug, locale, label, name }: { slug: string; locale: Locale; label: string; name: string }) {
   if (!(CASE_SLUGS as readonly string[]).includes(slug)) return null;
   return (
-    <a className="case-link" href={`/${locale}/work/${slug}`} data-track={`case-${slug}`}>
+    <a className="go press" href={`/${locale}/work/${slug}`} data-track={`case-${slug}`}>
       {label}
-      <ArrowIcon size={15} />
+      <span className="sr-only">: {name}</span>
+      <span className="go__arrow" aria-hidden="true">
+        <ArrowIcon size={22} />
+      </span>
     </a>
   );
 }
 
-/** The flat colour behind a project's screens (styles/tones.css). */
-const tone = (id: string) => ({ "--tone": `var(--tone-${id}, var(--tone-plain))` }) as CSSProperties;
+export function Work({ ctx }: { ctx: PageContext }) {
+  const { t, locale } = ctx;
+  const { store, work, bot } = t;
+  // The short names on the wall are the ones to set large.
+  const short = (id: string, fallback: string) => work.glance.find((item) => item.href === `#${id}`)?.name ?? fallback;
+  const go = (slug: string, name: string) => <Go slug={slug} locale={locale} label={t.ui.caseStudy} name={name} />;
+  const botName = short("store-bot", bot.kicker);
 
-/**
- * One project: its real screens on its own colour, then a name, a line and
- * where to go. The rest of the story is on the case study.
- */
-function Show({ id, name, title, wide = false, locale, caseLabel, links, visual }: {
-  id: string;
-  name: string;
-  title: string;
-  wide?: boolean;
-  locale: Locale;
-  caseLabel: string;
-  links?: ReactNode;
-  visual: ReactNode;
-}) {
-  const hasCase = (CASE_SLUGS as readonly string[]).includes(id);
   return (
-    <article id={id} className={wide ? "show show--wide" : "show"} style={tone(id)} aria-labelledby={`${id}-title`}>
-      {hasCase ? (
-        // The picture opens the case too; the text link below is the one keyboards stop at.
-        <a className="show__stage" href={`/${locale}/work/${id}`} tabIndex={-1} data-track={`case-${id}`}>
-          {visual}
-        </a>
-      ) : (
-        <div className="show__stage">{visual}</div>
-      )}
-      <div className="show__cap">
-        <h3 id={`${id}-title`}>
-          <strong>{name}</strong> <span>{title}</span>
-        </h3>
-        <div className="show__links">
-          {links}
-          <CaseLink slug={id} locale={locale} label={caseLabel} />
-        </div>
+    <section id="work" className="section section--work" aria-labelledby="work-title">
+      <div className="shell">
+        <h2 id="work-title" className="section__title section__title--big" data-move="">
+          {work.title}
+        </h2>
       </div>
-    </article>
+
+      <div className="deck">
+        <Panel id="gh-store" kind="panel--main" name={store.name} title={store.title} media={<StoreShots shots={store.shots} locale={locale} />}>
+          <Doors ctx={ctx} />
+          <div className="panel__go">{go("gh-store", store.name)}</div>
+        </Panel>
+
+        <Panel
+          id="store-bot"
+          kind="panel--bot"
+          mark={
+            <span className="panel__telegram" aria-hidden="true">
+              <TelegramGlyph size={46} />
+            </span>
+          }
+          kicker={bot.kicker}
+          name={botName}
+          title={bot.title}
+          media={
+            <>
+              <Wallpaper />
+              <BotMedia bot={bot} locale={locale} />
+            </>
+          }
+        >
+          <div className="panel__go">
+            {go("store-bot", botName)}
+            {bot.cta.label ? (
+              <TopicLink topic={bot.cta.topic} className="panel__link">
+                {bot.cta.label}
+              </TopicLink>
+            ) : null}
+          </div>
+        </Panel>
+
+        {t.projects.map((project) => {
+          const name = short(project.id, project.name);
+          return (
+            <Panel key={project.id} id={project.id} name={name} title={project.title} media={<StorefrontShots project={project} locale={locale} />}>
+              <div className="panel__go">
+                {go(project.id, name)}
+                {project.links.slice(0, 1).map((link) => (
+                  <Out key={link.href} href={link.href} newTab={t.ui.newTab} className="panel__link">
+                    {link.label}
+                    <ExternalIcon size={15} />
+                  </Out>
+                ))}
+              </div>
+            </Panel>
+          );
+        })}
+
+        <ContactPages cards={t.cards} />
+      </div>
+
+      <Trust ctx={ctx} />
+    </section>
   );
 }
 
-export function Work({ ctx }: { ctx: PageContext }) {
-  const { t, locale, links, products } = ctx;
-  const { store, work } = t;
-  const figures = store.figures
-    .map((figure) => ({ ...figure, value: withProducts(figure.value, products >= 10 ? Math.floor(products / 10) * 10 : 0) }))
-    .filter((figure): figure is { value: string; label: string } => figure.value !== null);
-  const botName = work.glance.find((item) => item.href === "#store-bot")?.name ?? t.bot.kicker;
-
+/** Telegram's chat wallpaper, drawn with what the bot sells and does. */
+function Wallpaper() {
+  const icons = [BotIcon, CardIcon, SendIcon, GamepadIcon, StoreIcon, BellIcon, ShieldIcon, ChatIcon];
   return (
-    <section id="work" className="section" aria-labelledby="work-title">
-      <div className="shell">
-        <header className="section__head">
-          <h2 id="work-title" className="section__title">
-            {work.title}
-          </h2>
-        </header>
-
-        <div className="shows">
-          <Show
-            id="gh-store"
-            wide
-            name={store.name}
-            title={store.title}
-            locale={locale}
-            caseLabel={t.ui.caseStudy}
-            visual={<StoreShots shots={store.shots} locale={locale} />}
-            links={
-              <>
-                <Out className="text-link" href={links.store} newTab={t.ui.newTab} track="store-site">
-                  {store.visit}
-                  <ExternalIcon size={14} />
-                </Out>
-                <Out className="text-link" href={links.storeBot} newTab={t.ui.newTab} track="store-bot">
-                  {store.openBot}
-                  <ExternalIcon size={14} />
-                </Out>
-                {links.storeChannel ? (
-                  <Out className="text-link" href={links.storeChannel} newTab={t.ui.newTab} track="store-channel">
-                    {store.channel}
-                    <ExternalIcon size={14} />
-                  </Out>
-                ) : null}
-              </>
-            }
-          />
-
-          {figures.length ? (
-            <ul className="figures">
-              {figures.map((figure) => (
-                <li key={figure.label} className="figure">
-                  <strong>
-                    <bdi dir="ltr">{figure.value}</bdi>
-                  </strong>
-                  <p>{figure.label}</p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <Show
-            id="store-bot"
-            wide
-            name={botName}
-            title={t.bot.title}
-            locale={locale}
-            caseLabel={t.ui.caseStudy}
-            visual={<BotMedia bot={t.bot} locale={locale} />}
-          />
-
-          {t.projects.map((project) => (
-            <Show
-              key={project.id}
-              id={project.id}
-              name={project.name}
-              title={project.title}
-              locale={locale}
-              caseLabel={t.ui.caseStudy}
-              visual={<StorefrontShots project={project} locale={locale} />}
-              links={project.links.slice(0, 1).map((link) => (
-                <Out key={link.href} href={link.href} newTab={t.ui.newTab} className="text-link">
-                  {link.label}
-                  <ExternalIcon size={14} />
-                </Out>
-              ))}
-            />
-          ))}
-
-          <ContactPages cards={t.cards} />
-        </div>
-      </div>
-    </section>
+    <div className="wallpaper" aria-hidden="true">
+      {Array.from({ length: 48 }, (_, i) => {
+        const Icon = icons[(i * 3 + Math.floor(i / 8)) % icons.length];
+        return (
+          <span key={i} style={{ rotate: `${((i * 47) % 50) - 25}deg` }}>
+            <Icon size={30} />
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
 /**
  * Contact pages with a QR for business owners, shown by desk cards in the
  * themes of pages I've made, redrawn with my own details (no client names).
- * There is no case study, so this one keeps its explaining line.
  */
 function ContactPages({ cards }: { cards: Dictionary["cards"] }) {
   const shots = cards.shots.filter((shot) => shot.id).slice(0, 2);
   if (!cards.title || !shots.length) return null;
   return (
-    <article id="contact-pages" className="show show--wide" style={tone("cards")} aria-labelledby="contact-pages-title">
-      <div className="show__stage show__stage--cards">
-        {shots.map((shot) => (
-          <Image key={shot.id} src={`/media/cards/${shot.id}.webp`} alt={shot.alt} width={760} height={1078} sizes="(max-width: 899px) 42vw, 300px" />
-        ))}
-      </div>
-      <div className="show__cap">
-        <div>
-          <h3 id="contact-pages-title">
-            <strong>{cards.title}</strong>
-          </h3>
-          <p>{cards.lead}</p>
+    <Panel
+      id="contact-pages"
+      kind="panel--cards"
+      name={cards.title}
+      title={cards.lead}
+      media={shots.map((shot) => (
+        <Image key={shot.id} className="desk-card" src={`/media/cards/${shot.id}.webp`} alt={shot.alt} width={760} height={1078} sizes="(max-width: 899px) 42vw, 320px" />
+      ))}
+    >
+      {cards.cta.label ? (
+        <div className="panel__go">
+          <a className="go press" href="#contact" data-topic={cards.cta.topic} data-track={`cta-${cards.cta.topic || "contact"}`}>
+            {cards.cta.label}
+            <span className="go__arrow" aria-hidden="true">
+              <ArrowIcon size={22} />
+            </span>
+          </a>
         </div>
-        {cards.cta.label ? (
-          <div className="show__links">
-            <TopicLink topic={cards.cta.topic} className="text-link">
-              {cards.cta.label}
-            </TopicLink>
-          </div>
-        ) : null}
-      </div>
-    </article>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -229,10 +222,10 @@ export function StorefrontShots({ project, locale }: { project: Project; locale:
         <div className="browser-shot__bar" aria-hidden="true">
           {project.shots.bar}
         </div>
-        <Image src={src("desktop")} alt={project.shots.desktop} width={2000} height={1250} sizes="(max-width: 900px) 92vw, 640px" />
+        <Image src={src("desktop")} alt={project.shots.desktop} width={2000} height={1250} sizes="(max-width: 900px) 92vw, 62vw" />
       </figure>
       <figure className="phone-shot">
-        <Image src={src("mobile")} alt={project.shots.mobile} width={780} height={1688} sizes="(max-width: 640px) 30vw, 160px" />
+        <Image src={src("mobile")} alt={project.shots.mobile} width={780} height={1688} sizes="(max-width: 640px) 30vw, 220px" />
       </figure>
     </div>
   );

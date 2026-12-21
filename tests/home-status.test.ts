@@ -3,7 +3,7 @@ import type { HomeService } from "../src/lib/home-links";
 import { checkServices, STATUS_USER_AGENT } from "../src/lib/home-status";
 import { createTestD1 } from "./helpers/d1";
 
-const service = (name: string, check: string): HomeService => ({ name, about: "", icon: "globe", tone: "plain", href: "https://example.com", check });
+const service = (name: string, check: string): HomeService => ({ name, about: "", icon: "globe", href: "https://example.com", check });
 
 const answer = (status: number) => new Response(status >= 300 && status < 400 ? null : "page", { status });
 

@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
-import { DocIcon } from "@/components/icons";
+import { ChipIcon, CloudIcon, CodeIcon, DocIcon, LedgerIcon, PersonIcon, WindowIcon } from "@/components/icons";
 import { cvHref } from "@/lib/content";
 import type { PageContext } from "@/lib/site-content";
+
+const ICONS = [PersonIcon, WindowIcon, CodeIcon, LedgerIcon, CloudIcon, ChipIcon];
 
 export function About({ ctx }: { ctx: PageContext }) {
   const { about } = ctx.t;
@@ -27,14 +29,27 @@ export function About({ ctx }: { ctx: PageContext }) {
           ) : null}
         </div>
 
-        {/* The stack, drawn as one: each layer sits on a darker one. */}
-        <ol className="layers" aria-label={about.layersTitle}>
-          {about.layers.map((layer, index) => (
-            <li key={layer.name} className="layer" style={{ "--depth": index } as CSSProperties}>
-              <strong>{layer.name}</strong>
-              <span>{layer.tools}</span>
-            </li>
-          ))}
+        {/* The stack as a solid: slabs that drop into place as it scrolls into view. */}
+        <ol className="layers" aria-label={about.layersTitle} data-move="">
+          {about.layers.map((layer, index) => {
+            const Icon = ICONS[index % ICONS.length];
+            return (
+              <li
+                key={layer.name}
+                className="layer"
+                style={{ "--i": index, zIndex: about.layers.length - index } as CSSProperties}
+              >
+                <svg className="layer__slab" viewBox="0 0 240 152" aria-hidden="true">
+                  <path className="layer__side" d="M0 68v16l120 66 120-66V68l-120 66z" />
+                  <path d="M120 2l120 66-120 66L0 68z" />
+                </svg>
+                <span className="layer__icon" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <strong>{layer.name}</strong>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
