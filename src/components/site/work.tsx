@@ -1,35 +1,10 @@
 import type { ReactNode } from "react";
-import {
-  ArrowIcon,
-  BellIcon,
-  BotIcon,
-  CardIcon,
-  CheckIcon,
-  ChevronIcon,
-  CloudIcon,
-  CodeIcon,
-  ExternalIcon,
-  LedgerIcon,
-  PhoneIcon,
-  RepeatIcon,
-  RouterIcon,
-  SendIcon,
-  ShieldIcon,
-  StoreIcon,
-  WindowIcon,
-} from "@/components/icons";
+import { ArrowIcon, ExternalIcon } from "@/components/icons";
 import Image from "next/image";
-import { Logo } from "@/components/logo";
 import { CASE_SLUGS, type Dictionary, type Locale, type Project } from "@/lib/content";
 import { withProducts, type PageContext } from "@/lib/site-content";
 import { BotVideo } from "./bot-video";
 import { StoreShots } from "./store-shots";
-
-const DOOR_ICONS = [WindowIcon, PhoneIcon, SendIcon];
-const PRINCIPLE_ICONS = [LedgerIcon, BellIcon, RepeatIcon, ShieldIcon];
-/** Each showcase's icon by its anchor; anything else by position. */
-const GLANCE_ICONS = [StoreIcon, BotIcon, CodeIcon];
-const GLANCE_ICON_OF: Record<string, typeof StoreIcon> = { "#gh-store": StoreIcon, "#store-bot": BotIcon, "#stori": CloudIcon, "#storefront": CodeIcon, "#gh-cash": CardIcon, "#net": RouterIcon };
 
 /** An outbound link that says so to screen readers. */
 export function Out({
@@ -60,7 +35,6 @@ export function TopicLink({ topic, children, className = "btn btn--sm press", ho
   return (
     <a className={className} href={href} data-topic={topic} data-track={`cta-${topic || "contact"}`}>
       {children}
-      <ArrowIcon size={16} />
     </a>
   );
 }
@@ -86,8 +60,8 @@ export function Work({ ctx }: { ctx: PageContext }) {
   return (
     <section id="work" className="section" aria-labelledby="work-title">
       <div className="shell">
-        <header className="section__head" data-reveal>
-          <span className="badge">{work.label}</span>
+        <header className="section__head">
+          <p className="section__label">{work.label}</p>
           <h2 id="work-title" className="section__title">
             {work.title}
           </h2>
@@ -95,39 +69,27 @@ export function Work({ ctx }: { ctx: PageContext }) {
         </header>
 
         {work.glance.length ? (
-          <ul className="glance" data-reveal>
-            {work.glance.map((item, index) => {
-              const Icon = GLANCE_ICON_OF[item.href] ?? GLANCE_ICONS[index % GLANCE_ICONS.length];
-              return (
-                <li key={item.href + item.name}>
-                  <a className="glance__card press" href={item.href}>
-                    <span className="glance__icon" aria-hidden="true">
-                      <Icon size={20} />
-                    </span>
-                    <span className="glance__text">
-                      <strong>{item.name}</strong>
-                      <span>{item.line}</span>
-                    </span>
-                    <ChevronIcon className="glance__chev" />
-                  </a>
-                </li>
-              );
-            })}
+          <ul className="glance">
+            {work.glance.map((item) => (
+              <li key={item.href + item.name}>
+                <a className="glance__card" href={item.href}>
+                  <strong>{item.name}</strong>
+                  <span>{item.line}</span>
+                </a>
+              </li>
+            ))}
           </ul>
         ) : null}
 
         {/* ── GH Store, the flagship ── */}
-        <article id="gh-store" className="feature spot" aria-labelledby="store-title" data-reveal>
+        <article id="gh-store" className="feature" aria-labelledby="store-title">
           <div className="feature__intro">
             <div className="feature__text">
-              <span className="badge badge--good">
-                <span className="live-dot" aria-hidden="true" />
+              <p className="kicker">
+                <strong>{store.name}</strong>
+                <span className="status-dot status-dot--open" aria-hidden="true" />
                 {store.kicker}
-              </span>
-              <div className="feature__brand">
-                <Logo height={26} label={store.name} />
-                <span>{store.name}</span>
-              </div>
+              </p>
               <h3 id="store-title" className="feature__title">
                 {store.title}
               </h3>
@@ -137,7 +99,7 @@ export function Work({ ctx }: { ctx: PageContext }) {
                   {store.visit}
                   <ExternalIcon />
                 </Out>
-                <Out className="btn btn--sm btn--soft press" href={links.storeBot} newTab={t.ui.newTab} track="store-bot">
+                <Out className="btn btn--sm btn--ghost press" href={links.storeBot} newTab={t.ui.newTab} track="store-bot">
                   {store.openBot}
                 </Out>
                 {links.storeChannel ? (
@@ -151,22 +113,14 @@ export function Work({ ctx }: { ctx: PageContext }) {
 
             <div className="feature__side">
               <ul className="doors">
-                {store.doors.map((door, index) => {
-                  const Icon = DOOR_ICONS[index % DOOR_ICONS.length];
-                  return (
-                    <li key={door.name} className="door">
-                      <span className="door__icon" aria-hidden="true">
-                        <Icon size={19} />
-                      </span>
-                      <span className="door__text">
-                        <strong>{door.name}</strong>
-                        <span>
-                          <bdi>{door.detail}</bdi>
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
+                {store.doors.map((door) => (
+                  <li key={door.name} className="door">
+                    <strong>{door.name}</strong>
+                    <span>
+                      <bdi>{door.detail}</bdi>
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -177,8 +131,10 @@ export function Work({ ctx }: { ctx: PageContext }) {
         {figures.length ? (
           <ul className="figures">
             {figures.map((figure) => (
-              <li key={figure.label} className="figure spot" data-reveal>
-                <span className="num">{figure.value}</span>
+              <li key={figure.label} className="figure">
+                <strong>
+                  <bdi dir="ltr">{figure.value}</bdi>
+                </strong>
                 <p>{figure.label}</p>
               </li>
             ))}
@@ -186,27 +142,19 @@ export function Work({ ctx }: { ctx: PageContext }) {
         ) : null}
 
         {store.principles.length ? (
-          <>
-            <h3 className="principles__title" data-reveal>
+          <div className="promises">
+            <h3 className="principles__title">
               {store.principlesTitle}
             </h3>
             <ul className="principles">
-              {store.principles.map((principle, index) => {
-                const Icon = PRINCIPLE_ICONS[index % PRINCIPLE_ICONS.length];
-                return (
-                  <li key={principle.title} className="principle spot" data-reveal>
-                    <span className="principle__icon" aria-hidden="true">
-                      <Icon />
-                    </span>
-                    <div>
-                      <h4>{principle.title}</h4>
-                      <p>{principle.body}</p>
-                    </div>
-                  </li>
-                );
-              })}
+              {store.principles.map((principle) => (
+                <li key={principle.title} className="principle">
+                  <h4>{principle.title}</h4>
+                  <p>{principle.body}</p>
+                </li>
+              ))}
             </ul>
-          </>
+          </div>
         ) : null}
 
         {/* ── the client work ── */}
@@ -232,16 +180,13 @@ function ContactPages({ cards }: { cards: Dictionary["cards"] }) {
   const shots = cards.shots.filter((shot) => shot.id).slice(0, 2);
   if (!cards.title || !shots.length) return null;
   return (
-    <section id="contact-pages" className="pages spot" aria-labelledby="contact-pages-title" data-reveal>
-      <div className="pages__visual">
-        <span className="pages__glow" aria-hidden="true" />
-        <div className={shots.length > 1 ? "pages__fan" : "pages__fan pages__fan--one"}>
-          {shots.map((shot) => (
-            <figure key={shot.id} className="pages__stand">
-              <Image src={`/media/cards/${shot.id}.webp`} alt={shot.alt} width={760} height={1078} sizes="(max-width: 760px) 40vw, 210px" />
-            </figure>
-          ))}
-        </div>
+    <section id="contact-pages" className="pages" aria-labelledby="contact-pages-title">
+      <div className="pages__cards">
+        {shots.map((shot) => (
+          <figure key={shot.id} className="pages__card">
+            <Image src={`/media/cards/${shot.id}.webp`} alt={shot.alt} width={760} height={1078} sizes="(max-width: 899px) 45vw, 256px" />
+          </figure>
+        ))}
       </div>
       <div className="pages__body">
         <h3 id="contact-pages-title">{cards.title}</h3>
@@ -249,15 +194,12 @@ function ContactPages({ cards }: { cards: Dictionary["cards"] }) {
         {cards.points.length ? (
           <ul className="pages__points">
             {cards.points.map((point) => (
-              <li key={point}>
-                <CheckIcon size={14} />
-                {point}
-              </li>
+              <li key={point}>{point}</li>
             ))}
           </ul>
         ) : null}
         {cards.cta.label ? (
-          <TopicLink topic={cards.cta.topic} className="btn btn--sm press pages__cta">
+          <TopicLink topic={cards.cta.topic} className="btn btn--sm btn--ghost press pages__cta">
             {cards.cta.label}
           </TopicLink>
         ) : null}
@@ -268,16 +210,16 @@ function ContactPages({ cards }: { cards: Dictionary["cards"] }) {
 
 function ProjectCard({ project, locale, newTab, caseLabel }: { project: Project; locale: Locale; newTab: string; caseLabel: string }) {
   return (
-    <article id={project.id} className="project spot" aria-labelledby={`${project.id}-title`} data-reveal>
+    <article id={project.id} className="project" aria-labelledby={`${project.id}-title`}>
       <div className="project__visual">
         <StorefrontShots project={project} locale={locale} />
       </div>
       <div className="project__body">
-        <span className={project.live ? "badge badge--good" : "badge badge--soft"}>
-          {project.live ? <span className="live-dot" aria-hidden="true" /> : null}
+        <p className="kicker">
+          <strong>{project.name}</strong>
+          {project.live ? <span className="status-dot status-dot--open" aria-hidden="true" /> : null}
           {project.kicker}
-        </span>
-        <p className="project__name">{project.name}</p>
+        </p>
         <h3 id={`${project.id}-title`} className="project__title">
           {project.title}
         </h3>
@@ -286,12 +228,12 @@ function ProjectCard({ project, locale, newTab, caseLabel }: { project: Project;
         <div className="project__foot">
           <div className="project__links">
             {project.cta.label ? (
-              <TopicLink topic={project.cta.topic} className="btn btn--sm press">
+              <TopicLink topic={project.cta.topic} className="btn btn--sm btn--ghost press">
                 {project.cta.label}
               </TopicLink>
             ) : null}
             {project.links.map((link) => (
-              <Out key={link.href} href={link.href} newTab={newTab} className="btn btn--sm btn--ghost press">
+              <Out key={link.href} href={link.href} newTab={newTab} className="text-link">
                 {link.label}
                 <ExternalIcon size={14} />
               </Out>
@@ -309,16 +251,9 @@ export function StorefrontShots({ project, locale }: { project: Project; locale:
   const src = (kind: string) => `/media/${project.id}/${kind}-${locale}.webp`;
   return (
     <div className="shots shots--card" dir="ltr">
-      <span className="shots__glow" aria-hidden="true" />
       <figure className="browser-shot">
         <div className="browser-shot__bar" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <span className="browser-shot__url">
-            <span className="live-dot" />
-            {project.shots.bar}
-          </span>
+          {project.shots.bar}
         </div>
         <Image src={src("desktop")} alt={project.shots.desktop} width={2000} height={1250} sizes="(max-width: 900px) 92vw, 640px" />
       </figure>
@@ -336,13 +271,7 @@ export function MoreShot({ project, locale }: { project: Project; locale: Locale
     <div className="shots shots--more" dir="ltr">
       <figure className="browser-shot">
         <div className="browser-shot__bar" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <span className="browser-shot__url">
-            <span className="live-dot" />
-            {project.shots.bar}
-          </span>
+          {project.shots.bar}
         </div>
         <Image
           src={`/media/${project.id}/more-${locale}.webp`}
@@ -368,10 +297,7 @@ export function ShotGallery({ project }: { project: Project }) {
             <figure className="gallery__item">
               <a className="gallery__shot browser-shot" href={src} target="_blank" rel="noopener noreferrer" dir="ltr">
                 <span className="browser-shot__bar" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <span className="browser-shot__url">{project.shots.bar}</span>
+                  {project.shots.bar}
                 </span>
                 <Image src={src} alt={caption} width={2000} height={1250} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 540px" />
               </a>
@@ -390,9 +316,9 @@ export function ShotGallery({ project }: { project: Project }) {
  */
 export function BotShowcase({ bot, locale, caseLabel, compact = false }: { bot: Dictionary["bot"]; locale: Locale; caseLabel: string; compact?: boolean }) {
   return (
-    <article id={compact ? undefined : "store-bot"} className="botcase spot" aria-labelledby="bot-title" data-reveal>
+    <article id={compact ? undefined : "store-bot"} className="botcase" aria-labelledby="bot-title">
       <div className="botcase__text">
-        <span className="badge">{bot.kicker}</span>
+        <p className="kicker">{bot.kicker}</p>
         <h3 id="bot-title" className="project__title botcase__title">
           {bot.title}
         </h3>
@@ -400,7 +326,7 @@ export function BotShowcase({ bot, locale, caseLabel, compact = false }: { bot: 
         <p className="botcase__note">{bot.note}</p>
         {!compact ? (
           <div className="botcase__actions">
-            {bot.cta.label ? <TopicLink topic={bot.cta.topic}>{bot.cta.label}</TopicLink> : null}
+            {bot.cta.label ? <TopicLink topic={bot.cta.topic} className="btn btn--sm btn--ghost press">{bot.cta.label}</TopicLink> : null}
             <CaseLink slug="store-bot" locale={locale} label={caseLabel} />
           </div>
         ) : null}
@@ -415,7 +341,6 @@ export function BotMedia({ bot, locale }: { bot: Dictionary["bot"]; locale: Loca
   const still = (n: number) => `/media/bot/${locale}-${n}.webp`;
   return (
     <div className="botcase__media" dir="ltr">
-      <span className="botcase__glow" aria-hidden="true" />
       <figure className="botcase__phone botcase__phone--side botcase__phone--start">
         <Image src={still(2)} alt={bot.stills[1] ?? ""} width={600} height={1239} sizes="200px" />
       </figure>

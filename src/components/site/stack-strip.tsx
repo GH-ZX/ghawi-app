@@ -1,18 +1,13 @@
-/** The tools in daily use, drifting past under the hero. Decorative: the
- *  same names appear in About's stack. Pauses on hover; still under reduced motion. */
+/** The tools in daily use, on one quiet line under the hero. Decorative: the same names appear in About's stack. */
 export function StackStrip({ items }: { items: string[] }) {
   if (!items.length) return null;
-  const doubled = [...items, ...items];
   return (
-    <div className="strip" aria-hidden="true" dir="ltr">
-      <div className="strip__track">
-        {doubled.map((item, index) => (
-          <span key={`${item}-${index}`} className="strip__item">
-            <span className="strip__dot" />
-            {item}
-          </span>
+    <div className="shell" aria-hidden="true">
+      <p className="stack-line" dir="ltr">
+        {items.map((item) => (
+          <span key={item}>{item}</span>
         ))}
-      </div>
+      </p>
     </div>
   );
 }

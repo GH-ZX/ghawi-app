@@ -22,12 +22,11 @@ export async function GET() {
   // Prerendered at build, where these files exist. Rubik is the energetic
   // preset's face; the subsets carry Latin only (OFL, from Google Fonts).
   const asset = (name: string) => readFile(join(process.cwd(), "src/assets", name)).catch(() => null);
-  const [medium, extraBold] = await Promise.all([asset("Rubik-Medium.ttf"), asset("Rubik-ExtraBold.ttf")]);
-  // The hero's GHAWI. wordmark stands where a portrait used to.
+  const medium = await asset("Rubik-Medium.ttf");
+  // The GHAWI. wordmark stands where a portrait used to.
   const word = `data:image/svg+xml;utf8,${encodeURIComponent(wordmarkSvg({ g: c.accentText, ink: c.ink, dot: c.dot }))}`;
   const fonts = [
     ...(medium ? [{ name: "Rubik", data: medium, weight: 500 as const, style: "normal" as const }] : []),
-    ...(extraBold ? [{ name: "Rubik", data: extraBold, weight: 800 as const, style: "normal" as const }] : []),
   ];
 
   return new ImageResponse(
@@ -38,7 +37,6 @@ export async function GET() {
           height: "100%",
           display: "flex",
           background: c.bg,
-          backgroundImage: `linear-gradient(135deg, ${c.bg} 0%, ${c.bg} 45%, ${c.tile} 100%)`,
           padding: 56,
           gap: 56,
           color: c.ink,
@@ -54,7 +52,7 @@ export async function GET() {
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 30, fontWeight: 500, color: c.accentText }}>Ahmed Ghawi</div>
-            <div style={{ display: "flex", marginTop: 14, fontSize: 66, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
+            <div style={{ display: "flex", marginTop: 14, fontSize: 66, fontWeight: 500, lineHeight: 1.04, letterSpacing: -2 }}>
               I build stores, bots and websites that take real money.
             </div>
             <div style={{ display: "flex", marginTop: 22, fontSize: 26, fontWeight: 500, color: c.muted }}>
@@ -63,7 +61,7 @@ export async function GET() {
           </div>
 
           <div style={{ display: "flex", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 20px", borderRadius: 999, background: c.surface, border: `2px solid ${c.line}`, fontSize: 22, fontWeight: 500 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 24, fontWeight: 500 }}>
               <div style={{ display: "flex", width: 12, height: 12, borderRadius: 999, background: "#15803D" }} />
               GH Store · live on the web and in Telegram
             </div>
@@ -75,12 +73,11 @@ export async function GET() {
             display: "flex",
             width: 360,
             height: 518,
-            borderRadius: 36,
+            borderRadius: 16,
             border: `2px solid ${c.line}`,
             alignItems: "center",
             justifyContent: "center",
             background: c.surface,
-            backgroundImage: `radial-gradient(circle at 50% 50%, ${c.tile} 0%, ${c.surface} 62%)`,
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered by next/og */}

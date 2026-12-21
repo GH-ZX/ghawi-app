@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowIcon, CheckIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import type { Dictionary, Locale } from "@/lib/content";
 
 type FormCopy = Dictionary["contact"]["form"];
@@ -318,7 +318,6 @@ export function ContactForm({ t, locale, siteKey }: { t: FormCopy; locale: Local
           <button type="submit" className="btn btn--block press" disabled={busy}>
             {busy ? <span className="spinner" aria-hidden="true" /> : null}
             {status === "verifying" ? t.verifying : status === "sending" ? t.sending : t.submit}
-            {busy ? null : <ArrowIcon />}
           </button>
         </div>
       </form>

@@ -1,12 +1,7 @@
-import type { CSSProperties } from "react";
-import { ArrowDownIcon, ArrowIcon, TelegramGlyph, WhatsAppGlyph } from "@/components/icons";
-import { Wordmark } from "@/components/logo";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { TelegramGlyph, WhatsAppGlyph } from "@/components/icons";
 import { handleOf, withProducts, type PageContext } from "@/lib/site-content";
-
-/** Entrance order for the staggered rise (see .rise in site.css). */
-const stagger = (step: number) => ({ "--d": step }) as CSSProperties;
-
-const TONE = { open: "badge--good", limited: "badge--warn", booked: "badge--bad" } as const;
 
 /** The title with its accent phrase wrapped, wherever the phrase falls. */
 function Title({ title, accent }: { title: string; accent: string }) {
@@ -22,10 +17,8 @@ function Title({ title, accent }: { title: string; accent: string }) {
 }
 
 export function Hero({ ctx }: { ctx: PageContext }) {
-  const { t, locale, profile, links, settings, urls, products } = ctx;
+  const { t, links, settings, urls, products } = ctx;
   const { hero } = t;
-  // The name in the page's own script first, the other one beneath it.
-  const names = locale === "ar" ? [profile.nameAr, profile.name] : [profile.name, profile.nameAr];
   // Rounded down to the ten, so the claim stays true as the catalogue moves.
   const shown = products >= 10 ? Math.floor(products / 10) * 10 : 0;
   const productsValue = withProducts(hero.productsCard.value, shown);
@@ -45,28 +38,16 @@ export function Hero({ ctx }: { ctx: PageContext }) {
     <section className="hero" aria-labelledby="hero-title">
       <div className="shell hero__grid">
         <div className="hero__text">
-          <span className={`badge ${TONE[settings.availability]} rise`} style={stagger(0)}>
-            <span className="live-dot" aria-hidden="true" />
-            {hero.status}
-          </span>
-          {hero.proof ? (
-            <p className="hero__eyebrow rise" style={stagger(1)}>
-              {hero.proof}
-            </p>
-          ) : null}
-          <h1 id="hero-title" className="hero__title rise rise--solid" style={stagger(1)}>
+          <h1 id="hero-title" className="hero__title">
             <Title title={hero.title} accent={hero.titleAccent} />
           </h1>
-          <p className="hero__lead rise" style={stagger(2)}>
-            {hero.lead}
-          </p>
-          <div className="hero__actions rise" style={stagger(3)}>
+          <p className="hero__lead">{hero.lead}</p>
+          <div className="hero__actions">
             <a className="btn press" href="#work">
               {hero.primary}
-              <ArrowDownIcon />
             </a>
             <a
-              className={channel === "contact" ? "btn btn--ghost press" : `btn btn--ghost press hero__chat hero__chat--${channel}`}
+              className="btn btn--ghost press"
               href={second.href}
               data-track={`hero-${channel}`}
               {...(second.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -76,72 +57,94 @@ export function Hero({ ctx }: { ctx: PageContext }) {
             </a>
           </div>
           {hero.bot ? (
-            <a
-              className="bot-link press rise"
-              style={stagger(4)}
-              href={links.storeBot}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track="hero-bot"
-            >
-              <span className="bot-link__icon" aria-hidden="true">
-                <TelegramGlyph size={20} />
-              </span>
-              <span className="bot-link__text">
-                <strong>{hero.bot}</strong>
-                <span dir="ltr">{handleOf(links.storeBot)}</span>
-              </span>
-              <ArrowIcon size={16} />
+            <a className="hero__bot" href={links.storeBot} target="_blank" rel="noopener noreferrer" data-track="hero-bot">
+              {hero.bot} <bdi dir="ltr">{handleOf(links.storeBot)}</bdi>
               <span className="sr-only"> {t.ui.newTab}</span>
             </a>
           ) : null}
           {hero.facts.length ? (
-            <ul className="chips hero__facts rise" style={stagger(5)}>
+            <ul className="hero__facts">
               {hero.facts.map((fact) => (
-                <li key={fact} className="chip">
-                  {fact}
-                </li>
+                <li key={fact}>{fact}</li>
               ))}
             </ul>
           ) : null}
         </div>
+        <Phones ctx={ctx} />
+      </div>
 
-        <div className="hero__visual rise rise--solid" style={stagger(2)}>
-          <div className="blobs" aria-hidden="true">
-            <span className="blob blob--a" />
-            <span className="blob blob--b" />
-            <span className="blob blob--c" />
-          </div>
-          <figure className="portrait portrait--mark">
-            <div className="portrait__mark">
-              <Wordmark draw label={profile.name} />
-              <span className="portrait__url num">ghawi.app</span>
-            </div>
-            <a className="glass-chip press" href={links.store} target="_blank" rel="noopener noreferrer" data-track="hero-store">
-              <span className="live-dot" aria-hidden="true" />
-              {hero.liveChip}
-            </a>
-            <figcaption className="portrait__caption">
-              <span className="portrait__name">
-                <strong>{names[0]}</strong>
-                <span lang={locale === "ar" ? "en" : "ar"}>{names[1]}</span>
-              </span>
-              <span className="portrait__place">{t.person.location}</span>
-            </figcaption>
-          </figure>
-
+      {/* What used to float around the hero, as one line of the ledger. */}
+      <div className="shell">
+        <ul className="tally">
+          <li>
+            <strong className="tally__status">
+              <span className={`status-dot status-dot--${settings.availability}`} aria-hidden="true" />
+              {hero.status}
+            </strong>
+            {hero.proof ? <span>{hero.proof}</span> : null}
+          </li>
           {productsValue ? (
-            <div className="float-card float-card--a">
-              <strong className="num">{productsValue}</strong>
+            <li>
+              <strong>
+                <bdi dir="ltr">{productsValue}</bdi>
+              </strong>
               <span>{hero.productsCard.label}</span>
-            </div>
+            </li>
           ) : null}
-          <div className="float-card float-card--b">
+          <li>
             <strong>{hero.languageCard.value}</strong>
             <span>{hero.languageCard.label}</span>
-          </div>
-        </div>
+          </li>
+          <li>
+            <strong>
+              <a href={links.store} target="_blank" rel="noopener noreferrer" data-track="hero-store">
+                {hero.liveChip}
+                <span className="sr-only"> {t.ui.newTab}</span>
+              </a>
+            </strong>
+            <span>
+              <bdi dir="ltr">{links.store.replace(/^https?:\/\/|\/+$/g, "")}</bdi>
+            </span>
+          </li>
+        </ul>
       </div>
     </section>
+  );
+}
+
+/** Three things he built, on the phones people use them on: a client's shop, GH Store, a store bot. */
+function Phones({ ctx }: { ctx: PageContext }) {
+  const { t, locale } = ctx;
+  const stori = t.projects.find((project) => project.id === "stori");
+  const sizes = "(max-width: 959px) 31vw, 190px";
+
+  return (
+    <div className="phones" dir="ltr">
+      {stori ? (
+        <Phone href="#stori">
+          <Image src={`/media/stori/mobile-${locale}.webp`} alt={stori.shots.mobile} width={780} height={1688} sizes={sizes} loading="eager" />
+        </Phone>
+      ) : null}
+      <Phone href="#gh-store">
+        {(["light", "dark"] as const).map((mode) => (
+          <span key={mode} className={`shot-swap when-${mode}`}>
+            {/* Lazy on purpose: the half the mode hides never loads. */}
+            <Image src={`/media/store/mobile-${locale}-${mode}.webp`} alt={t.store.shots.mobile} width={780} height={1688} sizes={sizes} fetchPriority="high" />
+          </span>
+        ))}
+      </Phone>
+      <Phone href="#store-bot" framed>
+        <Image src={`/media/bot/${locale}-2.webp`} alt={t.bot.stills[1] ?? ""} width={600} height={1239} sizes={sizes} loading="eager" />
+      </Phone>
+    </div>
+  );
+}
+
+/** `framed`: the screenshot already has its phone around it. */
+function Phone({ href, framed = false, children }: { href: string; framed?: boolean; children: ReactNode }) {
+  return (
+    <a className={framed ? "phone phone--framed" : "phone"} href={href}>
+      {children}
+    </a>
   );
 }

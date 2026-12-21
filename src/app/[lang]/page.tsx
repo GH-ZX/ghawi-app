@@ -8,7 +8,6 @@ import { Hero } from "@/components/site/hero";
 import { Pricing } from "@/components/site/pricing";
 import { Process } from "@/components/site/process";
 import { Services } from "@/components/site/services";
-import { Spotlight } from "@/components/site/spotlight";
 import { StackStrip } from "@/components/site/stack-strip";
 import { Tabbar } from "@/components/site/tabbar";
 import { Testimonials } from "@/components/site/testimonials";
@@ -102,7 +101,6 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 
       <Footer ctx={ctx} />
       <Tabbar nav={t.nav} label={t.ui.nav} items={nav} sections={sections} />
-      <Spotlight />
       <Track locale={lang} />
 
       <script

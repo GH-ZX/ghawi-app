@@ -1,4 +1,4 @@
-import { ExternalIcon, QuoteIcon } from "@/components/icons";
+import { ExternalIcon } from "@/components/icons";
 import type { PageContext } from "@/lib/site-content";
 
 /** Clients in their own words. Nothing renders until the admin adds a quote. */
@@ -10,8 +10,8 @@ export function Testimonials({ ctx }: { ctx: PageContext }) {
   return (
     <section id="testimonials" className="section" aria-labelledby="testimonials-title">
       <div className="shell">
-        <header className="section__head" data-reveal>
-          <span className="badge">{testimonials.label}</span>
+        <header className="section__head">
+          <p className="section__label">{testimonials.label}</p>
           <h2 id="testimonials-title" className="section__title">
             {testimonials.title}
           </h2>
@@ -19,8 +19,7 @@ export function Testimonials({ ctx }: { ctx: PageContext }) {
         </header>
         <ul className={items.length === 1 ? "quotes quotes--one" : "quotes"}>
           {items.map((item) => (
-            <li key={item.name + item.quote.slice(0, 20)} className="quote spot" data-reveal>
-              <QuoteIcon />
+            <li key={item.name + item.quote.slice(0, 20)} className="quote">
               <blockquote>
                 <p>{item.quote}</p>
               </blockquote>

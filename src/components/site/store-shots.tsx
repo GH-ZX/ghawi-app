@@ -13,17 +13,9 @@ const MODES = ["light", "dark"] as const;
 export function StoreShots({ shots, locale }: { shots: Dictionary["store"]["shots"]; locale: Locale }) {
   return (
     <div className="shots" dir="ltr">
-      <span className="shots__glow" aria-hidden="true" />
-
       <figure className="browser-shot">
         <div className="browser-shot__bar" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <span className="browser-shot__url">
-            <span className="live-dot" />
-            gh-store.me
-          </span>
+          gh-store.me
         </div>
         {MODES.map((mode) => (
           <span key={mode} className={`shot-swap when-${mode}`}>

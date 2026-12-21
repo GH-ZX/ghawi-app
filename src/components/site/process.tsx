@@ -9,8 +9,8 @@ export function Process({ ctx }: { ctx: PageContext }) {
   return (
     <section id="process" className="section" aria-labelledby="process-title">
       <div className="shell">
-        <header className="section__head" data-reveal>
-          <span className="badge">{process.label}</span>
+        <header className="section__head">
+          <p className="section__label">{process.label}</p>
           <h2 id="process-title" className="section__title">
             {process.title}
           </h2>
@@ -18,9 +18,9 @@ export function Process({ ctx }: { ctx: PageContext }) {
         </header>
         <ol className="steps" style={{ "--steps": process.steps.length } as CSSProperties}>
           {process.steps.map((step, index) => (
-            <li key={step.title} className="step" data-reveal>
-              <span className="step__index num" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
+            <li key={step.title} className="step">
+              <span className="step__index" aria-hidden="true">
+                {index + 1}
               </span>
               <div className="step__text">
                 <h3>{step.title}</h3>

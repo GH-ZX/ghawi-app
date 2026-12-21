@@ -1,4 +1,4 @@
-import { ChannelMark, ChevronIcon, ClockIcon, isChannelMarkId, MailIcon } from "@/components/icons";
+import { ChannelMark, ChevronIcon, isChannelMarkId, MailIcon } from "@/components/icons";
 import { turnstileSiteKey } from "@/lib/content";
 import { channelValue, type PageContext } from "@/lib/site-content";
 import { ContactForm } from "./contact-form";
@@ -13,22 +13,21 @@ export function Contact({ ctx }: { ctx: PageContext }) {
     <section id="contact" className="section" aria-labelledby="contact-title">
       <div className="shell contact">
         <div className="contact__intro">
-          <header className="section__head" style={{ marginBottom: 0 }} data-reveal>
-            <span className="badge">{contact.label}</span>
+          <header className="section__head" style={{ marginBottom: 0 }}>
+            <p className="section__label">{contact.label}</p>
             <h2 id="contact-title" className="section__title">
               {contact.title}
             </h2>
             <p className="section__lead">{contact.body}</p>
             {contact.reply ? (
               <p className="contact__reply">
-                <ClockIcon size={16} />
                 {contact.reply}
               </p>
             ) : null}
           </header>
 
           {channels.length ? (
-            <div className="contact__email" data-reveal>
+            <div className="contact__email">
               <span className="contact__label">{contact.channelsTitle}</span>
               <ul className="list">
                 {channels.map((channel) => (
@@ -40,7 +39,7 @@ export function Contact({ ctx }: { ctx: PageContext }) {
                       rel="noopener noreferrer"
                       data-track={`contact-${channel.id}`}
                     >
-                      {isChannelMarkId(channel.id) ? <ChannelMark id={channel.id} /> : null}
+                      {isChannelMarkId(channel.id) ? <ChannelMark id={channel.id} size={28} /> : null}
                       <span className="list-row__main">
                         <span className="list-row__title">{channel.label}</span>
                         <span className="list-row__meta">
@@ -56,7 +55,7 @@ export function Contact({ ctx }: { ctx: PageContext }) {
             </div>
           ) : null}
 
-          <div className="contact__email" data-reveal>
+          <div className="contact__email">
             <span className="contact__label">{contact.emailLabel}</span>
             <div className="copy-box">
               <MailIcon size={18} />
@@ -68,7 +67,7 @@ export function Contact({ ctx }: { ctx: PageContext }) {
           </div>
         </div>
 
-        <div className="card contact__form" data-reveal>
+        <div className="card contact__form">
           <h3>{contact.formTitle}</h3>
           <ContactForm t={contact.form} locale={locale} siteKey={turnstileSiteKey} />
         </div>
