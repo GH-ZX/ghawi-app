@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowIcon, CheckIcon, ExternalIcon } from "@/components/icons";
+import { ArrowIcon, ExternalIcon } from "@/components/icons";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
-import { Spotlight } from "@/components/site/spotlight";
 import { StoreShots } from "@/components/site/store-shots";
 import { Tabbar } from "@/components/site/tabbar";
 import { Track } from "@/components/site/track";
@@ -111,9 +110,9 @@ export default async function CasePage({ params }: Params) {
               </span>
               {t.cases.back}
             </a>
-            <span className="badge">
+            <p className="section__label">
               {t.cases.label} · {kicker}
-            </span>
+            </p>
             <h1 className="case__title">{item.title}</h1>
             <p className="case__lead">{item.description}</p>
             <div className="case__actions">
@@ -136,7 +135,7 @@ export default async function CasePage({ params }: Params) {
           </div>
         </section>
 
-        <div className="shell case__visual" data-reveal>
+        <div className="shell case__visual">
           {slug === "gh-store" ? (
             <StoreShots shots={t.store.shots} locale={lang} />
           ) : slug === "store-bot" ? (
@@ -147,42 +146,39 @@ export default async function CasePage({ params }: Params) {
         </div>
 
         <div className="shell case__body">
-          <section className="case__part" data-reveal>
+          <section className="case__part">
             <h2>{t.cases.challenge}</h2>
             <p>{item.challenge}</p>
           </section>
-          <section className="case__part" data-reveal>
+          <section className="case__part">
             <h2>{t.cases.built}</h2>
             <ul className="points">
               {item.built.map((line) => (
-                <li key={line}>
-                  <CheckIcon size={16} />
-                  {line}
-                </li>
+                <li key={line}>{line}</li>
               ))}
             </ul>
           </section>
-          <section className="case__part" data-reveal>
+          <section className="case__part">
             <h2>{t.cases.result}</h2>
             <p>{item.result}</p>
           </section>
         </div>
 
         {project?.shots.more ? (
-          <div className="shell case__visual case__visual--more" data-reveal>
+          <div className="shell case__visual case__visual--more">
             <MoreShot project={project} locale={lang} />
           </div>
         ) : null}
 
         {project?.shots.gallery.length ? (
-          <section className="shell case__screens" aria-labelledby="case-screens" data-reveal>
+          <section className="shell case__screens" aria-labelledby="case-screens">
             <h2 id="case-screens">{t.cases.screens}</h2>
             <ShotGallery project={project} />
           </section>
         ) : null}
 
-        <section className="shell" data-reveal>
-          <div className="case__cta spot">
+        <section className="shell">
+          <div className="case__cta">
             <div>
               <h2>{t.cases.cta.title}</h2>
               <p>{t.cases.cta.body}</p>
@@ -199,11 +195,9 @@ export default async function CasePage({ params }: Params) {
             <ul className="glance">
               {others.map((other) => (
                 <li key={other.slug}>
-                  <a className="glance__card press" href={`${home}/work/${other.slug}`}>
-                    <span className="glance__text">
-                      <strong>{other.title}</strong>
-                      <span>{other.description}</span>
-                    </span>
+                  <a className="glance__card" href={`${home}/work/${other.slug}`}>
+                    <strong>{other.title}</strong>
+                    <span>{other.description}</span>
                   </a>
                 </li>
               ))}
@@ -214,7 +208,6 @@ export default async function CasePage({ params }: Params) {
 
       <Footer ctx={ctx} />
       <Tabbar nav={t.nav} label={t.ui.nav} items={nav} sections={[]} home={home} />
-      <Spotlight />
       <Track locale={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     </>

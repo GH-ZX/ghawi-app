@@ -23,7 +23,10 @@ export function Footer({ ctx }: { ctx: PageContext }) {
           <div className="footer__brand">
             <Logo height={24} />
             <p>
-              {locale === "ar" ? profile.nameAr : profile.name} — {t.person.role}. {t.footer.built}
+              <strong>{locale === "ar" ? profile.nameAr : profile.name}</strong>{" "}
+              <span lang={locale === "ar" ? "en" : "ar"}>{locale === "ar" ? profile.name : profile.nameAr}</span>
+              <br />
+              {t.person.role}. {t.footer.built}
             </p>
             <a className="btn btn--xs btn--soft press" href={cvHref(locale)} data-track="footer-cv">
               {t.nav.cv}

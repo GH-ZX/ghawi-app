@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent } from "react";
-import { GlobeIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { MoonIcon, SunIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getEffectiveMode, setMode } from "@/lib/theme-client";
 import { cvHref, dirOf, type Dictionary, type Locale } from "@/lib/content";
@@ -23,14 +23,14 @@ type Props = {
   path?: string;
 };
 
-/** GH Store's floating glass header: the logo on the left in both languages. */
+/** A plain bar on a hairline: the logo on the left in both languages, as in GH Store. */
 export function Header({ locale, name, nav, ui, items, sections, home, path = "" }: Props) {
   const active = useActiveSection(home ? [] : sections);
 
   return (
     <header className="header" dir="ltr">
       <a href={home ? `${home}#top` : "#top"} className="header__brand">
-        <Logo draw height={22} />
+        <Logo height={22} />
         <span className="header__sep" aria-hidden="true" />
         <span className="header__name" dir="auto">
           {name}
@@ -78,12 +78,11 @@ export function LanguageLink({ locale, ui, path = "" }: { locale: Locale; ui: Di
       hrefLang={other}
       lang={other}
       onClick={onClick}
-      className="icon-btn press header__lang"
+      className="header__lang"
       aria-label={ui.switchLanguage}
       title={ui.switchLanguage}
     >
-      <GlobeIcon size={16} />
-      <span style={{ marginInlineStart: 6 }}>{other === "ar" ? "ع" : "EN"}</span>
+      {other === "ar" ? "العربية" : "English"}
     </a>
   );
 }

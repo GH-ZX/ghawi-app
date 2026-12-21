@@ -18,9 +18,12 @@ ghawi.app is built on **GH Store's own design system**, not a lookalike:
   each in light and dark, the status colours and the "GH." logo geometry. Refresh it
   with `pnpm sync:design` (from GitHub) or `pnpm sync:design ../GHSTORE-RE/ghstore`
   (from a local checkout), then review the diff. Never edit it here.
-- **Components.** `src/styles/base.css` mirrors the store's building blocks — the
-  floating glass header, pill tab bar, `.btn`, `.seg`, `.card`, `.badge`, `.tile--art`,
-  `.num` and the self-drawing logo — with the same sizes, radii and motion.
+- **Components.** `src/styles/base.css` mirrors the store's building blocks — `.btn`,
+  `.seg`, `.card`, `.badge`, `.num` and the self-drawing logo — for the admin, boti and
+  the CV builder. The public pages keep the store's colours and fonts but have their own
+  layout in `src/styles/site.css`: a ledger, with content on hairline rules instead of
+  cards, one accent, no glows or gradients, and a double rule under the hero's accent
+  phrase, the way an accountant marks a final total.
 - **The live look.** At build time `next.config.ts` reads
   `https://gh-store.me/api/config` and renders the site in whichever preset and
   default mode the store's owner last picked in GH Store's admin. If the store can't
@@ -46,8 +49,8 @@ The page can wear six themes: GH Store's four presets (Calm, Energetic, Minimal,
 Warm) and two classic ghawi.app themes rebuilt in the same token format
 (`src/lib/classic-themes.ts`):
 
-- **Nocturne** — near-black, lime signal, hairline grid, mono labels.
-- **Ember** — forge-warm black, molten copper headline, drifting heat, film grain.
+- **Nocturne** — near-black with a lime accent.
+- **Ember** — forge-warm black with a copper accent.
 
 Both classics open dark and have a light half (AA-checked), use Space Grotesk and
 Inter with IBM Plex Sans Arabic for Arabic, and respect reduced motion.
