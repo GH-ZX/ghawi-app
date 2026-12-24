@@ -82,8 +82,11 @@ export default async function config(): Promise<NextConfig> {
       // social.ghawi.app, once its domain is added in wrangler.jsonc, is the link page at /social
       // (ghawi.app/social keeps working: the printed QR points there).
       const social = [{ type: "host" as const, value: String.raw`social\.(?:ghawi\.app|localhost)` }];
+      // trade.ghawi.app is GH Trader, the owner's trading bot, served from /trade (its API is /api/trade/*).
+      const trade = [{ type: "host" as const, value: String.raw`trade\.(?:ghawi\.app|localhost)` }];
       return {
         beforeFiles: [
+          { source: "/", has: trade, destination: "/trade" },
           { source: "/", has: boti, destination: "/boti" },
           { source: "/", has: home, destination: "/home" },
           { source: "/", has: social, destination: "/social" },
@@ -155,6 +158,14 @@ export default async function config(): Promise<NextConfig> {
         {
           source: "/",
           has: [{ type: "host", value: String.raw`boti\.(?:ghawi\.app|localhost)` }],
+          headers: [
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+            { key: "Cache-Control", value: "no-store" },
+          ],
+        },
+        {
+          // GH Trader is private: its pages are never indexed or kept.
+          source: "/trade/:path*",
           headers: [
             { key: "X-Robots-Tag", value: "noindex, nofollow" },
             { key: "Cache-Control", value: "no-store" },

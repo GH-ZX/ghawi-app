@@ -84,6 +84,7 @@ use `?preset=nocturne` (or `pnpm run preview`) to see a pinned theme.
 | `/admin/other` | Dynamic | Admin → Other: the wedding invitation's settings, kept out of the main admin now the wedding is over |
 | `boti.ghawi.app` (`/boti`) | Dynamic | boti, the Plus Store X client panel: sign in, then clients, ship, new client, API library; `noindex` (own root layout) |
 | `/api/boti/*` | Dynamic | boti's API (admin session): clients, ship, runs, wizard, adapters |
+| `trade.ghawi.app` (`/trade`) | Dynamic | GH Trader, the owner's trading bot: sign in, then its live state, results and practice. The bot runs on the home server and sends its data to `/api/trade/push`; the app's own files are private, in D1 (`trade:ui`) |
 | `/api/contact` | Dynamic | Contact form endpoint |
 | `/api/track` | Dynamic | The page's visit and click counter (no cookies) |
 | `/api/admin/*` | Dynamic | Sign-in, sign-out, messages, site content, files, stats, theme, invitation |

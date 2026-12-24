@@ -51,6 +51,9 @@ export function AdminBar({ where }: { where: string }) {
           >
             GH-Cash <ExternalIcon size={14} />
           </a>
+          <a className="btn btn--xs btn--ghost press" href="https://trade.ghawi.app" target="_blank" rel="noopener noreferrer">
+            Trader <ExternalIcon size={14} />
+          </a>
           <a className="btn btn--xs btn--ghost press admin__site" href="/en" target="_blank" rel="noopener noreferrer">
             Site <ExternalIcon size={14} />
           </a>

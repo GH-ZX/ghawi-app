@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Open-source files, not written here.
+    "public/trade-ui/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

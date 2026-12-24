@@ -84,7 +84,10 @@
   // boti, the Plus Store X client panel (next.config.ts rewrites it onto /boti).
   { "pattern": "boti.ghawi.app", "custom_domain": true },
   // home, the owner's page of every ghawi service (next.config.ts rewrites it onto /home).
-  { "pattern": "home.ghawi.app", "custom_domain": true }
+  { "pattern": "home.ghawi.app", "custom_domain": true },
+  // GH Trader, the owner's private trading bot page (next.config.ts rewrites it onto /trade).
+  // Its data arrives from the home server with the TRADE_PUSH_SECRET secret.
+  { "pattern": "trade.ghawi.app", "custom_domain": true }
 ],
 
   "observability": {

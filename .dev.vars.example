@@ -8,3 +8,6 @@ NEXTJS_ENV=development
 # In production: `pnpm exec wrangler secret put GITHUB_TOKEN`; BOTI_REPO is a var in wrangler.jsonc.
 GITHUB_TOKEN=
 BOTI_REPO=GH-ZX/boti
+
+# GH Trader: the home server sends its data with this (32+ characters).
+TRADE_PUSH_SECRET=
