@@ -5,18 +5,39 @@ import { loadPart, sameSecret, savePart, TRADE_PARTS, TRADE_UI, type TradeContro
 export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ name: string[] }> };
-type TradeEnv = AdminEnv & { TRADE_PUSH_SECRET?: string };
+type TradeEnv = AdminEnv & { TRADE_PUSH_SECRET?: string; TRADE_MEDIA?: R2Bucket };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const isPart = (name: string): name is TradePart => (TRADE_PARTS as readonly string[]).includes(name);
 
+/** A lesson's video or its picture, in the pieces a player asks for. Safari plays nothing without them. */
+async function media(request: Request, bucket: R2Bucket | undefined, file: string) {
+  const type = /^lesson-\d{1,2}\.(mp4|jpg)$/.exec(file)?.[1];
+  const object = type && bucket ? await bucket.get(file, { range: request.headers }) : null;
+  if (!object || !("body" in object)) return json({ error: "not_found" }, 404);
+  const headers = new Headers({
+    "Content-Type": type === "mp4" ? "video/mp4" : "image/jpeg",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+  });
+  const range = object.range as { offset?: number; length?: number } | undefined;
+  const offset = range?.offset ?? 0;
+  const length = range?.length ?? object.size - offset;
+  headers.set("Content-Length", String(length));
+  if (!request.headers.has("Range")) return new Response(object.body, { headers });
+  headers.set("Content-Range", `bytes ${offset}-${offset + length - 1}/${object.size}`);
+  return new Response(object.body, { status: 206, headers });
+}
+
 /** The owner's reads: /state, /bot, /backtest, /candles/<coin>, and /scenario, one chart at random. */
-export async function GET(_request: Request, { params }: Context) {
+export async function GET(request: Request, { params }: Context) {
   const env = ((await getEnv()) ?? {}) as TradeEnv;
   if (!(await isAuthenticated((await cookies()).get(ADMIN_COOKIE)?.value, env))) return json({ error: "unauthorized" }, 401);
+  const path = (await params).name;
+  if (path[0] === "media") return media(request, env.TRADE_MEDIA, path.slice(1).join("/"));
   if (!env.CONTACT_DB) return json({ error: "unavailable" }, 503);
 
-  const path = (await params).name;
   if (path[0] === "ui") {
     const file = path.slice(1).join("/");
     const files = (await loadPart(env.CONTACT_DB, "ui")) as Record<string, string> | null;

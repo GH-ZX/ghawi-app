@@ -30,6 +30,12 @@
     {
       "binding": "INVITE_PHOTOS",
       "bucket_name": "ghawi-invite-photos"
+    },
+    // Lesson videos for trade.ghawi.app, served only to the signed-in owner:
+    //   wrangler r2 bucket create ghawi-trade-media
+    {
+      "binding": "TRADE_MEDIA",
+      "bucket_name": "ghawi-trade-media"
     }
   ],
 

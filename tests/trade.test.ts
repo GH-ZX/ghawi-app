@@ -91,4 +91,23 @@ describe("trade.ghawi.app", () => {
     state.cookie = undefined;
     expect((await read("ui/app.js")).status).toBe(401);
   });
+
+  it("plays lesson videos in pieces, for the owner only", async () => {
+    const bytes = new TextEncoder().encode("0123456789");
+    state.env.TRADE_MEDIA = {
+      get: async (key: string, { range }: { range: Headers }) => {
+        if (key !== "lesson-1.mp4") return null;
+        const [, from, to] = /bytes=(\d+)-(\d+)/.exec(range.get("range") ?? "") ?? [];
+        const [offset, last] = from ? [Number(from), Number(to)] : [0, 9];
+        return { body: new Blob([bytes.slice(offset, last + 1)]).stream(), size: 10, range: { offset, length: last + 1 - offset } };
+      },
+    };
+    const play = (file: string, headers: Record<string, string> = {}) => GET(new Request("https://trade.ghawi.app/", { headers }), at(`media/${file}`));
+    const part = await play("lesson-1.mp4", { range: "bytes=2-4" });
+    expect([part.status, part.headers.get("content-range"), await part.text()]).toEqual([206, "bytes 2-4/10", "234"]);
+    expect(await (await play("lesson-1.mp4")).text()).toBe("0123456789");
+    for (const bad of ["lesson-2.mp4", "other.txt", "../lesson-1.mp4"]) expect((await play(bad)).status).toBe(404);
+    state.cookie = undefined;
+    expect((await play("lesson-1.mp4")).status).toBe(401);
+  });
 });
