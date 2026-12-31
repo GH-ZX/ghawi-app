@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { backdropSrc, hasLook, inkOf, isUpload, type Look, type SectionKey } from "@/lib/invite-looks";
 import type { InviteConfig } from "@/lib/invite";
+import { ownColors } from "@/lib/invite-style";
 import { film, mayPlay } from "./film";
 
 /** A section with colours of its own has them behind it too. */
@@ -17,6 +18,8 @@ export function lookProps(config: InviteConfig, key: SectionKey, className: stri
     className: `${className} look`,
     "data-theme": look.theme || config.theme,
     "data-metal": config.metal,
+    // A theme picked for this very section brings its own colours.
+    "data-own": look.theme ? undefined : ownColors(config.style).own,
     "data-mode": look.mode || config.looks.page.mode || undefined,
     "data-backed": bg ? true : undefined,
     // Over somebody's own picture or a film, words with no card under them keep to the lower part.

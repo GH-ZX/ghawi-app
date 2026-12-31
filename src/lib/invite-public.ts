@@ -7,7 +7,7 @@ import {
   rsvpClosed,
   shownParties,
   startInstant,
-  THEME_SWATCHES,
+  pictureColors,
   type PartyKey,
 } from "@/lib/invite";
 import { imageVersions, inviteExists, linkPictures, loadConfig, loadGuest, loadSong, mediaKey, photoKey, readData, songKey } from "@/lib/invite-data";
@@ -148,7 +148,7 @@ export async function logoFile(db: D1Database | null, url: URL): Promise<Respons
 /** The invitation's browser-tab icon: its mark on a disc of the theme's main colour. */
 export async function tabIcon(db: D1Database | null, invite: string): Promise<Response> {
   const [config, row] = await Promise.all([loadConfig(db, invite), readData(db, invite, "logo")]);
-  const [paper, main] = THEME_SWATCHES[config.theme];
+  const { paper, main } = pictureColors(config);
   const logo = parseLogo(row?.value);
   const tinted = config.logoTint && logo ? tintLogo(logo, "#FAF6EC") : null;
   // A picture that can't be recoloured keeps its colours, on the theme's paper.

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { describeDate, fillTemplate, metalColor, THEME_SWATCHES, type InviteConfig, type InviteTheme } from "@/lib/invite";
+import { describeDate, fillTemplate, pictureColors, type InviteConfig, type InviteTheme } from "@/lib/invite";
 import { ringsMark, svgSrc } from "@/lib/invite-mark";
 
 /*
@@ -68,8 +68,8 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, font: (size: numbe
 }
 
 async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config, logoUrl }: CardProps) {
-  const [paper, ink] = THEME_SWATCHES[theme];
-  const gold = metalColor(config.metal, theme);
+  // A guest's own theme brings its own colours.
+  const { paper, main: ink, gold } = pictureColors(theme === config.theme ? config : { ...config, theme, style: { ...config.style, main: "", trim: "" } });
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;

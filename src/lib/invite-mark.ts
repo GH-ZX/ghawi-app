@@ -74,8 +74,8 @@ export function mix(a: string, b: string, amount: number): string {
 }
 
 /** A short stand-in for what the link picture was drawn from, so an edit gives it a new address. */
-export function pictureVersion(config: Pick<InviteConfig, "theme" | "metal" | "logoTint">, versions: { logo: string | null; share: string | null }): string {
-  const seed = [versions.share, versions.logo, config.theme, config.metal, config.logoTint].join("|");
+export function pictureVersion(config: Pick<InviteConfig, "theme" | "metal" | "logoTint" | "style">, versions: { logo: string | null; share: string | null }): string {
+  const seed = [versions.share, versions.logo, config.theme, config.metal, config.logoTint, ...[config.style.main, config.style.trim].filter(Boolean)].join("|");
   let hash = 5381;
   for (const ch of seed) hash = ((hash << 5) + hash + ch.charCodeAt(0)) >>> 0;
   return hash.toString(36);

@@ -10,6 +10,7 @@
  */
 
 import { sanitizeLooks, sanitizeOpening, type Looks, type Opening } from "@/lib/invite-looks";
+import { DEFAULT_STYLE, readable, sanitizeStyle, type InviteStyle } from "@/lib/invite-style";
 import { sanitizeTexts, DEFAULT_TEXTS, type InviteTexts } from "@/lib/invite-texts";
 
 export type PartyKey = "men" | "women";
@@ -62,6 +63,13 @@ export function metalColor(metal: InviteMetal, theme: InviteTheme): string {
   if (metal === "pearl") return "#A9A39A";
   if (metal === "theme") return THEME_SWATCHES[theme][1];
   return THEME_SWATCHES[theme][2];
+}
+
+/** What an invitation's pictures are drawn in off the page (link picture, tab icon, QR cards): paper, main colour, ornaments. */
+export function pictureColors({ theme, metal, style }: Pick<InviteConfig, "theme" | "metal" | "style">): { paper: string; main: string; gold: string } {
+  const [paper, themeMain] = THEME_SWATCHES[theme];
+  const main = style.main ? readable(style.main, paper, 4.5) : themeMain;
+  return { paper, main, gold: style.trim ? readable(style.trim, paper, 3) : metal === "theme" ? main : metalColor(metal, theme) };
 }
 
 export function isInviteMetal(value: unknown): value is InviteMetal {
@@ -185,6 +193,8 @@ export type InviteConfig = {
   entrance: Opening;
   /** Backgrounds: the page's, and each section's own (invite-looks.ts). */
   looks: Looks<InviteTheme>;
+  /** Its drawings, frames, own colours and the order of its sections (invite-style.ts). */
+  style: InviteStyle;
   /** Every other phrase on the page (invite-texts.ts). */
   texts: InviteTexts;
 };
@@ -306,6 +316,7 @@ export const DEFAULT_CONFIG: InviteConfig = {
   contacts: [],
   entrance: { kind: "envelope", bg: "" },
   looks: sanitizeLooks(null, isInviteTheme),
+  style: DEFAULT_STYLE,
   texts: DEFAULT_TEXTS,
 };
 
@@ -471,6 +482,7 @@ export function sanitizeConfig(input: unknown): InviteConfig {
       : d.contacts,
     entrance: sanitizeOpening(v.entrance),
     looks: sanitizeLooks(v.looks, isInviteTheme),
+    style: sanitizeStyle(v.style),
     texts: sanitizeTexts(v.texts),
   };
 }

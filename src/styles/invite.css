@@ -329,6 +329,30 @@
   --gold-2: color-mix(in srgb, var(--accent) 35%, var(--paper));
 }
 
+/* Colours of the owner's own, each in a light and a dark version that can be
+   read (lib/invite-style.ts). */
+:is(.iv, .look)[data-own~="main"] {
+  --accent: var(--own-main);
+  --accent-ink: var(--own-ink);
+  --seal: var(--own-main);
+  --seal-2: color-mix(in srgb, var(--own-main) 74%, #000);
+  --seal-ink: #fffaf5;
+}
+:root[data-mode="dark"] :is(.iv, .look)[data-own~="main"]:not([data-mode="light"]),
+:is(.iv, .look)[data-own~="main"][data-mode="dark"] {
+  --accent: var(--own-main-dark);
+  --accent-ink: var(--own-ink-dark);
+}
+:is(.iv, .look)[data-own~="trim"] {
+  --gold: var(--own-trim);
+  --gold-2: color-mix(in srgb, var(--own-trim) 45%, var(--paper));
+}
+:root[data-mode="dark"] :is(.iv, .look)[data-own~="trim"]:not([data-mode="light"]),
+:is(.iv, .look)[data-own~="trim"][data-mode="dark"] {
+  --gold: var(--own-trim-dark);
+  --gold-2: color-mix(in srgb, var(--own-trim-dark) 70%, #fff);
+}
+
 /* The few things that differ between light and dark beyond the colours. */
 :root,
 .look {
@@ -569,10 +593,15 @@ button {
 .mono__logo {
   fill: var(--mono-ink);
 }
-/* The mark wears the theme's main colour, like their names. */
+/* The mark wears the theme's main colour, like their names; the drawings' flowers
+   are open, over whatever paper they lie on. */
 .iv,
 .look {
   --mono-ink: var(--accent);
+  --drawn-on: var(--bg);
+}
+.look[data-card] {
+  --drawn-on: var(--paper);
 }
 
 .couple {
@@ -594,6 +623,31 @@ button {
   flex: none;
   fill: var(--gold);
   overflow: visible;
+}
+/* What the owner may put between the names instead. */
+.joiner {
+  flex: none;
+  color: var(--gold);
+}
+.joiner--waw,
+.joiner--amp {
+  font-size: 0.66em;
+  line-height: 1;
+}
+.joiner--amp {
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+.joiner--rings {
+  width: 0.92em;
+  height: auto;
+  overflow: visible;
+}
+/* A drawn mark in the middle of a rule. */
+.mark {
+  flex: none;
+  color: var(--gold);
 }
 
 /* ------------------------------------------------------------------ *
@@ -950,6 +1004,64 @@ button {
     linear-gradient(45deg, transparent 40%, var(--gold) 40% 60%, transparent 60%) 0 100% / 8px 8px no-repeat,
     linear-gradient(45deg, transparent 40%, var(--gold) 40% 60%, transparent 60%) 100% 100% / 8px 8px no-repeat;
 }
+/* Its other shapes (Admin → الأشكال والزخارف). */
+.frame:is([data-frame="arch"], [data-frame="circle"])::after,
+.frame:is([data-frame="floral"], [data-frame="none"])::before,
+.frame:is([data-frame="floral"], [data-frame="none"])::after {
+  display: none;
+}
+.frame:is([data-frame="corners"], [data-frame="floral"], [data-frame="none"]) {
+  border-color: transparent;
+  background: none;
+}
+.frame[data-frame="arch"] {
+  aspect-ratio: 5 / 6;
+  padding-top: 15cqi;
+}
+.frame[data-frame="arch"],
+.frame[data-frame="arch"]::before {
+  border-radius: 50cqi 50cqi 10px 10px;
+}
+.frame[data-frame="circle"],
+.frame[data-frame="circle"]::before {
+  border-radius: 50%;
+}
+.frame[data-frame="circle"] .frame__mono {
+  width: 25cqi;
+}
+/* Four corners of the same double line. */
+.frame[data-frame="corners"]::before,
+.frame[data-frame="corners"]::after {
+  --arm: 17cqi;
+  --at: linear-gradient(#000 0 0);
+  inset: 0;
+  border: 1.5px solid var(--gold);
+  background: none;
+  -webkit-mask: var(--at) 0 0 / var(--arm) var(--arm) no-repeat, var(--at) 100% 0 / var(--arm) var(--arm) no-repeat, var(--at) 0 100% / var(--arm) var(--arm) no-repeat, var(--at) 100% 100% / var(--arm) var(--arm) no-repeat;
+  mask: var(--at) 0 0 / var(--arm) var(--arm) no-repeat, var(--at) 100% 0 / var(--arm) var(--arm) no-repeat, var(--at) 0 100% / var(--arm) var(--arm) no-repeat, var(--at) 100% 100% / var(--arm) var(--arm) no-repeat;
+}
+.frame[data-frame="corners"]::after {
+  --arm: 11cqi;
+  inset: 2.4cqi;
+  border-width: 1px;
+  opacity: 0.55;
+}
+.frame__spray {
+  position: absolute;
+  top: -1cqi;
+  left: -1cqi;
+  width: 41cqi;
+  height: auto;
+  color: var(--gold);
+  pointer-events: none;
+}
+.frame__spray--end {
+  top: auto;
+  left: auto;
+  right: -1cqi;
+  bottom: -1cqi;
+  rotate: 180deg;
+}
 .frame__mono {
   width: 30cqi;
   height: auto;
@@ -1035,7 +1147,7 @@ button {
 .iv[data-opened] .couple--hero > :nth-child(1) {
   animation-delay: 0.6s;
 }
-.iv[data-opened] .couple--hero > .heart {
+.iv[data-opened] .couple--hero > .joiner {
   animation:
     heart-in 0.9s var(--ease) forwards 0.95s,
     beat 3.2s ease-in-out infinite 2.4s;
@@ -1669,7 +1781,7 @@ button {
   .env-hint {
     animation: fade-in 1s ease both 1s;
   }
-  .iv[data-opened] .couple--hero > .heart {
+  .iv[data-opened] .couple--hero > .joiner {
     animation: fade-in 0.9s ease forwards 0.95s;
   }
   .iv-cue::after,
@@ -2043,7 +2155,7 @@ button {
 }
 
 /* ------------------------------------------------------------------ *
- *  Islamic marks: the verse cartouche and the rings rosette
+ *  Islamic marks: the verse cartouche and the blessing
  * ------------------------------------------------------------------ */
 
 .verse {
@@ -2101,64 +2213,54 @@ button {
   color: var(--gold);
   margin-inline: 0.15em;
 }
+/* Its other frames: two fine rules, four corners, or none. */
+.verse:not([data-frame="title"]) .verse__frame {
+  grid-template-columns: 1fr;
+}
+.verse:not([data-frame="title"]) .verse__text {
+  border: 0;
+  background: none;
+  padding-inline: 18px;
+}
+.verse[data-frame="none"] .verse__text {
+  padding-block: 0;
+}
+.verse[data-frame="none"] .verse__text::before {
+  display: none;
+}
+.verse[data-frame="lines"] .verse__text::before {
+  --rule: linear-gradient(90deg, transparent, var(--gold) 30% 70%, transparent);
+  inset: 0;
+  border: 0;
+  background: var(--rule) 50% 0 / 78% 1px no-repeat, var(--rule) 50% 4px / 46% 1px no-repeat, var(--rule) 50% 100% / 78% 1px no-repeat, var(--rule) 50% calc(100% - 4px) / 46% 1px no-repeat;
+}
+.verse[data-frame="corners"] .verse__text::before {
+  --at: linear-gradient(#000 0 0);
+  inset: 2px;
+  border: 1.3px solid var(--gold);
+  -webkit-mask: var(--at) 0 0 / 26px 26px no-repeat, var(--at) 100% 0 / 26px 26px no-repeat, var(--at) 0 100% / 26px 26px no-repeat, var(--at) 100% 100% / 26px 26px no-repeat;
+  mask: var(--at) 0 0 / 26px 26px no-repeat, var(--at) 100% 0 / 26px 26px no-repeat, var(--at) 0 100% / 26px 26px no-repeat, var(--at) 100% 100% / 26px 26px no-repeat;
+}
 .verse__cite {
   margin-top: 8px;
   font-size: 13px;
   color: var(--muted);
 }
 
-.rosette {
+.blessing {
   margin: 0 0 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
 }
-.rosette__mark {
+.blessing__mark {
   width: min(56vw, 210px);
   height: auto;
   overflow: visible;
+  color: var(--gold);
 }
-.rosette__star {
-  fill: color-mix(in srgb, var(--gold-2) 12%, transparent);
-  stroke: var(--gold);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-.rosette__star--inner {
-  fill: none;
-  stroke-width: 0.7;
-}
-.rosette__circle {
-  fill: var(--paper);
-  stroke: var(--gold);
-  stroke-width: 0.8;
-}
-.rosette__circle--dots {
-  fill: none;
-  stroke-width: 1.6;
-  stroke-dasharray: 0.1 5;
-  stroke-linecap: round;
-}
-.rosette__tip {
-  fill: var(--gold);
-}
-.rosette__rings circle,
-.rosette__rings path {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 3.4;
-}
-.rosette__rings .rosette__over-gap {
-  stroke: var(--paper);
-  stroke-width: 7;
-}
-.rosette__gem {
-  fill: var(--paper);
-  stroke: var(--gold);
-  stroke-width: 1.1;
-}
-.rosette__text {
+.blessing__text {
   font-family: var(--display);
   font-weight: 700;
   font-size: calc(clamp(24px, 6.6vw, 30px) * var(--display-scale));
@@ -2539,9 +2641,12 @@ button {
   text-shadow: none;
 }
 .iv-hero[data-bare] .frame {
+  aspect-ratio: 1;
+  padding: 9cqi 6cqi;
   border: 0;
   background: none;
 }
+.iv-hero[data-bare] .frame__spray,
 .iv-hero[data-bare] .frame::before,
 .iv-hero[data-bare] .frame::after {
   display: none;
@@ -2767,6 +2872,6 @@ button {
 }
 
 /* Over one background for the whole page, the first card is a window onto it. */
-.iv:has(> .backdrop--page) .iv-hero:not(.look) .frame {
+.iv:has(> .backdrop--page) .iv-hero:not(.look) .frame:not([data-frame="corners"], [data-frame="floral"], [data-frame="none"]) {
   background: color-mix(in srgb, var(--bg) 22%, transparent);
 }
