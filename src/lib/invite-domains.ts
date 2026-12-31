@@ -18,6 +18,10 @@ export const INVITE_DOMAINS: Record<string, string> = {
 /** The general invitation: a neutral sample, and what new ones start as a copy of. */
 export const MAIN_INVITE = "invite";
 
+/** Where everybody edits their invitation: the people it belongs to, and the site's admin over all of them. */
+export const DASHBOARD_ADDRESS = `${INVITE_DOMAINS[MAIN_INVITE]}.${INVITE_ROOT}/dashboard`;
+export const DASHBOARD_URL = `https://${DASHBOARD_ADDRESS}`;
+
 /** An invitation's id: lowercase Latin, digits and dashes. */
 export const INVITE_ID = /^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$/;
 

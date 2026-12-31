@@ -465,7 +465,7 @@ export function sanitizeConfig(input: unknown): InviteConfig {
 /** Personal links: lowercase Latin, digits and dashes, e.g. "haifa" or "abu-omar". */
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 export const GENERAL_SLUG = "general";
-const RESERVED = new Set([GENERAL_SLUG, "api", "admin", "edit", "invite", "p", "og", "favicon", "robots", "sitemap"]);
+const RESERVED = new Set([GENERAL_SLUG, "api", "admin", "edit", "dashboard", "login", "invite", "p", "og", "favicon", "robots", "sitemap"]);
 
 export function isGuestSlug(value: unknown): value is string {
   return typeof value === "string" && SLUG_PATTERN.test(value) && !RESERVED.has(value);

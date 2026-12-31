@@ -18,7 +18,7 @@ import {
   type InviteRsvp,
   type TokenKey,
 } from "@/lib/invite";
-import { inviteAddress } from "@/lib/invite-domains";
+import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
 import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
 import { DayStrip } from "./calendar";
@@ -346,6 +346,11 @@ export function Invitation({ invite, config, guest, rsvp, rsvpClosed, logoUrl, s
             <Monogram {...logo} className="iv-end__mono" />
           </div>
           {t("footer") ? <p className="iv-end__site">{t("footer")}</p> : null}
+          {invite === MAIN_INVITE && t("credit") ? (
+            <a className="iv-credit" href={`https://${INVITE_ROOT}`} target="_blank" rel="noopener">
+              {t("credit")}
+            </a>
+          ) : null}
         </footer>
       </main>
     </div>

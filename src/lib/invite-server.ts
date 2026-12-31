@@ -13,8 +13,8 @@ import {
   type InviteGuest,
   type InviteRsvp,
 } from "@/lib/invite";
-import { isInviteId } from "@/lib/invite-domains";
-import { ownerOf } from "@/lib/invite-owner";
+import { isInviteId, MAIN_INVITE } from "@/lib/invite-domains";
+import { ownerOf } from "@/lib/invite-accounts";
 
 /*
  * D1 access for the invitations. They share the site's database (CONTACT_DB):
@@ -66,6 +66,19 @@ export async function inviteExists(db: D1Database | null, invite: string): Promi
     return Boolean(await db.prepare(`SELECT id FROM invites WHERE id = ?1`).bind(invite).first());
   } catch {
     return false;
+  }
+}
+
+/** An address that reads like a page would confuse people. */
+export const isFreeInviteId = (id: unknown): id is string =>
+  isInviteId(id) && !["edit", "general", "admin", "api", "dashboard", "login"].includes(id);
+
+/** Starts an invitation: the general one's settings and logo, with no guests, photos or song. */
+export async function createInvite(db: D1Database, id: string, label: string, owner: string | null = null): Promise<void> {
+  await db.prepare(`INSERT INTO invites (id, label, owner) VALUES (?1, ?2, ?3)`).bind(id, label, owner).run();
+  for (const key of ["config", "logo"] as const) {
+    const row = await readData(db, MAIN_INVITE, key);
+    if (row) await writeData(db, id, key, row.value);
   }
 }
 
@@ -158,7 +171,7 @@ export async function requireAdminDb(): Promise<{ db: D1Database } | { error: st
 
 /**
  * For the routes that edit one invitation (?invite=<id>): the site's admin
- * may edit any, an owner signed in with that invitation's code only theirs.
+ * may edit any, a person signed in to their own account only theirs.
  */
 export async function requireEditor(
   request: Request,

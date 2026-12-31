@@ -23,6 +23,7 @@ export const TEXT_DEFS = def({
   forLine: { group: "words", label: "فوق اسم المدعو داخل الدعوة", value: "يسعدنا أن تكون الدعوة باسم" },
   heroTap: { group: "words", label: "تلميح أسفل البطاقة الأولى", value: "انقر في أي مكان للمتابعة" },
   footer: { group: "words", label: "آخر سطر في الصفحة", value: "{عنوان الدعوة}" },
+  credit: { group: "words", label: "توقيع المبرمج تحت الدعوة العامة", value: "تصميم وبرمجة ghawi.app", hint: "رابط إلى ghawi.app، ويظهر في الدعوة العامة وحدها." },
 
   /* Welcome screen and envelope */
   splashGuestLine: { group: "opening", label: "فوق الاسمين في شاشة الترحيب (للمدعو بالاسم)", value: "إلى {المناسبة}" },

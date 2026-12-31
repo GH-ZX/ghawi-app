@@ -21,7 +21,7 @@ import { QrDialog } from "./qr-card";
 /*
  * The editor of one invitation: its guests and their personal links, its
  * photos, and everything the page says and looks like. The site's admin opens
- * it from Admin → Other; the invitation's owner at <its address>/edit.
+ * it from the list of all; its owner lands on it at invite.ghawi.app/dashboard.
  * Arabic, right to left.
  */
 
@@ -102,15 +102,15 @@ function randomSuffix(): string {
 
 type Images = { logo: string | null; share: string | null };
 
-export function InvitePanel({ invite: id, label, onBack, onSignOut }: { invite: string; label?: string; onBack?: () => void; onSignOut?: () => void }) {
+export function InvitePanel({ invite: id, label, onBack, ownerName }: { invite: string; label?: string; onBack?: () => void; ownerName?: string }) {
   return (
     <InviteContext value={id}>
-      <Panel label={label} onBack={onBack} onSignOut={onSignOut} />
+      <Panel label={label} onBack={onBack} ownerName={ownerName} />
     </InviteContext>
   );
 }
 
-function Panel({ label, onBack, onSignOut }: { label?: string; onBack?: () => void; onSignOut?: () => void }) {
+function Panel({ label, onBack, ownerName }: { label?: string; onBack?: () => void; ownerName?: string }) {
   const router = useRouter();
   const invite = useInvite();
   const [configUrl, guestsUrl] = [invite.api("config"), invite.api("guests")];
@@ -151,7 +151,7 @@ function Panel({ label, onBack, onSignOut }: { label?: string; onBack?: () => vo
     <section className="ivp" dir="rtl" lang="ar">
       <div className="ivp__head">
         <div>
-          <h2>{label ?? (config ? `${config.groomShort} ♥ ${config.brideDisplay}` : "الدعوة")}</h2>
+          <h2>{ownerName ? `أهلاً ${ownerName}` : label ?? (config ? `${config.groomShort} ♥ ${config.brideDisplay}` : "الدعوة")}</h2>
           <p className="muted">
             <a href={invite.url()} target="_blank" rel="noopener noreferrer" dir="ltr">
               {invite.address}
@@ -176,11 +176,6 @@ function Panel({ label, onBack, onSignOut }: { label?: string; onBack?: () => vo
               كل الدعوات
             </button>
           ) : null}
-          {onSignOut ? (
-            <button type="button" className="btn btn--xs btn--ghost press" onClick={onSignOut}>
-              خروج
-            </button>
-          ) : null}
         </div>
       </div>
 
@@ -189,6 +184,8 @@ function Panel({ label, onBack, onSignOut }: { label?: string; onBack?: () => vo
           {loadError}
         </p>
       ) : null}
+
+      {ownerName && config ? <OwnerStrip config={config} logo={images.logo} /> : null}
 
       {!config || !guests ? (
         loadError ? null : (
@@ -208,6 +205,38 @@ function Panel({ label, onBack, onSignOut }: { label?: string; onBack?: () => vo
         </>
       )}
     </section>
+  );
+}
+
+/** "باقي ١٣ يوماً": how far the day is, in the form each number takes. */
+function daysLeft(startsAt: string): string {
+  const day = new Date(`${startsAt.slice(0, 10)}T00:00:00Z`).getTime();
+  if (Number.isNaN(day)) return "";
+  const now = new Date();
+  const left = Math.round((day - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
+  if (left < 0) return "";
+  if (left === 0) return "اليوم";
+  if (left === 1) return "غداً";
+  if (left === 2) return "باقي يومان";
+  return `باقي ${arabicDigits(left)} ${left <= 10 ? "أيام" : "يوماً"}`;
+}
+
+/** What an owner comes for most: how long is left, and their link to send. */
+function OwnerStrip({ config, logo }: { config: InviteConfig; logo: string | null }) {
+  const left = daysLeft(config.startsAt);
+  return (
+    <div className="card card--pad ivp__general">
+      <div className="ivp__strip">
+        <strong>
+          {config.groomShort} ♥ {config.brideDisplay}
+        </strong>
+        <span className="message__tags">
+          <span className="badge badge--soft">{config.occasion}</span>
+          {left ? <span className="badge badge--good">{left}</span> : null}
+        </span>
+      </div>
+      <LinkTools slug="" to="" config={config} logo={logo} theme={config.theme} />
+    </div>
   );
 }
 

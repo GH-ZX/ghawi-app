@@ -1,6 +1,6 @@
 /*
- * The invitations' editor: Admin → Other (/admin/other) and each invitation's
- * own /edit. Only those load this, with the invitations' fonts; the main admin
+ * The invitations' editor: invite.ghawi.app/dashboard and Admin → Other
+ * (/admin/other). Only those load this, with the invitations' fonts; the main admin
  * carries none of it. Arabic, right to left.
  */
 
@@ -152,5 +152,36 @@
 .ivp__invite-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ivp__invite h3 { font-size: 17px; font-weight: 800; }
 .ivp__invite-top a { color: var(--accent-text); word-break: break-all; }
-.ivp__code { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--tile); }
-.ivp__code strong { font-family: var(--font-mono); font-size: 20px; letter-spacing: .06em; user-select: all; }
+.ivp__owner { display: flex; align-items: center; gap: 10px; }
+.ivp__owner .select { flex: 1; min-width: 0; min-height: 40px; font-size: 14px; border-radius: 12px; }
+.ivp__code { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--tile); }
+.ivp .field > .field { display: contents; }
+
+/* Something only the admin can finish. */
+.ivp__todo { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; text-align: start; font: inherit; font-size: 14px; color: inherit; border: 1px solid var(--warn); border-radius: 16px; background: color-mix(in srgb, var(--warn) 8%, var(--surface)); cursor: pointer; }
+.ivp__todo-go { font-weight: 800; color: var(--accent-text); white-space: nowrap; }
+
+/* A new account's details, to pass on. */
+.ivp__handover { display: flex; flex-direction: column; gap: 12px; border-color: var(--good); }
+.ivp__handover h3 { font-size: 17px; font-weight: 800; }
+.ivp__handover dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: baseline; }
+.ivp__handover dt { font-size: 13px; color: var(--muted); }
+.ivp__handover dd { margin: 0; font-family: var(--font-mono); font-size: 15px; font-weight: 700; text-align: right; user-select: all; overflow-wrap: anywhere; }
+
+.ivp__strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ivp__strip strong { font-size: 16px; font-weight: 800; }
+
+/* invite.ghawi.app/dashboard */
+.dash__bar { max-width: 1240px; }
+.dash__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
+.dash__mark { width: 30px; height: 30px; flex: none; --mono-ink: var(--accent-text); }
+.dash__mark--big { width: 64px; height: 64px; margin-bottom: -6px; }
+.dash__mark .mono { display: block; width: 100%; height: 100%; }
+.dash__mark .mono__rings circle { fill: none; stroke: var(--mono-ink); }
+.dash__mark .mono__logo { fill: var(--mono-ink); }
+.dash__who { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin-inline-end: 6px; min-width: 0; }
+.dash__who bdi { max-width: 26vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash__password { position: relative; display: block; }
+.dash__password .input { padding-right: 84px; }
+.dash__password .btn { position: absolute; right: 8px; top: 50%; translate: 0 -50%; }
+.login__card .dash__forgot { font-size: 13px; text-align: center; }

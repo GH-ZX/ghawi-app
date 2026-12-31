@@ -106,10 +106,10 @@ export const HOME_SERVICES: HomeService[] = [
   },
   {
     name: "Invitations",
-    about: "The general invitation, and the ones made from it. All are edited in Admin → Other.",
+    about: "The general invitation, and the ones made from it. All are edited in the dashboard.",
     icon: "spark",
     href: "https://invite.ghawi.app",
-    more: [{ label: "Settings", href: "https://ghawi.app/admin/other" }],
+    more: [{ label: "Dashboard", href: "https://invite.ghawi.app/dashboard" }],
     check: "self",
   },
 ];

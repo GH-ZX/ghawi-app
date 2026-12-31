@@ -81,8 +81,8 @@ use `?preset=nocturne` (or `pnpm run preview`) to see a pinned theme.
 | `cv.ghawi.app/edit` | Dynamic | The CV builder: sign in, edit with a live preview, print to PDF (`/resume/edit`) |
 | `cv.ghawi.app/ahmed-ghawi-cv(-ar).pdf` | Dynamic | The CV as PDF: the one uploaded in the builder, else `public/media/cv` (`/cv/[file]`) |
 | `/admin` | Dynamic | Inbox, site content, stats and theme (`?tab=site\|stats\|theme` opens one); the top bar links to the GH-Cash admin; `noindex` (own root layout) |
-| `/admin/other` | Dynamic | Admin → Other: the invitations — each one's texts, look, guests and photos, new ones, and their owners' codes |
-| `/admin/invite/<id>` | Dynamic | One invitation's editor, for its owner: `sero.ghawi.app/edit`, `invite.ghawi.app/p/<id>/edit` |
+| `/admin/other` | Dynamic | Admin → Other: every invitation and the accounts they belong to, as in the dashboard |
+| `invite.ghawi.app/dashboard` (`/admin/dashboard`) | Dynamic | One sign-in: a person gets their own invitation's editor, the admin gets every invitation and account |
 | `boti.ghawi.app` (`/boti`) | Dynamic | boti, the Plus Store X client panel: sign in, then clients, ship, new client, API library; `noindex` (own root layout) |
 | `/api/boti/*` | Dynamic | boti's API (admin session): clients, ship, runs, wizard, adapters |
 | `trade.ghawi.app` (`/trade`) | Dynamic | GH Trader, the owner's trading bot: sign in, then its live state, results and practice. The bot runs on the home server and sends its data to `/api/trade/push`; the app's own files are private, in D1 (`trade:ui`) |
@@ -207,14 +207,17 @@ under an id that is also its address:
 | `sero.ghawi.app` | an invitation with a subdomain of its own |
 | `invite.ghawi.app/p/<id>` | any other invitation; live as soon as it is made, nothing to deploy |
 | `<address>/haifa-k7m2qx9wbe` | one guest's own link |
-| `<address>/edit` | its editor, for its owner |
+| `invite.ghawi.app/dashboard` | where all of them are edited; `<address>/edit` leads there |
 
-**Give one to somebody.** Admin → Other → «دعوة جديدة», then «رمز تعديل لصاحبها»: send
-them the link and the code. The code edits that invitation and reaches nothing else.
+**Give one to somebody.** In the dashboard, as the admin: «الحسابات» → «حساب جديد» with
+their name, user name and password, and an invitation (a new one at `/p/<user name>`, or
+one nobody has). Then send them what the card shows. They edit that invitation and reach
+nothing else; the admin changes the password, pauses or deletes the account there too.
 
 **Give it a subdomain.** Add its id to `src/lib/invite-domains.ts` and the domain to
 `routes` in `wrangler.jsonc` (a test checks they match), then deploy; Cloudflare makes
-the DNS record. Under `next dev`, `http://sero.localhost:3000/edit` behaves the same.
+the DNS record. Under `next dev`, `http://sero.localhost:3000` and
+`http://invite.localhost:3000/dashboard` behave the same.
 
 **Run your own copy.** Fork, set your domain in `invite-domains.ts` and `wrangler.jsonc`,
 and apply the migrations: a new database starts with the neutral sample. No names are in
@@ -256,9 +259,14 @@ leave a new database alone.
 - **The live preview** in the editor is the page itself in a frame
   (`?preview=1&live=1`, `components/invite/live.tsx`), fed the unsaved settings with
   `postMessage`; only whoever may edit the invitation gets it.
-- **Owners** (`src/lib/invite-owner.ts`): only the code's hash is kept. Sessions last 30
-  days, are signed with a key of their own (never valid for the admin), and end when the
-  code is changed or stopped. Eight wrong codes from one IP wait 15 minutes.
+- **Accounts** (`src/lib/invite-accounts.ts`, `invite_accounts`): only a password's PBKDF2
+  hash is kept, and one without a password can't be used. Sessions last 30 days, are signed
+  with a key of their own (never valid for the admin), and end when the password changes or
+  the account is paused. The dashboard's form also takes the site's admin user name and
+  password, for the same 8-hour session as `/admin`. Eight wrong tries from one IP, or
+  thirty at one user name, wait 15 minutes.
+- **The credit** under the general invitation («تصميم وبرمجة ghawi.app») is a phrase like
+  the others (`credit`), shown there only.
 - **Guests' links** are unique across all invitations. One opened at the wrong address
   redirects to its own, so links survive an invitation moving.
 - **Reduced motion** keeps the fades and the tap-to-open envelope and drops travel and

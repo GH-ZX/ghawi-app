@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { arabicDigits, describeDate } from "@/lib/invite";
 import { INVITE_DOMAINS, inviteAddress, inviteUrl, MAIN_INVITE } from "@/lib/invite-domains";
+import type { AccountRow } from "./accounts-list";
+import { errorText, sendJson } from "./invites-api";
 
 export type InviteRow = {
   id: string;
   label: string;
-  hasCode: boolean;
+  /** The account that edits it; null while only the admin does. */
+  owner: string | null;
   guests: number;
   replies: number;
   couple: string;
@@ -17,91 +19,36 @@ export type InviteRow = {
   ended: boolean;
 };
 
-const ERRORS: Record<string, string> = {
-  bad_id: "العنوان: أحرف لاتينية صغيرة وأرقام وشرطة فقط، مثل lina-omar.",
-  need_label: "اكتب اسماً للدعوة.",
-  taken: "هذا العنوان مستخدم لدعوة أخرى.",
-};
-const errorText = (failure: unknown) => ERRORS[(failure as Error).message] ?? "لم يتم الحفظ، حاول مرة أخرى.";
-
 const url = "/api/admin/invites";
 
-async function send<T>(method: string, body?: object, query = ""): Promise<T> {
-  const response = await fetch(url + query, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  const answer = (await response.json().catch(() => ({}))) as T & { error?: string };
-  if (!response.ok) throw new Error(answer.error ?? "failed");
-  return answer;
-}
-
-/**
- * Every invitation, each with its address, and what only the site's admin
- * does: start a new one from the general invitation, and give its owner a
- * code to edit it with.
- */
-export function InvitesList({ onPick }: { onPick: (invite: InviteRow) => void }) {
-  const router = useRouter();
-  const [invites, setInvites] = useState<InviteRow[] | null>(null);
-  const [error, setError] = useState("");
-  const [version, setVersion] = useState(0);
-  const reload = () => setVersion((v) => v + 1);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (response.status === 401) return router.refresh();
-        if (!response.ok) throw new Error("load");
-        setInvites(((await response.json()) as { invites: InviteRow[] }).invites);
-        setError("");
-      } catch {
-        if (!controller.signal.aborted) setError("تعذّر تحميل الدعوات. هل طُبّقت ملفات migrations على قاعدة البيانات؟");
-      }
-    })();
-    return () => controller.abort();
-  }, [router, version]);
-
+/** Every invitation, each with its address and whose it is. New ones start as a copy of the general one. */
+export function InvitesList({
+  invites,
+  accounts,
+  onPick,
+  reload,
+}: {
+  invites: InviteRow[];
+  accounts: AccountRow[];
+  onPick: (invite: InviteRow) => void;
+  reload: () => void;
+}) {
   return (
-    <section className="ivp" dir="rtl" lang="ar">
-      <div className="ivp__head">
-        <div>
-          <h2>الدعوات</h2>
-          <p className="muted">كل دعوة مستقلة بنصوصها وضيوفها وصورها ورابطها. الجديدة تبدأ نسخة عن الدعوة العامة.</p>
-        </div>
-      </div>
-      {error ? (
-        <p className="login__alert" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {!invites ? (
-        error ? null : (
-          <div className="empty">
-            <span className="spinner" aria-hidden="true" />
-            جارٍ التحميل…
-          </div>
-        )
-      ) : (
-        <ul className="ivp__invites">
-          {invites.map((row) => (
-            <InviteCard key={row.id} row={row} onPick={() => onPick(row)} reload={reload} />
-          ))}
-        </ul>
-      )}
+    <>
+      <ul className="ivp__invites">
+        {invites.map((row) => (
+          <InviteCard key={row.id} row={row} accounts={accounts} onPick={() => onPick(row)} reload={reload} />
+        ))}
+      </ul>
       <NewInvite onMade={reload} />
-    </section>
+    </>
   );
 }
 
-function InviteCard({ row, onPick, reload }: { row: InviteRow; onPick: () => void; reload: () => void }) {
+function InviteCard({ row, accounts, onPick, reload }: { row: InviteRow; accounts: AccountRow[]; onPick: () => void; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  /** The code just made: shown now or never. */
-  const [code, setCode] = useState("");
-  const [copied, setCopied] = useState(false);
   const date = describeDate(row.startsAt);
-  const editUrl = `${inviteUrl(row.id)}/edit`;
-  const message = `رابط دعوتكم: ${inviteUrl(row.id)}\nللتعديل عليها: ${editUrl}\nرمز التعديل: ${code}`;
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -116,35 +63,14 @@ function InviteCard({ row, onPick, reload }: { row: InviteRow; onPick: () => voi
     }
   }
 
-  const makeCode = () => {
-    if (row.hasCode && !window.confirm("عمل رمز جديد؟ الرمز الحالي يتوقف فوراً.")) return;
-    void run(async () => setCode((await send<{ code: string }>("PATCH", { id: row.id, code: "new" })).code));
-  };
-  const stopCode = () => {
-    if (!window.confirm("إيقاف رمز التعديل؟ من يستخدمه يخرج فوراً.")) return;
-    void run(async () => {
-      await send("PATCH", { id: row.id, code: "off" });
-      setCode("");
-    });
-  };
   const rename = () => {
     const label = window.prompt("اسم الدعوة في هذه القائمة", row.label)?.trim();
-    if (label && label !== row.label) void run(async () => void (await send("PATCH", { id: row.id, label })));
+    if (label && label !== row.label) void run(() => sendJson(url, "PATCH", { id: row.id, label }));
   };
   const remove = () => {
     if (window.prompt(`حذف «${row.label}» مع ضيوفها وردودها وصورها نهائياً. للتأكيد اكتب: ${row.id}`)?.trim() !== row.id) return;
-    void run(async () => void (await send("DELETE", undefined, `?id=${row.id}`)));
+    void run(() => sendJson(`${url}?id=${row.id}`, "DELETE"));
   };
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      window.prompt("انسخ الرسالة", message);
-    }
-  }
 
   return (
     <li className="card card--pad ivp__invite">
@@ -168,34 +94,32 @@ function InviteCard({ row, onPick, reload }: { row: InviteRow; onPick: () => voi
         <span className={`badge ${row.ended ? "" : "badge--good"}`}>{row.ended ? "منتهية" : "مفعّلة"}</span>
         <span className="badge badge--soft">الضيوف {arabicDigits(row.guests)}</span>
         <span className="badge badge--soft">الردود {arabicDigits(row.replies)}</span>
-        {row.hasCode ? <span className="badge badge--soft">لها رمز تعديل</span> : null}
       </div>
 
-      {code ? (
-        <div className="ivp__code" role="status">
-          <span className="small">رمز التعديل، يظهر الآن فقط. من يحمله يعدّل هذه الدعوة وحدها:</span>
-          <strong dir="ltr">{code}</strong>
-          <div className="message__actions">
-            <button type="button" className="btn btn--xs btn--soft press" onClick={copy}>
-              {copied ? "نُسخ ✓" : "نسخ الرابط والرمز"}
-            </button>
-            <a className="btn btn--xs press ivp__wa" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
-              إرسال واتساب
-            </a>
-          </div>
-        </div>
-      ) : null}
+      {row.id === MAIN_INVITE ? null : (
+        <label className="ivp__owner">
+          <span className="small muted">صاحبها</span>
+          <select
+            className="select"
+            value={row.owner ?? ""}
+            disabled={busy}
+            onChange={(e) => {
+              const owner = e.target.value || null;
+              void run(() => sendJson(url, "PATCH", { id: row.id, owner }));
+            }}
+          >
+            <option value="">الأدمن فقط</option>
+            {accounts.map((a) => (
+              <option key={a.username} value={a.username}>
+                {a.name} ({a.username})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {error ? <p className="error-text">{error}</p> : null}
 
       <div className="message__actions">
-        <button type="button" className="btn btn--xs btn--soft press" onClick={makeCode} disabled={busy}>
-          {row.hasCode ? "رمز تعديل جديد" : "رمز تعديل لصاحبها"}
-        </button>
-        {row.hasCode ? (
-          <button type="button" className="btn btn--xs btn--ghost press" onClick={stopCode} disabled={busy}>
-            إيقاف الرمز
-          </button>
-        ) : null}
         <button type="button" className="btn btn--xs btn--ghost press" onClick={rename} disabled={busy}>
           تغيير الاسم
         </button>
@@ -221,7 +145,7 @@ function NewInvite({ onMade }: { onMade: () => void }) {
     setBusy(true);
     setError("");
     try {
-      await send("POST", { id, label });
+      await sendJson(url, "POST", { id, label });
       setOpen(false);
       setLabel("");
       setId("");

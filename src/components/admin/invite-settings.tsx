@@ -28,6 +28,7 @@ import {
   type RuleIcon,
   type TokenKey,
 } from "@/lib/invite";
+import { MAIN_INVITE } from "@/lib/invite-domains";
 import { TEXT_KEYS, textDef, type TextGroup, type TextKey } from "@/lib/invite-texts";
 import { useInvite } from "./invite-context";
 import { LogoField, ShareField, SongField } from "./invite-media";
@@ -200,7 +201,7 @@ export function SettingsView({
           {phrase("invitationLine", "جملة الدعوة", "الأسماء فيها تظهر بخط الأسماء المميّز.", true)}
           {phrase("personalLine", "الكلمة العامة للمدعوين", "لكل مدعو يمكن كتابة كلمة خاصة بدلاً منها.", true)}
           {phrase("closing", "الختام", undefined, true)}
-          {phrases("words", ["kicker"])}
+          {phrases("words", invite.id === MAIN_INVITE ? ["kicker"] : ["kicker", "credit"])}
         </Section>
 
         <Section title="الموعد" note={date} at="iv-when" go={setSection}>

@@ -19,6 +19,11 @@ WHERE key = 'config' AND json_extract(value, '$.brideDisplay') <> 'كريمته'
 INSERT OR IGNORE INTO invites (id, label)
 SELECT 'ahmed', 'أحمد · الزفاف' FROM invites WHERE id = 'sero';
 
+-- Sero's own account, with no password: nobody can use it until the admin sets one.
+INSERT OR IGNORE INTO invite_accounts (username, name)
+SELECT 'sero', 'سيرو' FROM invites WHERE id = 'sero';
+UPDATE invites SET owner = 'sero' WHERE id = 'sero' AND owner IS NULL;
+
 -- Sero's settings, as edited. The narrower phrases go first.
 INSERT OR IGNORE INTO invite_data (invite, key, value, updated_at)
 SELECT 'sero', 'config',

@@ -1533,6 +1533,25 @@ button {
   letter-spacing: 0.08em;
   direction: ltr;
 }
+/* The general invitation's signature: who made it. */
+.iv-credit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  margin-top: 6px;
+  font-family: var(--text);
+  font-size: 14px;
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 999px;
+}
+@media (hover: hover) {
+  .iv-credit:hover {
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+}
 
 .confetti {
   position: fixed;

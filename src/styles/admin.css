@@ -65,9 +65,10 @@
 @media (max-width: 520px) {
   .admin__bar-inner { gap: 8px; padding: 0 12px; }
   .admin__brand span, .admin__site { display: none; }
+  /* The mark says whose it is, and the outward arrows go, so every action fits 320px. */
+  .admin__brand { font-size: 0; gap: 0; }
+  .admin__actions .btn svg { display: none; }
 }
-
-/* Admin → Other */
 
 /* Admin → Theme */
 .theme-panel { display: flex; flex-direction: column; gap: 18px; }

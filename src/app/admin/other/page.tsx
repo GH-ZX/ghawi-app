@@ -9,8 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * /admin/other: what the main admin doesn't need up front. Today that is the
- * invitations: each one's settings, guests and photos, new ones, and the
- * codes their owners edit them with.
+ * invitations and the people they belong to, as at invite.ghawi.app/dashboard.
  */
 export default async function AdminOtherPage() {
   const env = ((await getEnv()) ?? {}) as AdminEnv;
