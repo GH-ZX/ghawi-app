@@ -465,7 +465,7 @@ export function sanitizeConfig(input: unknown): InviteConfig {
 /** Personal links: lowercase Latin, digits and dashes, e.g. "haifa" or "abu-omar". */
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 export const GENERAL_SLUG = "general";
-const RESERVED = new Set([GENERAL_SLUG, "api", "admin", "edit", "dashboard", "login", "invite", "p", "og", "favicon", "robots", "sitemap"]);
+const RESERVED = new Set([GENERAL_SLUG, "iv-guest-link-0", "api", "admin", "edit", "dashboard", "login", "invite", "p", "og", "favicon", "robots", "sitemap"]);
 
 export function isGuestSlug(value: unknown): value is string {
   return typeof value === "string" && SLUG_PATTERN.test(value) && !RESERVED.has(value);
@@ -674,7 +674,7 @@ export function addressee(guest: Pick<InviteGuest, "honorific" | "name"> | null)
  * Whether the invitation has given way to the thank-you page: forced from the
  * admin, or — on "auto" — once the day itself is over (midnight, venue time).
  */
-export function isEnded(config: InviteConfig, now = new Date()): boolean {
+export function isEnded(config: Pick<InviteConfig, "status" | "startsAt" | "utcOffset">, now = new Date()): boolean {
   if (config.status !== "auto") return config.status === "ended";
   if (!LOCAL_TIME.test(config.startsAt)) return false;
   const end = new Date(`${config.startsAt.slice(0, 10)}T23:59:59${config.utcOffset}`);
