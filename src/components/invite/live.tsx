@@ -26,7 +26,11 @@ export function LiveInvitation(props: InvitationProps) {
       const message = event.data as LiveMessage | null;
       if (message?.type === "iv-config") setConfig(sanitizeConfig(message.config));
       if (message?.type === "iv-look") setLogoUrl(message.logoUrl);
-      if (message?.type === "iv-goto") document.querySelector(`.${CSS.escape(message.section)}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (message?.type === "iv-goto") {
+        // Not scrollIntoView: it would scroll the editor around this frame as well.
+        const section = document.querySelector(`.${CSS.escape(message.section)}`);
+        if (section) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: "smooth" });
+      }
     };
     window.addEventListener("message", onMessage);
     window.parent.postMessage({ type: "iv-ready" } satisfies LiveMessage, window.location.origin);
