@@ -81,7 +81,7 @@ export function InvitesConsole() {
           <span>
             <strong>{waiting.map((a) => a.name).join("، ")}</strong> بلا كلمة سر بعد، ولا دخول قبل تحديدها.
           </span>
-          <span className="ivp__todo-go">تحديدها</span>
+          <span className="ivp__todo-go">حدّدها</span>
         </button>
       ) : null}
       {!data ? (

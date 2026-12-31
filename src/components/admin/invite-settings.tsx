@@ -179,7 +179,7 @@ export function SettingsView({
           {text("brideDisplay", "اسم العروس", "اسمها، أو «كريمته» إن لم ترغبوا بإظهاره")}
           {text("groomName", "الاسم الكامل للعريس", "لا يظهر إلا حيث تكتبون {الاسم الكامل للعريس}")}
           {text("families", "العائلتان", "في آخر الدعوة، مثل: آل فلان · آل فلان")}
-          {phrases("words", ["forLine", "heroTap", "footer"])}
+          {phrases("words", ["forLine", "heroTap", "footer", "credit"])}
         </Section>
 
         <Section title="الأهل" note={[c.groomFather, c.brideFather].filter(Boolean).join(" · ")} at="iv-words" go={setSection}>
