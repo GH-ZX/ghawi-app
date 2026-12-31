@@ -1,0 +1,27 @@
+name: Invitation pictures (temporary)
+on: { push: { branches: ["tmp/invite-shots"] } }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.17.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: npm i --prefix /tmp/pw playwright-core@1.56.1 >/dev/null 2>&1; google-chrome --version
+      - run: |
+          node shots/seed.mjs /tmp/before.sql
+          cat migrations/000[1-9]*.sql /tmp/before.sql migrations/001*.sql /tmp/after.sql > /tmp/all.sql
+          export WRANGLER_SEND_METRICS=false
+          pnpm exec wrangler d1 execute ghawi-app-contacts --local --file /tmp/all.sql | tail -3
+          node -e 'const c=require("crypto");require("fs").writeFileSync(".dev.vars","NEXTJS_ENV=production\nADMIN_SESSION_SECRET="+c.randomBytes(24).toString("hex")+"\n")'
+          export SHOT_PASS=$(openssl rand -hex 12); echo "ADMIN_PASSWORD_HASH='$(node scripts/hash-password.mjs "$SHOT_PASS" | grep -o 'pbkdf2.*' | head -1)'" >> .dev.vars; echo ADMIN_USERNAME=ahmedgh >> .dev.vars
+          pnpm exec wrangler types --env-interface CloudflareEnv worker-configuration.d.ts > /dev/null
+          pnpm exec opennextjs-cloudflare build > /tmp/build.log 2>&1 || tail -40 /tmp/build.log
+          (pnpm exec wrangler dev --port 8443 --local-protocol https --host invite.ghawi.app > /tmp/dev.log 2>&1 &)
+          for i in $(seq 40); do curl -sk -o /dev/null https://127.0.0.1:8443/robots.txt && break; sleep 1; done
+          for i in 1 2; do curl -sk -o /dev/null -w '%{http_code} %{time_total}\n' https://127.0.0.1:8443/p/sero; done
+          node shots/shots.mjs; echo; grep -v "GET\|POST" /tmp/dev.log | tail -20
