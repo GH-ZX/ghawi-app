@@ -31,6 +31,8 @@ export const TEXT_DEFS = def({
   envelopeLabel: { group: "opening", label: "فوق اسم المدعو عند الظرف", value: "دعوة خاصة" },
   envelopeHint: { group: "opening", label: "تلميح الظرف", value: "انقروا على الظرف لفتح الدعوة" },
 
+  filmButton: { group: "opening", label: "زر فتح الدعوة فوق الفيديو", value: "فتح الدعوة", needed: true, hint: "يظهر عندما يكون الافتتاح فيديو. فارغ = «فتح الدعوة»" },
+
   /* When */
   whenTitle: { group: "when", label: "عنوان قسم الموعد", value: "موعدنا" },
   timePrefix: { group: "when", label: "قبل الوقت", value: "الساعة" },

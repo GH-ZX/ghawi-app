@@ -10,8 +10,9 @@ import {
   THEME_SWATCHES,
   type PartyKey,
 } from "@/lib/invite";
-import { imageVersions, inviteExists, linkPictures, loadConfig, loadGuest, loadSong, photoKey, readData, songKey } from "@/lib/invite-data";
+import { imageVersions, inviteExists, linkPictures, loadConfig, loadGuest, loadSong, mediaKey, photoKey, readData, songKey } from "@/lib/invite-data";
 import { inviteUrl, isInviteId } from "@/lib/invite-domains";
+import { isUpload } from "@/lib/invite-looks";
 import { logoSrc, parseLogo, pictureVersion, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
 import { clientIp, minutesAgo } from "@/lib/request";
 
@@ -168,7 +169,6 @@ export async function tabIcon(db: D1Database | null, invite: string): Promise<Re
 /**
  * The song under the invitation: /api/invite/song?invite=<id>&v=<version>. Byte ranges
  * are honoured, since browsers fetch media in pieces (Safari insists).
- * Each version is its own R2 object, so it can be cached for good.
  */
 export async function songFile(db: D1Database | null, bucket: R2Bucket | null, request: Request): Promise<Response> {
   const query = new URL(request.url).searchParams;
@@ -177,11 +177,16 @@ export async function songFile(db: D1Database | null, bucket: R2Bucket | null, r
   const v = query.get("v");
   if (v && v !== song.version) return notFound();
 
-  const object = await bucket.get(songKey(song.version), { range: request.headers });
+  return mediaResponse(bucket, songKey(song.version), song.type, request);
+}
+
+/** A file from R2, whole or in the piece asked for. Each has a key of its own, so it can be cached for good. */
+async function mediaResponse(bucket: R2Bucket, key: string, type: string | null, request: Request): Promise<Response> {
+  const object = await bucket.get(key, { range: request.headers });
   if (!object || !("body" in object)) return notFound();
 
   const headers = new Headers({
-    "Content-Type": song.type,
+    "Content-Type": type ?? object.httpMetadata?.contentType ?? "application/octet-stream",
     "Accept-Ranges": "bytes",
     "Cache-Control": FOREVER,
     "X-Content-Type-Options": "nosniff",
@@ -196,6 +201,12 @@ export async function songFile(db: D1Database | null, bucket: R2Bucket | null, r
   }
   headers.set("Content-Length", String(object.size));
   return new Response(object.body, { headers });
+}
+
+/** An uploaded background: /api/invite/media/<invitation>/<file>, with ?still=1 for a video's still. */
+export async function mediaFile(bucket: R2Bucket | null, ref: string, request: Request): Promise<Response> {
+  if (!bucket || !isUpload(ref)) return notFound();
+  return mediaResponse(bucket, mediaKey(ref, new URL(request.url).searchParams.has("still")), null, request);
 }
 
 const PHOTO_ID = /^[a-f0-9-]{36}$/;

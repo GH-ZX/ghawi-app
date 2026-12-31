@@ -185,3 +185,42 @@
 .dash__password .input { padding-right: 84px; }
 .dash__password .btn { position: absolute; right: 8px; top: 50%; translate: 0 -50%; }
 .login__card .dash__forgot { font-size: 13px; text-align: center; }
+
+/* Backgrounds and films */
+.ivl__sets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.ivl__set { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; min-height: 96px; padding: 10px 12px; text-align: start; font: inherit; color: #fff; border: 0; border-radius: 16px; background: #2a221b center / cover; overflow: hidden; cursor: pointer; isolation: isolate; }
+.ivl__set::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .1)); }
+.ivl__set strong { font-size: 15px; font-weight: 800; }
+.ivl__set span { font-size: 12px; line-height: 1.5; opacity: .88; }
+.ivl__set[data-set="cinema"] { background-image: url("/backdrops/film-night.jpg"); }
+.ivl__set[data-set="silk"] { background-image: url("/backdrops/film-silk.jpg"); }
+.ivl__set[data-set="gold"] { background-image: url("/backdrops/film-gold.jpg"); }
+.ivl__set[data-set="petals"] { color: #4a2a33; background-image: url("/backdrops/film-petals.jpg"); }
+.ivl__set[data-set="petals"]::before { background: linear-gradient(to top, rgb(255 250 246 / .9), rgb(255 250 246 / 0)); }
+.ivl__set[data-set="stars"] { background-image: url("/backdrops/film-stars.jpg"); }
+.ivl__set[data-set="wine"] { background-image: url("/backdrops/film-wine.jpg"); }
+.ivl__set[data-set="arabesque"] { background-color: #4a3b24; }
+.ivl__set[data-set="none"] { color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); }
+.ivl__set[data-set="none"]::before { display: none; }
+/* A dot on a section that already has a look. */
+.ivl__chip { min-height: 38px; }
+.ivl__chip[data-set]::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 7px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.ivl__panel { display: flex; flex-direction: column; gap: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; }
+.ivl__panel-title { font-size: 15px; font-weight: 800; }
+.ivl__tiles { display: grid; gap: 12px 10px; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.ivl__tile { position: relative; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ivl__tile > button:first-child, .ivl__upload > span:first-child { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2); cursor: pointer; }
+.ivl__tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ivl__tile[data-on] > button:first-child { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.ivl__tiles .ivl__tile > button[data-bg="none"]:first-child { background: linear-gradient(to top left, transparent 49.3%, var(--line) 49.6% 50.4%, transparent 50.7%), var(--surface); }
+.ivl__tiles .ivl__tile > button[data-bg="plain"]:first-child { background: linear-gradient(160deg, var(--tile), var(--surface-2)); }
+.ivl__tiles .ivl__tile > button[data-bg="arabesque"]:first-child { background: conic-gradient(from 45deg, #d8be80 25%, #efe4cc 0 50%, #d8be80 0 75%, #efe4cc 0) 0 0 / 18px 18px; }
+.ivl__tile-name { font-size: 12px; font-weight: 600; text-align: center; color: var(--muted); line-height: 1.4; }
+.ivl__play { position: relative; }
+.ivl__upload { cursor: pointer; }
+.ivl__upload > span:first-child { border-style: dashed; font-size: 28px; color: var(--accent-text); }
+.ivl__remove { position: absolute; top: -8px; inset-inline-end: -6px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 12px; cursor: pointer; }
+.ivl__range { width: 100%; max-width: 420px; min-height: 32px; accent-color: var(--accent); }
+.ivl__themes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ivl__theme { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: inherit; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
+.ivl__theme[aria-checked="true"] { border-color: var(--accent); background: var(--tile); }

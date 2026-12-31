@@ -1,10 +1,12 @@
+import type { ComponentProps } from "react";
 import { whatsappUrl, type InviteContact } from "@/lib/invite";
 
 /** "للتواصل": each person with a WhatsApp button and their number. */
-export function Contact({ title, text, contacts }: { title: string; text: string; contacts: InviteContact[] }) {
+export function Contact({ title, text, contacts, look: { children: backdrop, ...look } }: { title: string; text: string; contacts: InviteContact[]; look: Partial<ComponentProps<"section">> }) {
   if (contacts.length === 0) return null;
   return (
-    <section className="iv-contact">
+    <section {...look}>
+      {backdrop}
       <p className="iv-kicker" data-reveal>
         {title}
       </p>

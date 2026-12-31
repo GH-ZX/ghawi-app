@@ -38,3 +38,34 @@ export function DayStrip({ startsAt }: { startsAt: string }) {
     </div>
   );
 }
+
+
+/** The same day in its whole month, right to left, a week starting on Saturday. */
+export function MonthGrid({ startsAt }: { startsAt: string }) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(startsAt);
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const today = new Date(Date.UTC(year, month - 1, day));
+  const blanks = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 1) % 7;
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+  return (
+    <div className="cal cal--month" role="img" aria-label={`${WEEKDAY.format(today)} ${arabicDigits(day)} ${MONTH.format(today)}`}>
+      <p className="cal__month">{MONTH.format(today)}</p>
+      <div className="cal__grid" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => (
+          // 2 January 2027 is a Saturday.
+          <span key={i} className="cal__name">
+            {WEEKDAY.format(new Date(Date.UTC(2027, 0, 2 + i))).replace(/^ال/, "")}
+          </span>
+        ))}
+        {Array.from({ length }, (_, i) => (
+          <span key={i} className={i + 1 === day ? "cal__day--main" : undefined} style={i === 0 && blanks ? { gridColumnStart: blanks + 1 } : undefined}>
+            {i + 1 === day ? <Heart className="cal__heart" /> : null}
+            <span>{arabicDigits(i + 1)}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
