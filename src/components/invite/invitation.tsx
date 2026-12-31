@@ -20,6 +20,7 @@ import {
 import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
 import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
+import { inkOf } from "@/lib/invite-looks";
 import { Backdrop, lookProps } from "./backdrop";
 import { DayStrip, MonthGrid } from "./calendar";
 import { Contact } from "./contact";
@@ -155,7 +156,7 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
     ));
 
   return (
-    <div ref={rootRef} className={page.bg || page.mode ? "iv look" : "iv"} data-theme={config.theme} data-mode={page.mode || undefined} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-opened={opened || undefined} data-instant={instant || undefined}>
+    <div ref={rootRef} className={page.bg || page.mode ? "iv look" : "iv"} data-theme={config.theme} data-mode={page.mode || undefined} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-ink={inkOf(page.bg)} data-opened={opened || undefined} data-instant={instant || undefined}>
       <Backdrop look={page} page />
       {/* An invitation made only light or only dark leaves nothing to switch. */}
       {page.mode ? null : <ModeToggle />}

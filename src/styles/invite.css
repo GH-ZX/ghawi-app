@@ -1179,23 +1179,26 @@ button {
   margin-top: 40px;
 }
 .count {
+  /* On a phone it passes under the two buttons at the corner: it keeps clear of them. */
+  max-width: calc(100vw - 128px);
+  margin-inline: auto;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(4px, 2vw, 12px);
+  gap: clamp(0px, 1vw, 12px);
 }
 .count__unit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: clamp(56px, 16vw, 76px);
+  min-width: clamp(44px, 13vw, 76px);
 }
 .count__num {
   display: block;
   height: 1.25em;
   overflow: hidden;
   font-family: var(--text);
-  font-size: clamp(38px, 11vw, 52px);
+  font-size: clamp(32px, 10vw, 52px);
   font-weight: 700;
   line-height: 1.25;
   color: var(--accent);
@@ -2518,7 +2521,17 @@ button {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 
-/* The words straight on the background. */
+/* The words straight on the background: it dims softly behind them, and stays as
+   it is towards the edges. */
+.look[data-bare]:not([data-bare="low"]) > .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 84% 46% at 50% 52%, color-mix(in srgb, var(--bg) 58%, transparent) 40%, transparent);
+}
+.look[data-bare]:not(.iv-hero, [data-bare="low"]) > .backdrop::after {
+  background: radial-gradient(ellipse 96% 62% at 50% 54%, color-mix(in srgb, var(--bg) 58%, transparent) 50%, transparent);
+}
 .look[data-bare] {
   text-shadow: 0 1px 18px color-mix(in srgb, var(--bg) 75%, transparent);
 }
@@ -2548,6 +2561,70 @@ button {
     color-mix(in srgb, var(--bg) min(96%, calc(var(--shade) + 40%)), transparent),
     color-mix(in srgb, var(--bg) calc(var(--shade) * 0.55), transparent) 62%
   );
+}
+
+/* Each ready film's own inks, for words straight on it. A theme picked for that
+   very section wins (lookProps). */
+[data-ink="film-wine"] {
+  --bg: #26060d;
+  --bg-2: #330b14;
+  --paper: #3a101a;
+  --ink: #fff3ea;
+  --muted: #eed3c6;
+  --accent: #f7dcb4;
+  --accent-ink: #3a0d17;
+  --gold: #f0c993;
+  --gold-2: #f7dfba;
+  --line: rgb(255 243 234 / 0.16);
+}
+[data-ink="film-night"],
+[data-ink="film-gold"] {
+  --bg: #120b07;
+  --bg-2: #1c130c;
+  --paper: #211710;
+  --ink: #fdf4e6;
+  --muted: #dfceb5;
+  --accent: #f4d9a6;
+  --accent-ink: #2a1a0a;
+  --gold: #e8c07e;
+  --gold-2: #f4dcb0;
+  --line: rgb(253 244 230 / 0.16);
+}
+[data-ink="film-stars"] {
+  --bg: #080c20;
+  --bg-2: #0f1530;
+  --paper: #141b3a;
+  --ink: #f2f4ff;
+  --muted: #c3cae6;
+  --accent: #f1dcb5;
+  --accent-ink: #1a1c33;
+  --gold: #dcc392;
+  --gold-2: #eedcb8;
+  --line: rgb(242 244 255 / 0.16);
+}
+[data-ink="film-silk"] {
+  --bg: #fbf3e6;
+  --bg-2: #f3e7d3;
+  --paper: #fffcf6;
+  --ink: #3a2618;
+  --muted: #664b33;
+  --accent: #7a4524;
+  --accent-ink: #fffaf2;
+  --gold: #7d4e20;
+  --gold-2: #c79a63;
+  --line: rgb(58 38 24 / 0.14);
+}
+[data-ink="film-petals"] {
+  --bg: #fff6f2;
+  --bg-2: #fbe7e2;
+  --paper: #fffdfb;
+  --ink: #4a2530;
+  --muted: #75485a;
+  --accent: #963450;
+  --accent-ink: #fffafa;
+  --gold: #934156;
+  --gold-2: #d99aa9;
+  --line: rgb(74 37 48 / 0.14);
 }
 
 /* The opening as a film */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { backdropSrc } from "@/lib/invite-looks";
+import { backdropSrc, inkOf } from "@/lib/invite-looks";
 import { Couple } from "./couple";
 import { film, letGo, mayPlay } from "./film";
 import { Monogram } from "./monogram";
@@ -92,7 +92,7 @@ export function FilmOpening({ bg, title, to, line, button, groom, bride, dateLin
   }
 
   return (
-    <div className="opening look" data-theme={theme} data-metal={metal} data-mode="dark" data-phase={phase} data-moving={moving || undefined} onClick={open} role="dialog" aria-label={`${title} ${to || line}`}>
+    <div className="opening look" data-theme={theme} data-metal={metal} data-mode="dark" data-ink={inkOf(bg)} data-phase={phase} data-moving={moving || undefined} onClick={open} role="dialog" aria-label={`${title} ${to || line}`}>
       {still ? (
         // eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at
         <img className="opening__pane opening__still" src={still} alt="" />

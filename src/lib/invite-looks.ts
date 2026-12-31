@@ -86,6 +86,9 @@ export function backdropSrc(bg: string): { film: string | null; still: string | 
   return isFilm(bg) ? { film: `/backdrops/${bg}.mp4`, still: `/backdrops/${bg}.jpg` } : { film: null, still: `/backdrops/${bg}.webp` };
 }
 
+/** A ready film's own ink, for words straight on it: the couple's colours can be lost in its folds. */
+export const inkOf = (bg: string) => (isReady(bg) && isFilm(bg) ? bg : undefined);
+
 export const hasLook = (look: Look) => Boolean(look.theme || look.mode || look.bg || look.card);
 
 /** Sections whose words are on a card anyway. */
@@ -103,7 +106,7 @@ export function lookFor<T extends string>(key: LookKey, bg: string, before: Look
   if (!bg || bg === "plain") return { ...before, bg, shade: 0, card: key === "hero" || (Boolean(bg) && before.card) };
   const bare = key === "page" || key === "hero" || key === "end" || OWN_CARD.includes(key);
   const mode = FILM_MODE[bg] ?? (isUpload(bg) && bare ? "dark" : before.mode);
-  const shade = isUpload(bg) ? (key === "page" ? 55 : bare ? 45 : 10) : key === "page" ? 25 : 15;
+  const shade = isUpload(bg) ? (key === "page" ? 55 : bare ? 45 : 10) : key === "page" ? 45 : 15;
   return { ...before, bg, mode, shade, card: !bare };
 }
 
@@ -129,7 +132,7 @@ export const LOOK_SETS: { key: string; label: string; hint: string; looks: Parti
     key: "gold",
     label: "ليلة ذهبية",
     hint: "أضواء خلف الدعوة كلها",
-    looks: { page: film("film-gold", 25) },
+    looks: { page: film("film-gold", 45) },
   },
   {
     key: "petals",
@@ -141,7 +144,7 @@ export const LOOK_SETS: { key: string; label: string; hint: string; looks: Parti
     key: "stars",
     label: "ليلة نجوم",
     hint: "سماء واحدة خلف الدعوة كلها",
-    looks: { page: film("film-stars", 10) },
+    looks: { page: film("film-stars", 25) },
   },
   {
     key: "wine",

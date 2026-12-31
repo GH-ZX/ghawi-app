@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => 
 
 const { ADMIN_COOKIE, createSessionToken } = await import("../src/lib/admin-auth");
 const { DEFAULT_CONFIG, sanitizeConfig } = await import("../src/lib/invite");
-const { applySet, backdropSrc, hasLook, isBackdrop, isFilm, LOOK_KEYS, LOOK_SETS, lookFor, NO_LOOK, READY_BACKDROPS } = await import("../src/lib/invite-looks");
+const { applySet, backdropSrc, hasLook, inkOf, isBackdrop, isFilm, LOOK_KEYS, LOOK_SETS, lookFor, NO_LOOK, READY_BACKDROPS } = await import("../src/lib/invite-looks");
 const { mediaFile } = await import("../src/lib/invite-public");
 const media = await import("../src/app/api/admin/invite/media/route");
 
@@ -18,6 +18,13 @@ const VIDEO = "sero/v-00000000-0000-4000-8000-000000000001";
 const PHOTO = "sero/i-00000000-0000-4000-8000-000000000002";
 
 describe("looks", () => {
+  it("gives each ready film an ink of its own, and nothing else one", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(join(__dirname, "..", "src/styles/invite.css"), "utf8");
+    for (const bg of READY_BACKDROPS) expect(Boolean(inkOf(bg)) && css.includes(`[data-ink="${bg}"]`), bg).toBe(isFilm(bg));
+    for (const bg of ["", "plain", VIDEO]) expect(inkOf(bg)).toBeUndefined();
+  });
+
   it("are nothing at all on an invitation saved before them", () => {
     const { looks, entrance } = sanitizeConfig({ groomShort: "سامر" });
     expect(LOOK_KEYS.some((key) => hasLook(looks[key]))).toBe(false);

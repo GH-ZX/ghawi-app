@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { backdropSrc, hasLook, isUpload, type Look, type SectionKey } from "@/lib/invite-looks";
+import { backdropSrc, hasLook, inkOf, isUpload, type Look, type SectionKey } from "@/lib/invite-looks";
 import type { InviteConfig } from "@/lib/invite";
 import { film, mayPlay } from "./film";
 
@@ -21,6 +21,7 @@ export function lookProps(config: InviteConfig, key: SectionKey, className: stri
     "data-backed": bg ? true : undefined,
     // Over somebody's own picture or a film, words with no card under them keep to the lower part.
     "data-bare": bg && !look.card ? (isUpload(bg) ? "low" : true) : undefined,
+    "data-ink": look.card || look.theme ? undefined : inkOf(bg),
     "data-card": look.card || undefined,
   };
 }
