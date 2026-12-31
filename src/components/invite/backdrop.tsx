@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { backdropSrc, hasLook, isUpload, type Look, type SectionKey } from "@/lib/invite-looks";
 import type { InviteConfig } from "@/lib/invite";
+import { film, mayPlay } from "./film";
 
 /** A section with colours of its own has them behind it too. */
 const backing = (look: Look) => look.bg || (look.theme || look.mode ? "plain" : "");
@@ -28,30 +29,39 @@ export function lookProps(config: InviteConfig, key: SectionKey, className: stri
 export function Backdrop({ look, page = false }: { look: Look; page?: boolean }) {
   const bg = page ? look.bg : backing(look);
   if (!bg) return null;
-  const { film, still } = backdropSrc(bg);
+  const { film: moving, still } = backdropSrc(bg);
   return (
     <div className={`backdrop${page ? " backdrop--page" : ""}`} data-bg={isUpload(bg) ? "upload" : bg} style={{ "--shade": `${look.shade}%` } as CSSProperties} aria-hidden="true">
-      {still ? (
-        // eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at
-        <img key={still} className="backdrop__still" src={still} alt="" loading={page ? "eager" : "lazy"} decoding="async" />
-      ) : null}
-      {film ? <Film key={film} src={film} /> : null}
+      {still ? <Still key={still} src={still} eager={page} /> : null}
+      {moving ? <Film key={moving} src={moving} /> : null}
       {look.shade ? <span className="backdrop__shade" /> : null}
     </div>
   );
 }
 
-/** Whether to spend a guest's data and battery on moving pictures. */
-export function mayPlay(): boolean {
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return false;
-  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Fades in once it is all there, over the theme's own colour, rather than drawing itself line by line. */
+function Still({ src, eager }: { src: string; eager: boolean }) {
+  const [ready, setReady] = useState(false);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at
+    <img
+      // One that came before the page was live has already had its load event.
+      ref={(img) => void (img?.complete && img.naturalWidth && setReady(true))}
+      className="backdrop__still"
+      data-ready={ready || undefined}
+      src={src}
+      alt=""
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      onLoad={() => setReady(true)}
+    />
+  );
 }
 
 /**
- * A silent loop. It is only downloaded as it comes near the screen, stops once
- * it is out of it, and stays unseen until it moves: where a phone won't play
- * it, the still under it is all there is.
+ * A silent loop over its still. It is asked for as it comes near the screen,
+ * shows itself only once it has all arrived and moves (film.ts), and stops
+ * while it is out of sight. A phone that won't have it keeps the still.
  */
 function Film({ src }: { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -62,18 +72,25 @@ function Film({ src }: { src: string }) {
     if (!video || !mayPlay()) return;
     // React leaves the attribute out, and phones only start a silent video by themselves.
     video.muted = true;
+    let near = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return video.pause();
-        if (!video.src) video.src = src;
-        video.play().catch(() => undefined);
+        near = entry.isIntersecting;
+        if (!near) return video.pause();
+        void film(src).then((whole) => {
+          if (!whole || !near) return;
+          if (video.src !== whole) video.src = whole;
+          video.play().catch(() => undefined);
+        });
       },
       { rootMargin: "40% 0px" },
     );
     observer.observe(video);
-    return () => observer.disconnect();
+    return () => {
+      near = false;
+      observer.disconnect();
+    };
   }, [src]);
 
   return <video ref={ref} className="backdrop__film" data-moving={moving || undefined} muted loop playsInline preload="none" tabIndex={-1} disablePictureInPicture onPlaying={() => setMoving(true)} />;
 }
-

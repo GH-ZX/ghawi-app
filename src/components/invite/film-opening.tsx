@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backdropSrc } from "@/lib/invite-looks";
-import { mayPlay } from "./backdrop";
 import { Couple } from "./couple";
+import { film, mayPlay } from "./film";
 import { Monogram } from "./monogram";
 
 type Props = {
@@ -26,8 +26,8 @@ type Props = {
 
 /** A longer film gives way to the invitation here; a tap does sooner. */
 const LONGEST_MS = 12_000;
-/** A film that hasn't begun by now isn't waited for. */
-const PATIENCE_MS = 5000;
+/** Where the film hasn't arrived yet: its still comes closer for a moment instead, and the invitation opens. */
+const STILL_MS = 2200;
 /** Matches invite.css. */
 const FADE_MS = 900;
 
@@ -35,17 +35,28 @@ const FADE_MS = 900;
  * The opening as a film, in place of the welcome screen and the envelope: its
  * first moment stands still behind the names until the guest taps, then it
  * plays, full screen and with nothing over it, and fades into the invitation.
+ * On a slow connection nobody waits for it: the still does its part.
  */
 export function FilmOpening({ bg, title, to, line, button, groom, bride, dateLine, logo, silent, theme, metal, onOpened }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<"waiting" | "playing" | "leaving">("waiting");
   const [moving, setMoving] = useState(false);
   const done = useRef(onOpened);
-  const { film, still } = backdropSrc(bg);
+  const { film: src, still } = backdropSrc(bg);
+  const [whole, setWhole] = useState<string | null>(null);
 
   useEffect(() => {
     done.current = onOpened;
   }, [onOpened]);
+
+  useEffect(() => {
+    if (!src || !mayPlay()) return;
+    let here = true;
+    void film(src, true).then((address) => here && setWhole(address));
+    return () => {
+      here = false;
+    };
+  }, [src]);
 
   const leave = useCallback(() => setPhase("leaving"), []);
 
@@ -53,7 +64,7 @@ export function FilmOpening({ bg, title, to, line, button, groom, bride, dateLin
     document.documentElement.classList.add("iv-locked");
     if (phase === "waiting") return;
     if (phase === "playing") {
-      const timer = window.setTimeout(leave, moving ? LONGEST_MS : PATIENCE_MS);
+      const timer = window.setTimeout(leave, moving ? LONGEST_MS : STILL_MS);
       return () => window.clearTimeout(timer);
     }
     const timer = window.setTimeout(() => {
@@ -67,20 +78,25 @@ export function FilmOpening({ bg, title, to, line, button, groom, bride, dateLin
   function open() {
     if (phase === "playing") return leave();
     if (phase === "leaving") return;
-    const v = video.current;
-    if (!v || !mayPlay()) return leave();
-    v.muted = silent;
+    if (!mayPlay()) return leave();
     setPhase("playing");
-    v.play().catch(leave);
+    const v = video.current;
+    if (!v) return;
+    v.muted = silent;
+    // Refused with its sound, it may still play without.
+    v.play().catch(() => {
+      v.muted = true;
+      v.play().catch(() => undefined);
+    });
   }
 
   return (
     <div className="opening look" data-theme={theme} data-metal={metal} data-mode="dark" data-phase={phase} data-moving={moving || undefined} onClick={open} role="dialog" aria-label={`${title} ${to || line}`}>
       {still ? (
         // eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at
-        <img className="opening__pane" src={still} alt="" />
+        <img className="opening__pane opening__still" src={still} alt="" />
       ) : null}
-      {film ? <video ref={video} className="opening__pane opening__film" src={film} preload="auto" playsInline disablePictureInPicture onPlaying={() => setMoving(true)} onEnded={leave} onError={() => phase === "playing" && leave()} /> : null}
+      {whole ? <video ref={video} className="opening__pane opening__film" src={whole} preload="auto" playsInline disablePictureInPicture onPlaying={() => setMoving(true)} onEnded={leave} /> : null}
       <div className="opening__words">
         <Monogram {...logo} className="opening__mono" />
         <p className="opening__title">{title}</p>

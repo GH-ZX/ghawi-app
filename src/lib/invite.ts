@@ -137,6 +137,8 @@ export type InviteConfig = {
   utcOffset: string;
   /** The Hijri date and the countdown under the calendar. */
   hijriEnabled: boolean;
+  /** The whole month in the calendar, rather than the five days around the day. */
+  monthEnabled: boolean;
   countdownEnabled: boolean;
   /** Off: the page asks for no reply at all. `rsvpOpen` only closes it. */
   rsvpEnabled: boolean;
@@ -271,6 +273,7 @@ export const DEFAULT_CONFIG: InviteConfig = {
   startsAt: "2027-09-10T20:00",
   utcOffset: "+03:00",
   hijriEnabled: true,
+  monthEnabled: false,
   countdownEnabled: true,
   rsvpEnabled: true,
   rsvpOpen: true,
@@ -427,6 +430,7 @@ export function sanitizeConfig(input: unknown): InviteConfig {
     startsAt: typeof v.startsAt === "string" && (LOCAL_TIME.test(v.startsAt) || v.startsAt === "") ? v.startsAt : d.startsAt,
     utcOffset: typeof v.utcOffset === "string" && OFFSET.test(v.utcOffset) ? v.utcOffset : d.utcOffset,
     hijriEnabled: flag(v.hijriEnabled, d.hijriEnabled),
+    monthEnabled: flag(v.monthEnabled, d.monthEnabled),
     countdownEnabled: flag(v.countdownEnabled, d.countdownEnabled),
     rsvpEnabled: flag(v.rsvpEnabled, d.rsvpEnabled),
     rsvpOpen: flag(v.rsvpOpen, d.rsvpOpen),

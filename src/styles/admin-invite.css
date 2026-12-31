@@ -195,6 +195,10 @@
 .ivl__set[data-set="cinema"] { background-image: url("/backdrops/film-night.jpg"); }
 .ivl__set[data-set="silk"] { background-image: url("/backdrops/film-silk.jpg"); }
 .ivl__set[data-set="gold"] { background-image: url("/backdrops/film-gold.jpg"); }
+.ivl__set[data-set="petals"] { color: #4a2a33; background-image: url("/backdrops/film-petals.jpg"); }
+.ivl__set[data-set="petals"]::before { background: linear-gradient(to top, rgb(255 250 246 / .9), rgb(255 250 246 / 0)); }
+.ivl__set[data-set="stars"] { background-image: url("/backdrops/film-stars.jpg"); }
+.ivl__set[data-set="wine"] { background-image: url("/backdrops/film-wine.jpg"); }
 .ivl__set[data-set="arabesque"] { background-color: #4a3b24; }
 .ivl__set[data-set="none"] { color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); }
 .ivl__set[data-set="none"]::before { display: none; }
@@ -208,9 +212,9 @@
 .ivl__tile > button:first-child, .ivl__upload > span:first-child { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2); cursor: pointer; }
 .ivl__tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ivl__tile[data-on] > button:first-child { outline: 2.5px solid var(--accent); outline-offset: 2px; }
-.ivl__tile > [data-bg="none"] { background: linear-gradient(to top left, transparent 49.3%, var(--line) 49.6% 50.4%, transparent 50.7%), var(--surface); }
-.ivl__tile > [data-bg="plain"] { background: linear-gradient(160deg, var(--tile), var(--surface-2)); }
-.ivl__tile > [data-bg="arabesque"] { background: conic-gradient(from 45deg, #d8be80 25%, #efe4cc 0 50%, #d8be80 0 75%, #efe4cc 0) 0 0 / 18px 18px; }
+.ivl__tiles .ivl__tile > button[data-bg="none"]:first-child { background: linear-gradient(to top left, transparent 49.3%, var(--line) 49.6% 50.4%, transparent 50.7%), var(--surface); }
+.ivl__tiles .ivl__tile > button[data-bg="plain"]:first-child { background: linear-gradient(160deg, var(--tile), var(--surface-2)); }
+.ivl__tiles .ivl__tile > button[data-bg="arabesque"]:first-child { background: conic-gradient(from 45deg, #d8be80 25%, #efe4cc 0 50%, #d8be80 0 75%, #efe4cc 0) 0 0 / 18px 18px; }
 .ivl__tile-name { font-size: 12px; font-weight: 600; text-align: center; color: var(--muted); line-height: 1.4; }
 .ivl__play { position: relative; }
 .ivl__upload { cursor: pointer; }

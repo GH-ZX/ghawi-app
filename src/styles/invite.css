@@ -2447,7 +2447,28 @@ button {
 }
 .backdrop__film {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 1.2s ease;
+}
+.backdrop__still {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.backdrop__still[data-ready] {
+  opacity: var(--strength, 1);
+}
+/* A photo, or a film's still, is never quite still: it breathes until the film comes. */
+.backdrop:is([data-bg="upload"], [data-bg^="film-"]) .backdrop__still {
+  animation: drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.09) translateY(-1.2%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop .backdrop__still {
+    animation: none !important;
+  }
 }
 .backdrop__film[data-moving] {
   opacity: 1;
@@ -2459,8 +2480,10 @@ button {
   background: var(--still-base);
 }
 .backdrop:is([data-bg="silk"], [data-bg="marble"]) .backdrop__still {
+  --strength: var(--still-strength);
   mix-blend-mode: multiply;
-  opacity: var(--still-strength);
+  /* Shadows on cloth are warm, not grey. */
+  filter: sepia(0.45);
 }
 /* Eight-pointed stars and the crosses between them, in the ornament colour. */
 .backdrop[data-bg="arabesque"]::before {
@@ -2553,6 +2576,13 @@ button {
   height: 100%;
   object-fit: cover;
 }
+.opening__still {
+  animation: drift 22s ease-in-out infinite alternate;
+}
+.opening[data-phase]:not([data-phase="waiting"], [data-moving]) .opening__still {
+  scale: 1.16;
+  transition: scale 3.4s cubic-bezier(0.3, 0, 0.3, 1);
+}
 /* Until it moves, its still is what shows: some phones paint a black frame first. */
 .opening__film {
   opacity: 0;
@@ -2622,4 +2652,39 @@ button {
   font-size: 17px;
   font-weight: 700;
   animation-delay: 0.8s;
+}
+
+/* The whole month, its weeks from Saturday, the day on a heart. */
+.cal--month {
+  width: min(100%, 340px);
+  padding: 20px 16px 18px;
+}
+.cal--month .cal__month {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.cal__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+.cal__grid > span {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  font-family: var(--text);
+  font-size: 16px;
+}
+.cal__grid > .cal__name {
+  height: 26px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.cal__grid > .cal__day--main {
+  min-width: 0;
+  font-size: 18px;
+}
+.cal--month .cal__heart {
+  width: 42px;
 }

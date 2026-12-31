@@ -46,7 +46,7 @@ const ERRORS: Record<string, string> = {
 };
 const errorText = (failure: unknown) => ERRORS[(failure as Error).message] ?? "تعذّر الرفع، حاولوا مرة أخرى.";
 
-/** Heavier than this, a guest on a phone waits for it. */
+/** Heavier than this, many guests will have gone past before it arrives. */
 const HEAVY = 8 * 1024 * 1024;
 const megabytes = (size: number) => `${(size / 1024 / 1024).toFixed(1)} ميغابايت`;
 
@@ -87,7 +87,7 @@ export function useMedia() {
         saved = await put(list, file, file.type || "video/mp4");
         await put(invite.api("media", { still: saved.ref }), still, "image/jpeg");
         if (saved.size > HEAVY || seconds > 25)
-          setNote(`${megabytes(saved.size)}، ${Math.round(seconds)} ثانية. الأخف أسرع على هواتف الضيوف: من ٥ إلى ١٥ ثانية، وأقل من ٨ ميغابايت.`);
+          setNote(`${megabytes(saved.size)}، ${Math.round(seconds)} ثانية. تظهر صورته أولاً ويعمل حين يكتمل تحميله عند الضيف. الأخف يصل أسرع: من ٥ إلى ١٥ ثانية، وأقل من ٨ ميغابايت.`);
       } else {
         saved = await put(list, await prepareBackground(file), "image/jpeg");
       }

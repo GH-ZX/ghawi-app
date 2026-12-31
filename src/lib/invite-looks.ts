@@ -51,7 +51,7 @@ export type LookKey = (typeof LOOK_KEYS)[number];
 
 /** Drawn for these invitations: stills that take the theme's colours, and short silent films with their own. */
 export const READY_STILLS = ["silk", "marble", "arabesque"] as const;
-export const READY_FILMS = ["film-silk", "film-night", "film-gold"] as const;
+export const READY_FILMS = ["film-silk", "film-petals", "film-night", "film-gold", "film-stars", "film-wine"] as const;
 export type ReadyBackdrop = (typeof READY_STILLS)[number] | (typeof READY_FILMS)[number];
 export const READY_BACKDROPS: readonly ReadyBackdrop[] = [...READY_STILLS, ...READY_FILMS];
 
@@ -62,6 +62,9 @@ export const BACKDROP_LABELS: Record<ReadyBackdrop, string> = {
   "film-silk": "حرير متحرك",
   "film-night": "حرير ليلي",
   "film-gold": "أضواء ذهبية",
+  "film-petals": "بتلات ورد",
+  "film-stars": "سماء ونجوم",
+  "film-wine": "حرير عنابي",
 };
 
 /** "sero/v-<uuid>": whose upload, a video (v) or a picture (i), and its id. */
@@ -89,7 +92,7 @@ export const hasLook = (look: Look) => Boolean(look.theme || look.mode || look.b
 export const OWN_CARD: readonly SectionKey[] = ["rsvp"];
 
 /** The ready films have colours of their own, so the words over them can't change with the guest's light or dark. */
-const FILM_MODE: Partial<Record<string, Mode>> = { "film-silk": "light", "film-night": "dark", "film-gold": "dark" };
+const FILM_MODE: Partial<Record<string, Mode>> = { "film-silk": "light", "film-petals": "light", "film-night": "dark", "film-gold": "dark", "film-stars": "dark", "film-wine": "dark" };
 
 /**
  * How a background is best read, set when it is picked: bare words over a
@@ -127,6 +130,24 @@ export const LOOK_SETS: { key: string; label: string; hint: string; looks: Parti
     label: "ليلة ذهبية",
     hint: "أضواء خلف الدعوة كلها",
     looks: { page: film("film-gold", 25) },
+  },
+  {
+    key: "petals",
+    label: "بتلات ورد",
+    hint: "تتساقط بهدوء في البداية والختام",
+    looks: { hero: film("film-petals"), words: still("marble"), notes: still("silk"), end: film("film-petals") },
+  },
+  {
+    key: "stars",
+    label: "ليلة نجوم",
+    hint: "سماء واحدة خلف الدعوة كلها",
+    looks: { page: film("film-stars", 10) },
+  },
+  {
+    key: "wine",
+    label: "عنابي ملكي",
+    hint: "حرير عنابي وبطاقات فاتحة",
+    looks: { hero: film("film-wine"), words: still("marble"), venues: still("marble"), notes: still("marble"), end: film("film-wine") },
   },
   {
     key: "arabesque",

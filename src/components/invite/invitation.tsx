@@ -21,7 +21,7 @@ import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
 import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
 import { Backdrop, lookProps } from "./backdrop";
-import { DayStrip } from "./calendar";
+import { DayStrip, MonthGrid } from "./calendar";
 import { Contact } from "./contact";
 import { Countdown } from "./countdown";
 import { Couple, Heart } from "./couple";
@@ -255,7 +255,7 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
             <Backdrop look={looks.when} />
             <Kicker>{t("whenTitle")}</Kicker>
             <div data-reveal>
-              <DayStrip startsAt={config.startsAt} />
+              {config.monthEnabled ? <MonthGrid startsAt={config.startsAt} /> : <DayStrip startsAt={config.startsAt} />}
             </div>
             <p className="iv-dayline" data-reveal>
               {date.weekday} {date.day} {date.month} {date.year}
