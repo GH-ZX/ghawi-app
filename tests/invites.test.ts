@@ -179,7 +179,7 @@ describe("who may edit what", () => {
       ADMIN_USERNAME: "Boss",
       ADMIN_PASSWORD_HASH: await hashPassword("the-admins-own"),
       ADMIN_SESSION_SECRET: SECRET,
-      INVITE_PHOTOS: { put: async () => undefined, delete: async () => undefined },
+      INVITE_PHOTOS: { put: async () => undefined, delete: async () => undefined, list: async () => ({ objects: [] }) },
     };
     state.cookies.clear();
     db.sqlite.exec(`INSERT INTO invites (id, label) VALUES ('sero', 'Sero'), ('lina', 'Lina')`);

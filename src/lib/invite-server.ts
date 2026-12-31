@@ -197,6 +197,9 @@ export async function photosBucket(): Promise<R2Bucket | null> {
   return env.INVITE_PHOTOS ?? null;
 }
 
+/** Where an invitation's drawn link picture is kept (app/invite/[invite]/og.png). */
+export const linkPictures = (invite: string) => `og/${invite}/`;
+
 export const photoKey = (id: string, size: "full" | "thumb") => `photos/${id}/${size}`;
 
 type PhotoRow = { id: string; width: number; height: number; caption: string; audience: string };
