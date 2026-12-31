@@ -73,21 +73,29 @@ function Film({ src }: { src: string }) {
     // React leaves the attribute out, and phones only start a silent video by themselves.
     video.muted = true;
     let near = false;
+    let tries = 0;
+    let again = 0;
+    const show = () =>
+      void film(src).then((whole) => {
+        if (!near) return;
+        // The connection dropped on the way: a few more goes, while it is still being looked at.
+        if (!whole) return void (tries++ < 3 && (again = window.setTimeout(show, 15_000)));
+        if (video.src !== whole) video.src = whole;
+        video.play().catch(() => undefined);
+      });
     const observer = new IntersectionObserver(
       ([entry]) => {
         near = entry.isIntersecting;
-        if (!near) return video.pause();
-        void film(src).then((whole) => {
-          if (!whole || !near) return;
-          if (video.src !== whole) video.src = whole;
-          video.play().catch(() => undefined);
-        });
+        window.clearTimeout(again);
+        if (near) show();
+        else video.pause();
       },
       { rootMargin: "40% 0px" },
     );
     observer.observe(video);
     return () => {
       near = false;
+      window.clearTimeout(again);
       observer.disconnect();
     };
   }, [src]);

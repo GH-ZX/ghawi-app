@@ -39,7 +39,6 @@ export function DayStrip({ startsAt }: { startsAt: string }) {
   );
 }
 
-const SHORT = fmt({ weekday: "short" });
 
 /** The same day in its whole month, right to left, a week starting on Saturday. */
 export function MonthGrid({ startsAt }: { startsAt: string }) {
@@ -57,7 +56,7 @@ export function MonthGrid({ startsAt }: { startsAt: string }) {
         {Array.from({ length: 7 }, (_, i) => (
           // 2 January 2027 is a Saturday.
           <span key={i} className="cal__name">
-            {SHORT.format(new Date(Date.UTC(2027, 0, 2 + i)))}
+            {WEEKDAY.format(new Date(Date.UTC(2027, 0, 2 + i))).replace(/^ال/, "")}
           </span>
         ))}
         {Array.from({ length }, (_, i) => (

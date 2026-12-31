@@ -2656,7 +2656,7 @@ button {
 
 /* The whole month, its weeks from Saturday, the day on a heart. */
 .cal--month {
-  width: min(100%, 340px);
+  width: min(340px, calc(100vw - 56px));
   padding: 20px 16px 18px;
 }
 .cal--month .cal__month {
@@ -2687,4 +2687,9 @@ button {
 }
 .cal--month .cal__heart {
   width: 42px;
+}
+
+/* Over one background for the whole page, the first card is a window onto it. */
+.iv:has(> .backdrop--page) .iv-hero:not(.look) .frame {
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
 }

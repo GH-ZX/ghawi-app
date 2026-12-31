@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backdropSrc } from "@/lib/invite-looks";
 import { Couple } from "./couple";
-import { film, mayPlay } from "./film";
+import { film, letGo, mayPlay } from "./film";
 import { Monogram } from "./monogram";
 
 type Props = {
@@ -55,6 +55,7 @@ export function FilmOpening({ bg, title, to, line, button, groom, bride, dateLin
     void film(src, true).then((address) => here && setWhole(address));
     return () => {
       here = false;
+      letGo(src);
     };
   }, [src]);
 
