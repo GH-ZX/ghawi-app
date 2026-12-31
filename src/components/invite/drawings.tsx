@@ -75,8 +75,8 @@ function Flower({ x, y, r }: { x: number; y: number; r: number }) {
 export function Rings({ x, y, size = 1, gem = true }: { x: number; y: number; size?: number; gem?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`} fill="none" stroke="currentColor">
-      <path d={arc(-11, 0, 17, 63, 397)} strokeWidth="3.2" />
-      <path d={arc(11, 0, 17, 243, 577)} strokeWidth="3.2" />
+      <path d={arc(-11, 0, 17, 59, 401)} strokeWidth="3.2" />
+      <path d={arc(11, 0, 17, 239, 581)} strokeWidth="3.2" />
       {gem ? <path d="M-11-25l5.2 5.4-5.2 5.4-5.2-5.4z" fill="var(--drawn-on)" strokeWidth="1.1" /> : null}
     </g>
   );
