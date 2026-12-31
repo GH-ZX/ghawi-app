@@ -1,5 +1,5 @@
 import { GENERAL_SLUG, isGuestSlug, partiesOf, type PartyKey } from "@/lib/invite";
-import { inviteDb, isAdminSession, loadGuest, photoKey, photosBucket } from "@/lib/invite-server";
+import { inviteDb, isEditor, loadGuest, photoKey, photosBucket } from "@/lib/invite-server";
 
 export const dynamic = "force-dynamic";
 
@@ -7,9 +7,9 @@ const ID = /^[a-f0-9-]{36}$/;
 const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 /**
- * One wedding photo: /api/invite/photo/<id>?s=thumb|full&slug=<link>.
+ * One photo: /api/invite/photo/<id>?s=thumb|full&slug=<link>.
  * A photo for one party's guests only is served to a link invited to that
- * party (or to the signed-in admin); anyone else gets a 404, as if it
+ * party (or to whoever edits the invitation); anyone else gets a 404, as if it
  * didn't exist.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -23,18 +23,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!db || !bucket) return notFound();
 
   const row = await db
-    .prepare(`SELECT audience, full_type, thumb_type FROM invite_photos WHERE id = ?1`)
+    .prepare(`SELECT invite, audience, full_type, thumb_type FROM invite_photos WHERE id = ?1`)
     .bind(id)
-    .first<{ audience: string; full_type: string; thumb_type: string }>()
+    .first<{ invite: string; audience: string; full_type: string; thumb_type: string }>()
     .catch(() => null);
   if (!row) return notFound();
 
   const open = row.audience === "all";
   if (!open) {
-    let allowed = await isAdminSession();
+    let allowed = await isEditor(row.invite);
     if (!allowed && slug !== GENERAL_SLUG && isGuestSlug(slug)) {
       const guest = await loadGuest(db, slug);
-      allowed = Boolean(guest && partiesOf(guest.parties).includes(row.audience as PartyKey));
+      allowed = Boolean(guest && guest.invite === row.invite && partiesOf(guest.parties).includes(row.audience as PartyKey));
     }
     if (!allowed) return notFound();
   }

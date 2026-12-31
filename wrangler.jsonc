@@ -25,7 +25,7 @@
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "ghawi-app-cache"
     },
-    // Wedding photos for invite.ghawi.app (Admin → Invitation → Photos):
+    // Photos and songs of the invitations (Admin → Other):
     //   wrangler r2 bucket create ghawi-invite-photos
     {
       "binding": "INVITE_PHOTOS",
@@ -83,8 +83,10 @@
 "routes": [
   { "pattern": "ghawi.app", "custom_domain": true },
   { "pattern": "www.ghawi.app", "custom_domain": true },
-  // The wedding invitation (next.config.ts rewrites it onto /invite).
+  // The invitations with an address of their own (src/lib/invite-domains.ts;
+  // next.config.ts rewrites each onto /invite/<id>).
   { "pattern": "invite.ghawi.app", "custom_domain": true },
+  { "pattern": "sero.ghawi.app", "custom_domain": true },
   // The CV and its builder (next.config.ts rewrites it onto /resume).
   { "pattern": "cv.ghawi.app", "custom_domain": true },
   // boti, the Plus Store X client panel (next.config.ts rewrites it onto /boti).

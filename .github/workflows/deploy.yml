@@ -71,6 +71,15 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Before the code that needs them. Already applied ones are skipped; a
+      # failure here stops the deploy and leaves the site as it is. The API
+      # token needs D1 → Edit for this.
+      - name: Apply database migrations
+        run: pnpm exec wrangler d1 migrations apply ghawi-app-contacts --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       # `pnpm run`, not `pnpm deploy`: the latter is pnpm's own built-in
       # workspace command and never reaches the package script.
       - name: Build and deploy

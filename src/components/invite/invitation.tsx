@@ -5,20 +5,23 @@ import {
   addressee,
   describeDate,
   fatherParts,
+  fillTemplate,
   mapEmbedUrl,
+  NAME_TOKENS,
+  shownParties,
   splitTemplate,
   startInstant,
+  tokenValue,
   type InviteConfig,
-  type InviteFont,
-  type InviteMetal,
   type InviteGuest,
   type InvitePhoto,
   type InviteRsvp,
-  type InviteTheme,
-  type PartyKey,
+  type TokenKey,
 } from "@/lib/invite";
+import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
+import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
-import { WeddingCalendar } from "./calendar";
+import { DayStrip } from "./calendar";
 import { Contact } from "./contact";
 import { Countdown } from "./countdown";
 import { Couple, Heart } from "./couple";
@@ -32,13 +35,12 @@ import { Monogram } from "./monogram";
 import { RsvpForm } from "./rsvp-form";
 import { Splash } from "./splash";
 
-type Props = {
+export type InvitationProps = {
+  /** The invitation's id: which one the reply, the photos and the calendar belong to. */
+  invite: string;
+  /** Its look (theme, font, ornament) already settled for this link. */
   config: InviteConfig;
   guest: InviteGuest | null;
-  parties: PartyKey[];
-  theme: InviteTheme;
-  font: InviteFont;
-  metal: InviteMetal;
   rsvp: InviteRsvp | null;
   rsvpClosed: boolean;
   logoUrl: string | null;
@@ -46,6 +48,8 @@ type Props = {
   slug: string;
   /** Photos placed on the invitation, already filtered to what this link may see. */
   photos: InvitePhoto[];
+  /** The editor's live preview: straight to the page, no welcome screen or envelope. */
+  instant?: boolean;
 };
 
 /** Clicks on these do their own thing; anywhere else, a tap moves to the next section. */
@@ -54,14 +58,19 @@ const INTERACTIVE = "a, button, input, textarea, select, label, form, .viewer";
 /** Stagger index for a reveal. */
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Invitation({ config, guest, parties, theme, font, metal, rsvp, rsvpClosed, logoUrl, songUrl, slug, photos }: Props) {
+export function Invitation({ invite, config, guest, rsvp, rsvpClosed, logoUrl, songUrl, slug, photos, instant = false }: InvitationProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   // Welcome screen → envelope → the invitation.
-  const [splashDone, setSplashDone] = useState(false);
-  const [opened, setOpened] = useState(false);
+  const [splashDone, setSplashDone] = useState(instant);
+  const [opened, setOpened] = useState(instant);
   const onSplashDone = useCallback(() => setSplashDone(true), []);
   const onOpened = useCallback(() => setOpened(true), []);
   const to = addressee(guest);
+  const parties = shownParties(config, guest?.parties);
+  /** One of the page's phrases, its tokens filled in; "" when the owner blanked it. */
+  const fill = (line: string) => fillTemplate(line, config, { name: to, site: inviteAddress(invite) });
+  const t = (key: TextKey) => fill(config.texts[key]);
+  const logo = { logoUrl, tint: config.logoTint };
 
   // Once the envelope is gone, each element fades up as it scrolls in — once.
   useEffect(() => {
@@ -77,9 +86,10 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
     );
-    root.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
+    // The live preview skips this: its sections come and go as they are edited, and all stay in view.
+    if (!instant) root.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [opened]);
+  }, [opened, instant]);
 
   // Count the visit (not the admin's previews, not link-preview bots: they run no script).
   useEffect(() => {
@@ -101,14 +111,17 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
   const start = startInstant(config.startsAt, config.utcOffset);
   const both = parties.length > 1;
 
-  const nameOf = (key: string) => {
-    if (key === "groom") return <span className="iv-groom">{config.groomShort}</span>;
-    if (key !== "groomFather" && key !== "brideFather") return null;
+  /** A name inside a sentence, in the names' own face; a father with his title and "رحمه الله" around it. */
+  const nameOf = (key: TokenKey) => {
+    if (key !== "groomFather" && key !== "brideFather") {
+      const value = tokenValue(key, config);
+      return value ? <span className="iv-name">{value}</span> : null;
+    }
     const f = fatherParts(config, key === "groomFather" ? "groom" : "bride");
     return (
       <span className="iv-father">
         {f.title ? `${f.title} ` : ""}
-        <span className="iv-father__name">{f.name}</span>
+        <span className="iv-name iv-name--father">{f.name}</span>
         {f.after ? <span className="iv-father__after"> {f.after}</span> : null}
       </span>
     );
@@ -124,54 +137,62 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
     next.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
+  /** A sentence with its names styled. */
   const line = (template: string) =>
-    splitTemplate(template).map((part, i) => <Fragment key={i}>{typeof part === "string" ? part : (nameOf(part.key) ?? "")}</Fragment>);
+    splitTemplate(template).map((part, i) => (
+      <Fragment key={i}>
+        {typeof part === "string" ? part : !("key" in part) ? null : NAME_TOKENS.includes(part.key) ? nameOf(part.key) : fill(`{${part.key}}`)}
+      </Fragment>
+    ));
 
   return (
-    <div ref={rootRef} className="iv" data-theme={theme} data-font={font} data-metal={metal} data-opened={opened || undefined}>
+    <div ref={rootRef} className="iv" data-theme={config.theme} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-opened={opened || undefined} data-instant={instant || undefined}>
       <ModeToggle />
-      {songUrl ? <Song src={songUrl} /> : null}
+      {songUrl && !instant ? <Song src={songUrl} /> : null}
 
-      {splashDone ? (
+      {instant ? null : splashDone ? (
         <Envelope
           to={to}
-          generalTitle={config.generalTitle}
-          generalLine={config.generalLine}
+          label={to ? t("envelopeLabel") : fill(config.generalTitle)}
+          generalLine={fill(config.generalLine)}
+          hint={t("envelopeHint")}
           groom={config.groomShort}
           bride={config.brideDisplay}
-          dateLine={date ? `${date.weekday} ${date.day} ${date.month}` : ""}
-          logoUrl={logoUrl}
+          dateLine={tokenValue("date", config)}
+          logo={logo}
           onOpened={onOpened}
         />
       ) : (
         <Splash
-          title={config.splashTitle}
+          title={fill(to ? config.splashTitle : config.generalTitle)}
           to={to}
-          text={config.splashText}
-          generalTitle={config.generalTitle}
-          generalLine={config.generalLine}
+          line={to ? t("splashGuestLine") : fill(config.generalLine)}
+          text={fill(config.splashText)}
+          skip={t("splashSkip")}
           groom={config.groomShort}
           bride={config.brideDisplay}
-          logoUrl={logoUrl}
+          logo={logo}
           onDone={onSplashDone}
         />
       )}
 
-      <main className="iv-main" onClick={advance}>
-        {/* أحمد ♥ كريمته, in a square frame */}
+      <main className="iv-main" onClick={instant ? undefined : advance}>
+        {/* The couple, in a square frame */}
         <section className="iv-hero">
           <div className="frame">
-            <Monogram logoUrl={logoUrl} bare className="frame__mono" />
-            <p className="frame__kicker">دعوة زفاف</p>
+            <Monogram {...logo} className="frame__mono" />
+            {t("kicker") ? <p className="frame__kicker">{t("kicker")}</p> : null}
             <Couple as="h1" groom={config.groomShort} bride={config.brideDisplay} className="couple--hero" />
             {date ? (
               <p className="frame__date">
                 {date.weekday} {date.day} {date.month} {date.year}
-                <span>الساعة {date.time}</span>
+                <span>
+                  {t("timePrefix")} {date.time}
+                </span>
               </p>
             ) : null}
           </div>
-          <p className="iv-tap">انقر في أي مكان للمتابعة</p>
+          {t("heroTap") ? <p className="iv-tap">{t("heroTap")}</p> : null}
           <span className="iv-cue" aria-hidden="true" />
         </section>
 
@@ -179,60 +200,57 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
         <section className="iv-words">
           {config.verseEnabled && config.verseText ? <VerseCartouche text={config.verseText} cite={config.verseRef} /> : null}
           <p className="iv-opening" data-reveal>
-            {config.opening}
+            {line(config.opening)}
           </p>
           <Ornament />
           <p className="iv-line" data-reveal>
             {line(config.invitationLine)}
           </p>
-          {config.contractEnabled ? <ContractMark caption={config.contractCaption} /> : null}
+          {config.contractEnabled ? <ContractMark caption={fill(config.contractCaption)} /> : null}
           {to ? (
             <div className="iv-for" data-reveal>
-              <span>يسعدنا أن تكون الدعوة باسم</span>
+              {t("forLine") ? <span>{t("forLine")}</span> : null}
               <strong>{to}</strong>
             </div>
           ) : null}
           <p className="iv-personal" data-reveal>
-            {guest?.note || config.personalLine}
+            {line(guest?.note || config.personalLine)}
           </p>
         </section>
 
         {/* When */}
         {date ? (
           <section className="iv-when">
-            <p className="iv-kicker" data-reveal>
-              موعدنا
-            </p>
+            <Kicker>{t("whenTitle")}</Kicker>
             <div data-reveal>
-              <WeddingCalendar startsAt={config.startsAt} />
+              <DayStrip startsAt={config.startsAt} />
             </div>
             <p className="iv-dayline" data-reveal>
               {date.weekday} {date.day} {date.month} {date.year}
             </p>
             <p className="iv-time" data-reveal>
-              الساعة {date.time}
+              {t("timePrefix")} {date.time}
             </p>
-            {date.hijri ? (
+            {config.hijriEnabled && date.hijri ? (
               <p className="iv-hijri" data-reveal>
                 {date.hijri}
               </p>
             ) : null}
-            {start ? (
+            {config.countdownEnabled && start ? (
               <div className="iv-count" data-reveal>
-                <Countdown target={start.getTime()} />
+                <Countdown target={start.getTime()} now={t("countNow")} after={t("countAfter")} />
               </div>
             ) : null}
           </section>
         ) : null}
 
         {/* Where */}
+        {parties.length ? (
         <section className="iv-venues">
-          <p className="iv-kicker" data-reveal>
-            {both ? "مكانا الفرح" : "مكان الفرح"}
-          </p>
-          {both ? (
+          <Kicker>{t(both ? "venuesTitleTwo" : "venuesTitleOne")}</Kicker>
+          {both && t("venuesNote") ? (
             <p className="iv-venues__note" data-reveal>
-              الحفلتان في الوقت نفسه، ولكلٍّ منهما صالتها
+              {t("venuesNote")}
             </p>
           ) : null}
           <div className="iv-venues__list" data-count={parties.length}>
@@ -240,14 +258,14 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
               const event = config.events[key];
               return (
                 <article key={key} className="iv-venue" data-reveal style={at(i)}>
-                  <h2 className="iv-venue__title">{event.title}</h2>
-                  <p className="iv-venue__name">{event.venue}</p>
-                  <p className="iv-venue__address">{event.address}</p>
+                  {event.title ? <h2 className="iv-venue__title">{event.title}</h2> : null}
+                  {event.venue ? <p className="iv-venue__name">{event.venue}</p> : null}
+                  {event.address ? <p className="iv-venue__address">{event.address}</p> : null}
                   {event.note ? <p className="iv-venue__note">{event.note}</p> : null}
                   {event.mapCoords ? (
                     <div className="iv-map">
                       <iframe
-                        title={`خريطة ${event.venue}`}
+                        title={`خريطة ${event.venue || event.title}`}
                         src={mapEmbedUrl(event.mapCoords)}
                         loading="lazy"
                         referrerPolicy="strict-origin-when-cross-origin"
@@ -258,14 +276,14 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
                   <div className="iv-venue__links">
                     {event.mapUrl ? (
                       <a className="iv-pill iv-pill--solid" href={event.mapUrl} target="_blank" rel="noopener noreferrer">
-                        <PinIcon /> الموقع
+                        <PinIcon /> {t("mapButton")}
                       </a>
-                    ) : (
-                      <span className="iv-pill iv-pill--quiet">الموقع قريباً</span>
-                    )}
+                    ) : t("mapSoon") ? (
+                      <span className="iv-pill iv-pill--quiet">{t("mapSoon")}</span>
+                    ) : null}
                     {start ? (
-                      <a className="iv-pill" href={`/api/invite/ics?party=${key}`} download>
-                        <CalendarIcon /> التقويم
+                      <a className="iv-pill" href={`/api/invite/ics?invite=${invite}&party=${key}`} download>
+                        <CalendarIcon /> {t("calendarButton")}
                       </a>
                     ) : null}
                   </div>
@@ -274,65 +292,78 @@ export function Invitation({ config, guest, parties, theme, font, metal, rsvp, r
             })}
           </div>
         </section>
+        ) : null}
 
         {/* Photos — the section only exists once the admin has added some */}
-        {photos.length ? <Gallery title={config.inviteGalleryTitle} photos={photos} slug={slug} /> : null}
+        {photos.length ? <Gallery title={fill(config.inviteGalleryTitle)} photos={photos} slug={slug} /> : null}
 
         {/* Gentle requests */}
         {config.rules.length ? (
           <section className="iv-notes">
-            <p className="iv-kicker" data-reveal>
-              {config.notesTitle}
-            </p>
+            <Kicker>{fill(config.notesTitle)}</Kicker>
             {config.rules.map((rule, i) => (
               <div key={i} className="iv-note" data-reveal style={at(i)}>
                 <span className="iv-note__icon" aria-hidden="true">
                   <RuleIconSvg icon={rule.icon} />
                 </span>
-                <h3>{rule.title}</h3>
-                <p>{rule.text}</p>
+                {rule.title ? <h3>{fill(rule.title)}</h3> : null}
+                {rule.text ? <p>{fill(rule.text)}</p> : null}
               </div>
             ))}
           </section>
         ) : null}
 
         {/* RSVP */}
-        <section className="iv-rsvp" id="rsvp">
-          {config.coupleArtEnabled ? <CoupleSilhouette /> : null}
-          <div className="reply" data-reveal>
-            <p className="iv-kicker">تأكيد الحضور</p>
-            <h2 className="reply__title">هل ستشاركوننا الفرح؟</h2>
-            <RsvpForm
-              slug={slug}
-              guestName={guest ? to : null}
-              existing={rsvp}
-              closed={rsvpClosed}
-            />
-          </div>
-        </section>
+        {config.rsvpEnabled ? (
+          <section className="iv-rsvp" id="rsvp">
+            {config.coupleArtEnabled ? <CoupleSilhouette /> : null}
+            <div className="reply" data-reveal>
+              {t("rsvpTitle") ? <p className="iv-kicker">{t("rsvpTitle")}</p> : null}
+              {t("rsvpQuestion") ? <h2 className="reply__title">{t("rsvpQuestion")}</h2> : null}
+              <RsvpForm invite={invite} slug={slug} guestName={guest ? to : null} existing={rsvp} closed={rsvpClosed} text={t} />
+            </div>
+          </section>
+        ) : null}
 
         {/* Contact */}
-        {config.contactEnabled ? <Contact title={config.contactTitle} text={config.contactText} contacts={config.contacts} /> : null}
+        {config.contactEnabled ? <Contact title={fill(config.contactTitle)} text={fill(config.contactText)} contacts={config.contacts} /> : null}
 
         {/* Farewell */}
         <footer className="iv-end">
-          {config.blessingEnabled && config.blessingText ? <BlessingRosette text={config.blessingText} /> : null}
+          {config.blessingEnabled && config.blessingText ? <BlessingRosette text={fill(config.blessingText)} /> : null}
           <p className="iv-end__closing" data-reveal>
-            {config.closing}
+            {line(config.closing)}
           </p>
           <div data-reveal>
             <Couple groom={config.groomShort} bride={config.brideDisplay} className="couple--end" />
           </div>
-          <p className="iv-end__families" data-reveal>
-            {config.families}
-          </p>
+          {config.families ? (
+            <p className="iv-end__families" data-reveal>
+              {config.families}
+            </p>
+          ) : null}
           <div className="iv-end__mark" data-reveal>
-            <Monogram logoUrl={logoUrl} bare className="iv-end__mono" />
+            <Monogram {...logo} className="iv-end__mono" />
           </div>
-          <p className="iv-end__site">invite.ghawi.app</p>
+          {t("footer") ? <p className="iv-end__site">{t("footer")}</p> : null}
+          {invite === MAIN_INVITE && t("credit") ? (
+            <a className="iv-credit" href={`https://${INVITE_ROOT}`} target="_blank" rel="noopener">
+              {t("credit")}
+            </a>
+          ) : null}
         </footer>
       </main>
     </div>
+  );
+}
+
+/** A section's small title; a blank one takes no room. */
+function Kicker({ children }: { children: string }) {
+  if (!children) return null;
+  return (
+    <p className="iv-kicker" data-reveal>
+      {children}
+    </p>
   );
 }
 

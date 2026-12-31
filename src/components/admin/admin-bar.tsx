@@ -68,8 +68,7 @@ export function AdminBar({ where }: { where: string }) {
 
 /**
  * The admin's sections. On /admin they switch in place (`onPick`); on
- * /admin/other they are links back. "Other" holds what is rarely needed now:
- * the wedding invitation's settings.
+ * /admin/other they are links back. "Other" holds the invitations.
  */
 export function AdminTabs({
   current,

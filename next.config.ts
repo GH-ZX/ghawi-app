@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { DASHBOARD_URL, INVITE_DOMAINS, INVITE_ROOT, MAIN_INVITE } from "./src/lib/invite-domains";
 
 const STORE_CONFIG_URL = "https://gh-store.me/api/config";
 const PRESETS = ["calm", "energetic", "minimal", "warm"];
@@ -67,10 +68,27 @@ export default async function config(): Promise<NextConfig> {
       formats: ["image/avif", "image/webp"],
     },
     async rewrites() {
-      // invite.ghawi.app is the wedding invitation, served from /invite:
-      // "/" is the general link, "/haifa" a guest's own. invite.localhost
-      // works the same way under `next dev`.
-      const invite = [{ type: "host" as const, value: String.raw`invite\.(?:ghawi\.app|localhost)` }];
+      // The invitations (src/lib/invite-domains.ts), served from /invite/<id>.
+      // At each one's address "/" is its general link and "/haifa" a guest's
+      // own. One without a subdomain has the same two under
+      // invite.ghawi.app/p/<id>. All are edited at invite.ghawi.app/dashboard.
+      // invite.localhost works under `next dev`.
+      const slug = ":slug((?!api$|invite$|admin$|p$)[a-z0-9][a-z0-9-]*)";
+      const id = ":invite([a-z0-9][a-z0-9-]*)";
+      const invitations = Object.entries(INVITE_DOMAINS).flatMap(([name, sub]) => {
+        const has = [{ type: "host" as const, value: String.raw`SUB\.(?:ghawi\.app|localhost)`.replace("SUB", sub) }];
+        const own = [
+          { source: "/", has, destination: `/invite/${name}/general` },
+          { source: `/${slug}`, has, destination: `/invite/${name}/:slug` },
+        ];
+        if (name !== MAIN_INVITE) return own;
+        return [
+          { source: "/dashboard", has, destination: "/admin/dashboard" },
+          { source: `/p/${id}`, has, destination: "/invite/:invite/general" },
+          { source: `/p/${id}/${slug}`, has, destination: "/invite/:invite/:slug" },
+          ...own,
+        ];
+      });
       // cv.ghawi.app is the CV, served from /resume: "/" in English, "/ar" in
       // Arabic, "/edit" the CV builder. cv.localhost works the same under `next dev`.
       const cv = [{ type: "host" as const, value: String.raw`cv\.(?:ghawi\.app|localhost)` }];
@@ -91,8 +109,7 @@ export default async function config(): Promise<NextConfig> {
           { source: "/", has: home, destination: "/home" },
           { source: "/", has: social, destination: "/social" },
           { source: "/contact.vcf", has: social, destination: "/social/contact.vcf" },
-          { source: "/", has: invite, destination: "/invite/general" },
-          { source: "/:slug((?!api$|invite$)[a-z0-9][a-z0-9-]*)", has: invite, destination: "/invite/:slug" },
+          ...invitations,
           { source: "/", has: cv, destination: "/resume/en" },
           { source: "/:lang(en|ar)", has: cv, destination: "/resume/:lang" },
           { source: "/edit", has: cv, destination: "/resume/edit" },
@@ -103,7 +120,14 @@ export default async function config(): Promise<NextConfig> {
       };
     },
     async redirects() {
+      // Whoever adds /edit to their invitation's address, or looks for the dashboard there.
+      const editors = Object.entries(INVITE_DOMAINS).flatMap(([name, sub]) => {
+        const has = [{ type: "host" as const, value: `${sub}.${INVITE_ROOT}`.replaceAll(".", "\\.") }];
+        const sources = name === MAIN_INVITE ? ["/edit", "/p/:invite/edit"] : ["/edit", "/dashboard"];
+        return sources.map((source) => ({ source, has, destination: DASHBOARD_URL, permanent: false }));
+      });
       return [
+        ...editors,
         // Earlier experiments, folded into the one design. Kept so old links land.
         { source: "/film/:lang(en|ar)", destination: "/:lang", permanent: true },
         { source: "/atlas/:lang(en|ar)", destination: "/:lang", permanent: true },
@@ -126,6 +150,13 @@ export default async function config(): Promise<NextConfig> {
         {
           // Admin and API surfaces must never be indexed or cached.
           source: "/admin/:path*",
+          headers: [
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+            { key: "Cache-Control", value: "no-store" },
+          ],
+        },
+        {
+          source: "/dashboard",
           headers: [
             { key: "X-Robots-Tag", value: "noindex, nofollow" },
             { key: "Cache-Control", value: "no-store" },

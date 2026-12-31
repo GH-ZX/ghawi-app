@@ -13,10 +13,14 @@ import {
   type InviteGuest,
   type InviteRsvp,
 } from "@/lib/invite";
+import { isInviteId, MAIN_INVITE } from "@/lib/invite-domains";
+import { ownerOf } from "@/lib/invite-accounts";
 
 /*
- * D1 access for the invitation. The invitation shares the site's database
- * (CONTACT_DB); its tables are created by migrations/0004_invite.sql.
+ * D1 access for the invitations. They share the site's database (CONTACT_DB):
+ * `invites` has a row per invitation, `invite_data` its documents (the
+ * config, the logo, the link picture, the song) under (invite, key), and
+ * guests, replies and photos carry the invitation they belong to.
  */
 
 export async function inviteDb(): Promise<D1Database | null> {
@@ -24,38 +28,87 @@ export async function inviteDb(): Promise<D1Database | null> {
   return env.CONTACT_DB ?? null;
 }
 
-export async function loadConfig(db: D1Database | null): Promise<InviteConfig> {
-  if (!db) return DEFAULT_CONFIG;
-  try {
-    const row = await db.prepare(`SELECT value FROM invite_settings WHERE key = 'config'`).first<{ value: string }>();
-    if (!row) return DEFAULT_CONFIG;
-    const config = sanitizeConfig(JSON.parse(row.value));
-    // A map link saved before maps were drawn: look its point up once and keep it.
-    const missing = Object.values(config.events).some((e) => e.mapUrl && !e.mapCoords);
-    if (!missing) return config;
-    const filled = await withMapCoords(config);
-    if (Object.values(filled.events).some((e, i) => e.mapCoords !== Object.values(config.events)[i].mapCoords)) {
-      await db.prepare(`UPDATE invite_settings SET value = ?1 WHERE key = 'config'`).bind(JSON.stringify(filled)).run();
-    }
-    return filled;
-  } catch {
-    return DEFAULT_CONFIG;
-  }
-}
+export type DataKey = "config" | "logo" | "share" | "song";
 
-/** The uploaded logo's version (its save time), or null for the drawn monogram. */
-export async function logoVersion(db: D1Database | null): Promise<string | null> {
+export async function readData(db: D1Database | null, invite: string, key: DataKey): Promise<{ value: string; updated_at: string } | null> {
   if (!db) return null;
   try {
-    const row = await db.prepare(`SELECT updated_at FROM invite_settings WHERE key = 'logo'`).first<{ updated_at: string }>();
-    return row?.updated_at ?? null;
+    return await db
+      .prepare(`SELECT value, updated_at FROM invite_data WHERE invite = ?1 AND key = ?2`)
+      .bind(invite, key)
+      .first<{ value: string; updated_at: string }>();
   } catch {
     return null;
   }
 }
 
+/** Saves one document and answers its version (the save time). */
+export async function writeData(db: D1Database, invite: string, key: DataKey, value: string): Promise<string> {
+  const version = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO invite_data (invite, key, value, updated_at) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(invite, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    )
+    .bind(invite, key, value, version)
+    .run();
+  return version;
+}
+
+export async function deleteData(db: D1Database, invite: string, key: DataKey): Promise<void> {
+  await db.prepare(`DELETE FROM invite_data WHERE invite = ?1 AND key = ?2`).bind(invite, key).run();
+}
+
+/** Whether there is an invitation by this id. */
+export async function inviteExists(db: D1Database | null, invite: string): Promise<boolean> {
+  if (!db || !isInviteId(invite)) return false;
+  try {
+    return Boolean(await db.prepare(`SELECT id FROM invites WHERE id = ?1`).bind(invite).first());
+  } catch {
+    return false;
+  }
+}
+
+/** An address that reads like a page would confuse people. */
+export const isFreeInviteId = (id: unknown): id is string =>
+  isInviteId(id) && !["edit", "general", "admin", "api", "dashboard", "login"].includes(id);
+
+/** Starts an invitation: the general one's settings and logo, with no guests, photos or song. */
+export async function createInvite(db: D1Database, id: string, label: string, owner: string | null = null): Promise<void> {
+  await db.prepare(`INSERT INTO invites (id, label, owner) VALUES (?1, ?2, ?3)`).bind(id, label, owner).run();
+  for (const key of ["config", "logo"] as const) {
+    const row = await readData(db, MAIN_INVITE, key);
+    if (row) await writeData(db, id, key, row.value);
+  }
+}
+
+export async function loadConfig(db: D1Database | null, invite: string): Promise<InviteConfig> {
+  const row = await readData(db, invite, "config");
+  try {
+    return row ? sanitizeConfig(JSON.parse(row.value)) : DEFAULT_CONFIG;
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
+
+/** When the logo and the link picture were last saved; null for one that isn't there. */
+export async function imageVersions(db: D1Database | null, invite: string): Promise<{ logo: string | null; share: string | null }> {
+  if (!db) return { logo: null, share: null };
+  try {
+    const rows = await db
+      .prepare(`SELECT key, updated_at FROM invite_data WHERE invite = ?1 AND key IN ('logo', 'share')`)
+      .bind(invite)
+      .all<{ key: string; updated_at: string }>();
+    const at = (key: string) => rows.results?.find((row) => row.key === key)?.updated_at ?? null;
+    return { logo: at("logo"), share: at("share") };
+  } catch {
+    return { logo: null, share: null };
+  }
+}
+
 export type GuestRow = {
   id: number;
+  invite: string;
   slug: string;
   name: string;
   honorific: string;
@@ -68,6 +121,7 @@ export type GuestRow = {
 export function toGuest(row: GuestRow): InviteGuest {
   return {
     id: row.id,
+    invite: row.invite,
     slug: row.slug,
     name: row.name,
     honorific: row.honorific,
@@ -78,11 +132,12 @@ export function toGuest(row: GuestRow): InviteGuest {
   };
 }
 
+/** A guest by their link. Links are unique across all invitations, so one opened at the wrong address still finds its own. */
 export async function loadGuest(db: D1Database | null, slug: string): Promise<InviteGuest | null> {
   if (!db) return null;
   try {
     const row = await db
-      .prepare(`SELECT id, slug, name, honorific, parties, seats, theme, note FROM invite_guests WHERE slug = ?1`)
+      .prepare(`SELECT id, invite, slug, name, honorific, parties, seats, theme, note FROM invite_guests WHERE slug = ?1`)
       .bind(slug)
       .first<GuestRow>();
     return row ? toGuest(row) : null;
@@ -104,7 +159,7 @@ export async function loadRsvp(db: D1Database | null, guestId: number): Promise<
   }
 }
 
-/** For the admin's invitation routes: a signed-in session and a database, or an error response shape. */
+/** For the site's own admin routes: a signed-in session and a database, or an error response shape. */
 export async function requireAdminDb(): Promise<{ db: D1Database } | { error: string; status: number }> {
   const env = ((await getEnv()) ?? {}) as AdminEnv;
   if (!env.ADMIN_SESSION_SECRET) return { error: "not_configured", status: 503 };
@@ -114,8 +169,27 @@ export async function requireAdminDb(): Promise<{ db: D1Database } | { error: st
   return { db: env.CONTACT_DB };
 }
 
+/**
+ * For the routes that edit one invitation (?invite=<id>): the site's admin
+ * may edit any, a person signed in to their own account only theirs.
+ */
+export async function requireEditor(
+  request: Request,
+): Promise<{ db: D1Database; invite: string; admin: boolean } | { error: string; status: number }> {
+  const invite = new URL(request.url).searchParams.get("invite") ?? "";
+  if (!isInviteId(invite)) return { error: "unknown_invite", status: 404 };
+  const auth = await requireAdminDb();
+  if (!("error" in auth)) {
+    return (await inviteExists(auth.db, invite)) ? { db: auth.db, invite, admin: true } : { error: "unknown_invite", status: 404 };
+  }
+  if (auth.status !== 401) return auth;
+  const db = await inviteDb();
+  if (!db || !(await ownerOf(db, invite))) return auth;
+  return { db, invite, admin: false };
+}
+
 /* ------------------------------------------------------------------ *
- *  Wedding photos — rows in D1, files in R2 (INVITE_PHOTOS)
+ *  Photos — rows in D1, files in R2 (INVITE_PHOTOS)
  * ------------------------------------------------------------------ */
 
 export async function photosBucket(): Promise<R2Bucket | null> {
@@ -128,17 +202,17 @@ export const photoKey = (id: string, size: "full" | "thumb") => `photos/${id}/${
 type PhotoRow = { id: string; width: number; height: number; caption: string; audience: string };
 
 /** The photos a link may see on one page ("invite" or "ended"), in the admin's order. */
-export async function loadPhotos(db: D1Database | null, audiences: PhotoAudience[], page: "invite" | "ended"): Promise<InvitePhoto[]> {
+export async function loadPhotos(db: D1Database | null, invite: string, audiences: PhotoAudience[], page: "invite" | "ended"): Promise<InvitePhoto[]> {
   if (!db || audiences.length === 0) return [];
   try {
-    const marks = audiences.map((_, i) => `?${i + 2}`).join(", ");
+    const marks = audiences.map((_, i) => `?${i + 3}`).join(", ");
     const rows = await db
       .prepare(
         `SELECT id, width, height, caption, audience FROM invite_photos
-         WHERE placement IN (?1, 'both') AND audience IN (${marks})
+         WHERE invite = ?2 AND placement IN (?1, 'both') AND audience IN (${marks})
          ORDER BY sort, created_at`,
       )
-      .bind(page, ...audiences)
+      .bind(page, invite, ...audiences)
       .all<PhotoRow>();
     return (rows.results ?? []).map((row) => ({ ...row, audience: isPhotoAudience(row.audience) ? row.audience : "all" }));
   } catch {
@@ -146,11 +220,12 @@ export async function loadPhotos(db: D1Database | null, audiences: PhotoAudience
   }
 }
 
-/** True when the request carries a valid admin session (admin previews see every photo). */
-export async function isAdminSession(): Promise<boolean> {
+/** True for whoever may edit this invitation: their previews see every photo and the thank-you page early. */
+export async function isEditor(invite: string): Promise<boolean> {
   const env = ((await getEnv()) ?? {}) as AdminEnv;
   const jar = await cookies();
-  return isAuthenticated(jar.get(ADMIN_COOKIE)?.value, env);
+  if (await isAuthenticated(jar.get(ADMIN_COOKIE)?.value, env)) return true;
+  return Boolean(env.CONTACT_DB && (await ownerOf(env.CONTACT_DB, invite)));
 }
 
 export type InviteSong = { version: string; type: string; name: string; size: number };
@@ -158,10 +233,9 @@ export type InviteSong = { version: string; type: string; name: string; size: nu
 export const songKey = (version: string) => `song/${version}`;
 
 /** The uploaded song (a video whose sound plays under the invitation), or null. */
-export async function loadSong(db: D1Database | null): Promise<InviteSong | null> {
-  if (!db) return null;
+export async function loadSong(db: D1Database | null, invite: string): Promise<InviteSong | null> {
+  const row = await readData(db, invite, "song");
   try {
-    const row = await db.prepare(`SELECT value FROM invite_settings WHERE key = 'song'`).first<{ value: string }>();
     return row ? (JSON.parse(row.value) as InviteSong) : null;
   } catch {
     return null;

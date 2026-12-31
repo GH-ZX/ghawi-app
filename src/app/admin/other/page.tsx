@@ -8,9 +8,8 @@ import "@/styles/admin-invite.css";
 export const dynamic = "force-dynamic";
 
 /**
- * /admin/other: what the main admin no longer needs up front. Today that is
- * the wedding invitation's settings, kept with all their data; the
- * invitation's own pages (invite.ghawi.app) keep working regardless.
+ * /admin/other: what the main admin doesn't need up front. Today that is the
+ * invitations and the people they belong to, as at invite.ghawi.app/dashboard.
  */
 export default async function AdminOtherPage() {
   const env = ((await getEnv()) ?? {}) as AdminEnv;

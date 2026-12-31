@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { loadSong, photosBucket, requireAdminDb, songKey, type InviteSong } from "@/lib/invite-server";
+import { deleteData, loadSong, photosBucket, requireEditor, songKey, writeData, type InviteSong } from "@/lib/invite-server";
 
 /*
- * Admin → Invitation → Song: a video (or audio file) whose sound plays under
+ * The invitation editor → Song: a video (or audio file) whose sound plays under
  * the invitation. The file goes to R2 as-is; D1 keeps which one is current.
  */
 
@@ -15,15 +15,15 @@ const MAX_BYTES = 60 * 1024 * 1024;
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers: noStore });
 
-export async function GET() {
-  const auth = await requireAdminDb();
+export async function GET(request: Request) {
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
-  return NextResponse.json({ song: await loadSong(auth.db) }, { headers: noStore });
+  return NextResponse.json({ song: await loadSong(auth.db, auth.invite) }, { headers: noStore });
 }
 
 /** The raw file is the body; its name rides in ?name=. */
 export async function PUT(request: Request) {
-  const auth = await requireAdminDb();
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   const bucket = await photosBucket();
   if (!bucket) return fail("no_storage", 503);
@@ -43,19 +43,13 @@ export async function PUT(request: Request) {
   if (size === 0) return fail("empty", 400);
   if (size > MAX_BYTES) return fail("too_large", 413);
 
-  const previous = await loadSong(auth.db);
-  const version = new Date().toISOString().replace(/[^0-9]/g, "");
+  const previous = await loadSong(auth.db, auth.invite);
+  const version = `${new Date().toISOString().replace(/[^0-9]/g, "")}${crypto.randomUUID().slice(0, 8)}`;
   const name = (new URL(request.url).searchParams.get("name") ?? "").slice(0, 120);
   try {
     await bucket.put(songKey(version), bytes, { httpMetadata: { contentType: type } });
     const song: InviteSong = { version, type, name, size };
-    await auth.db
-      .prepare(
-        `INSERT INTO invite_settings (key, value, updated_at) VALUES ('song', ?1, ?2)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-      )
-      .bind(JSON.stringify(song), new Date().toISOString())
-      .run();
+    await writeData(auth.db, auth.invite, "song", JSON.stringify(song));
     if (previous) await bucket.delete(songKey(previous.version)).catch(() => undefined);
     return NextResponse.json({ ok: true, song }, { headers: noStore });
   } catch {
@@ -63,12 +57,12 @@ export async function PUT(request: Request) {
   }
 }
 
-export async function DELETE() {
-  const auth = await requireAdminDb();
+export async function DELETE(request: Request) {
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
-  const [song, bucket] = await Promise.all([loadSong(auth.db), photosBucket()]);
+  const [song, bucket] = await Promise.all([loadSong(auth.db, auth.invite), photosBucket()]);
   try {
-    await auth.db.prepare(`DELETE FROM invite_settings WHERE key = 'song'`).run();
+    await deleteData(auth.db, auth.invite, "song");
     if (song && bucket) await bucket.delete(songKey(song.version)).catch(() => undefined);
     return NextResponse.json({ ok: true, song: null }, { headers: noStore });
   } catch {

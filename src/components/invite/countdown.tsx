@@ -27,7 +27,7 @@ function split(ms: number): number[] {
  * Days · hours · minutes · seconds, read left to right. Plain numerals on
  * the paper, no boxes; a number that changes slips softly into place.
  */
-export function Countdown({ target }: { target: number }) {
+export function Countdown({ target, now: nowText, after }: { target: number; now: string; after: string }) {
   // null until mounted: the server can't know the visitor's clock.
   const [now, setNow] = useState<number | null>(null);
 
@@ -43,7 +43,7 @@ export function Countdown({ target }: { target: number }) {
 
   const left = now === null ? null : target - now;
   if (left !== null && left <= 0) {
-    return <p className="count__done">{-left < UNDER_WAY_MS ? "الفرح بدأ الآن… بانتظاركم!" : "تمّ الفرح، شكراً لكل من شاركنا"}</p>;
+    return <p className="count__done">{-left < UNDER_WAY_MS ? nowText : after}</p>;
   }
 
   const values = left === null ? null : split(left);

@@ -3,9 +3,9 @@ import { inviteFontVariables } from "@/lib/invite-fonts";
 import "@/styles/invite.css";
 
 /*
- * The invitation's own root: Arabic, right-to-left, its own faces and
- * styles — nothing from the landing page's design system. Served at
- * invite.ghawi.app (next.config.ts rewrites the subdomain onto /invite).
+ * The invitations' own root: Arabic, right-to-left, its own faces and
+ * styles — nothing from the landing page's design system. Each invitation has
+ * its address (lib/invite-domains.ts), rewritten onto /invite/<id> in next.config.ts.
  *
  * Light is the default; a guest who switches to dark keeps it. The script
  * runs before paint so a dark choice never flashes light first.

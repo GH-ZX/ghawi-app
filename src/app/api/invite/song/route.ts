@@ -5,15 +5,16 @@ export const dynamic = "force-dynamic";
 const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 /**
- * The song under the invitation: /api/invite/song?v=<version>. Byte ranges
+ * The song under the invitation: /api/invite/song?invite=<id>&v=<version>. Byte ranges
  * are honoured, since browsers fetch media in pieces (Safari insists).
  * Each version is its own R2 object, so it can be cached for good.
  */
 export async function GET(request: Request) {
+  const query = new URL(request.url).searchParams;
   const [db, bucket] = await Promise.all([inviteDb(), photosBucket()]);
-  const song = await loadSong(db);
+  const song = await loadSong(db, query.get("invite") ?? "");
   if (!song || !bucket) return notFound();
-  const v = new URL(request.url).searchParams.get("v");
+  const v = query.get("v");
   if (v && v !== song.version) return notFound();
 
   const object = await bucket.get(songKey(song.version), { range: request.headers });

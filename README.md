@@ -81,7 +81,8 @@ use `?preset=nocturne` (or `pnpm run preview`) to see a pinned theme.
 | `cv.ghawi.app/edit` | Dynamic | The CV builder: sign in, edit with a live preview, print to PDF (`/resume/edit`) |
 | `cv.ghawi.app/ahmed-ghawi-cv(-ar).pdf` | Dynamic | The CV as PDF: the one uploaded in the builder, else `public/media/cv` (`/cv/[file]`) |
 | `/admin` | Dynamic | Inbox, site content, stats and theme (`?tab=site\|stats\|theme` opens one); the top bar links to the GH-Cash admin; `noindex` (own root layout) |
-| `/admin/other` | Dynamic | Admin → Other: the wedding invitation's settings, kept out of the main admin now the wedding is over |
+| `/admin/other` | Dynamic | Admin → Other: every invitation and the accounts they belong to, as in the dashboard |
+| `invite.ghawi.app/dashboard` (`/admin/dashboard`) | Dynamic | One sign-in: a person gets their own invitation's editor, the admin gets every invitation and account |
 | `boti.ghawi.app` (`/boti`) | Dynamic | boti, the Plus Store X client panel: sign in, then clients, ship, new client, API library; `noindex` (own root layout) |
 | `/api/boti/*` | Dynamic | boti's API (admin session): clients, ship, runs, wizard, adapters |
 | `trade.ghawi.app` (`/trade`) | Dynamic | GH Trader, the owner's trading bot: sign in, then its live state, results and practice. The bot runs on the home server and sends its data to `/api/trade/push`; the app's own files are private, in D1 (`trade:ui`) |
@@ -194,76 +195,91 @@ printed line with `pnpm exec wrangler secret put ADMIN_PASSWORD_HASH`.
 Workers' Web Crypto rejects PBKDF2 above 100,000 iterations; the stored hash records
 its own count, so raising it later won't invalidate existing credentials.
 
-## Wedding invitation · invite.ghawi.app
+## Invitations · invite.ghawi.app
 
-An Arabic, right-to-left wedding invitation on its own subdomain, served by the
-same Worker. `next.config.ts` rewrites the host onto `/invite`: `invite.ghawi.app/`
-is the general link (`/invite/general`), `invite.ghawi.app/haifa` a guest's own.
-Under `next dev`, `http://invite.localhost:3000/haifa` behaves the same.
+Arabic, right-to-left invitations (wedding, engagement, any couple's party), served by
+the same Worker. Each has its own texts, look, logo, song, guests, replies and photos,
+under an id that is also its address:
 
-- **The page** (`src/components/invite/`): a sealed envelope that opens on a tap,
-  swipe, scroll or key — the seal gives, the flap lifts, the card rises with
-  «أحمد ♥ كريمته» — then the page: the couple in a square frame, the invitation as one sentence,
-  the date (with the Hijri date) and a left-to-right countdown, the two halls (both
-  parties start at the same time), gentle requests (no children, no hookahs), a
-  reply card with numbers, and a farewell. One motion throughout: a soft fade-up.
-  Light by default; the guest can switch to dark. Six themes (burgundy on ivory —
-  the default — navy, blush, terracotta, white & black, olive), and an ornament
-  colour chosen apart from the theme (gold, silver, rose gold, pearl white — pale
-  pearl grey on light pages — or the theme's own colour) and six font pairings, both picked in the admin.
-- **After the wedding**: on "auto" the invitation ends by itself once the wedding
-  day is over (midnight, venue time) and every link shows a «تمّ الزواج» thank-you
-  page in the same theme; the admin can also keep it live or end it now. Replies
-  stay open until then (no deadline). Preview it with `?preview=1&ended=1`.
-- **Opening**: a welcome screen first («تمّت دعوتك», the guest's title and name, a
-  warm line; on the general link «دعوة خاصة · لحضور حفل زفاف · أحمد ♥ كريمته»;
-  ~3.6 s, a tap skips it), then the envelope. Once open, a tap anywhere
-  that isn't a control brings the next section to the top — no scrolling needed.
-- **The date** is a slip of a calendar: five days in a line, left to right, the
-  wedding day larger in the middle on a heart. Below the invitation text and before the farewell, two Islamic marks
-  (`components/invite/islamic.tsx`): the verse of affection and mercy in an ogee
-  cartouche, and an eight-pointed star holding two interlocked rings over the
-  Prophet's blessing for the couple. Both texts are editable, each can be hidden.
-  `components/invite/art.tsx` draws the marriage contract (a sealed scroll and a
-  quill, «على سُنّة الله ورسوله») and the newlyweds as a plain black silhouette.
-- **Contact**: people guests can reach, each with a WhatsApp button (`wa.me`) and
-  their number; edited in the admin. Every text on the page uses the chosen
-  font pairing — no generic sans for labels and buttons.
-- **Wedding photos** (Admin → Other → Photos) appear on the invitation, on the
-  thank-you page, or both — chosen per photo (`placement`, migration 0006). The
-  invitation's photo section only exists once it has photos.
-  The admin's browser resizes each photo (2000 px and a 640 px thumbnail) before
-  upload; files go to R2 (`INVITE_PHOTOS`, bucket `ghawi-invite-photos`), rows to
-  `invite_photos`. Every photo has an audience — everyone, or one party's guests
-  only — checked on each request to `/api/invite/photo/<id>`: the general link
-  sees "everyone" photos, a guest also their own party's. Ids are random UUIDs.
-- **Reduced motion** keeps the fades and the tap-to-open envelope and drops travel
-  and loops. Cutting animations to zero would leave their delays, so things pop in
-  one by one — many Windows machines have "animation effects" off.
-- **The logo** is the couple's engagement mark — أ and إ as two interlaced alefs,
-  the hamza above the first and below the second. The original artwork is kept in
-  `src/assets/invite/logo-source.jpg`; `scripts/trace-logo.py` traces it (smoothing
-  the JPEG edges, dropping a stray overlap line) into `public/invite-logo.svg` and
-  `src/lib/invite-logo.ts`, which every surface draws from: the seal, the hero, the
-  welcome screen, QR cards, `/invite/og.png` and the tab icon. An uploaded logo
-  replaces it everywhere.
-- **Admin → Other → Wedding invitation** (`/admin/other`): guests (personal link, honorific, which party they see,
-  how many people, an optional theme and personal line), copy / WhatsApp / preview,
-  who opened their link and when, every reply and the totals per party; and the
-  settings — names (with a "deceased" option per father), every line of wording,
-  the date and time (shared by both parties), each hall and its map link, the
-  fathers' titles, theme, font, rules, logo, and the page's status.
-- **Data**: `invite_settings` (the config JSON and the logo), `invite_guests`,
-  `invite_rsvps` — migration `0004_invite.sql`. Nothing is hard-coded on the page;
-  `DEFAULT_CONFIG` in `src/lib/invite.ts` only fills gaps.
-- Opens are counted by a beacon the page sends (once per browser session), so
-  WhatsApp's link-preview fetch and `?preview=1` visits from the admin don't count.
-- The general link takes replies with a name, capped at 8 per IP per hour.
+| Address | Shows |
+| --- | --- |
+| `invite.ghawi.app` | the general invitation: a neutral sample, and what a new one starts as a copy of |
+| `sero.ghawi.app` | an invitation with a subdomain of its own |
+| `invite.ghawi.app/p/<id>` | any other invitation; live as soon as it is made, nothing to deploy |
+| `<address>/haifa-k7m2qx9wbe` | one guest's own link |
+| `invite.ghawi.app/dashboard` | where all of them are edited; `<address>/edit` leads there |
+
+**Give one to somebody.** In the dashboard, as the admin: «الحسابات» → «حساب جديد» with
+their name, user name and password, and an invitation (a new one at `/p/<user name>`, or
+one nobody has). Then send them what the card shows. They edit that invitation and reach
+nothing else; the admin changes the password, pauses or deletes the account there too.
+
+**Give it a subdomain.** Add its id to `src/lib/invite-domains.ts` and the domain to
+`routes` in `wrangler.jsonc` (a test checks they match), then deploy; Cloudflare makes
+the DNS record. Under `next dev`, `http://sero.localhost:3000` and
+`http://invite.localhost:3000/dashboard` behave the same.
+
+**Run your own copy.** Fork, set your domain in `invite-domains.ts` and `wrangler.jsonc`,
+and apply the migrations: a new database starts with the neutral sample. No names are in
+the code, only in migrations 0004 and 0011, which carry the first wedding's text and
+leave a new database alone.
+
+- **Every phrase is data.** `src/lib/invite-texts.ts` is the table of the page's fixed
+  phrases (default, label, place); the page reads `config.texts` and the editor draws its
+  fields from the table, so a phrase added there is editable at once. A blank one hides
+  its line; buttons go back to their default.
+- **Tokens.** Any phrase may hold `{المناسبة}`, `{اسم العريس}`, `{اسم العروس}`,
+  `{والد العريس}`… (`TOKENS` in `invite.ts`), filled from the invitation's details: change
+  the occasion once and every phrase follows. The editor adds them with a tap and reads the
+  phrase back with the real names in it. The older English ones (`{groomFather}`) still work.
+  Inside the sentences, names wear the names' own font.
+- **The page** (`src/components/invite/`): a welcome screen (~3.6 s, a tap skips it), a
+  sealed envelope that opens on a tap, swipe, scroll or key, then the couple in a square
+  frame, the sentence, the date (with the Hijri date) and a countdown, one or two places,
+  photos, notes, the reply card, contacts and a farewell. Each part can be switched off; a
+  place that is off or empty leaves the page. Light by default, dark on request. Six
+  themes, an ornament colour apart from the theme, six font pairings, and a font for names
+  and headings apart from the text's. Once open, a tap that isn't on a control brings the
+  next section up.
+- **The logo** is a PNG, JPG, WEBP or SVG; the editor's browser removes a flat background
+  and trims the margins. By default only its shape is used, in the theme's colour (a CSS
+  mask), so it follows light, dark and the wax seal. Without one, two interlocked rings.
+- **The link preview** (`/invite/<id>/og.png`) is drawn from the logo on the theme's
+  colour, or is a picture the owner uploads. Its `?v=` changes with either.
+- **The song** tries to play at once. Browsers refuse sound before a guest's touch, so it
+  starts with the first one: the tap or swipe that opens the envelope at the latest. A
+  small button turns it off.
+- **Afterwards**: on "auto" the invitation ends by itself once the day is over (midnight,
+  venue time) and every link shows a thank-you page in the same theme, with the photos.
+  It can also be kept live or ended now.
+- **Photos** appear on the invitation, the thank-you page, or both (`placement`). The
+  browser resizes each (2000 px and a 640 px thumbnail); files go to R2 (`INVITE_PHOTOS`),
+  rows to `invite_photos`, up to 300 per invitation. Each has an audience, everyone or one
+  place's guests, checked on every request.
+- **The live preview** in the editor is the page itself in a frame
+  (`?preview=1&live=1`, `components/invite/live.tsx`), fed the unsaved settings with
+  `postMessage`; only whoever may edit the invitation gets it.
+- **Accounts** (`src/lib/invite-accounts.ts`, `invite_accounts`): only a password's PBKDF2
+  hash is kept, and one without a password can't be used. Sessions last 30 days, are signed
+  with a key of their own (never valid for the admin), and end when the password changes or
+  the account is paused. The dashboard's form also takes the site's admin user name and
+  password, for the same 8-hour session as `/admin`. Eight wrong tries from one IP, or
+  thirty at one user name, wait 15 minutes.
+- **The credit** under the general invitation («تصميم وبرمجة ghawi.app») is a phrase like
+  the others (`credit`), shown there only.
+- **Guests' links** are unique across all invitations. One opened at the wrong address
+  redirects to its own, so links survive an invitation moving.
+- **Reduced motion** keeps the fades and the tap-to-open envelope and drops travel and
+  loops.
+- Opens are counted by a beacon the page sends (once per browser session), so WhatsApp's
+  link-preview fetch and `?preview=1` visits don't count. A general link takes replies with
+  a name, capped at 8 per IP per hour.
 
 ## Database
 
 D1 database `ghawi-app-contacts`, migrations in `migrations/` (append-only; apply with
-`pnpm exec wrangler d1 migrations apply ghawi-app-contacts --remote`).
+`pnpm exec wrangler d1 migrations apply ghawi-app-contacts --remote`; the deploy workflow
+does it too, before every deploy, and needs D1 → Edit on its API token).
 
 - `contact_messages` — the inbox (with the visitor's `budget` range since 0007).
 - `admin_login_attempts` — the sign-in throttle.
@@ -273,8 +289,9 @@ D1 database `ghawi-app-contacts`, migrations in `migrations/` (append-only; appl
 - `site_files` — the CV PDFs uploaded in the builder (`cv-en`, `cv-ar`).
 - `site_events` — Admin → Stats: per-day counts of views, clicks, messages, referrers
   and countries. Nothing per person.
-- `invite_settings`, `invite_guests`, `invite_rsvps`, `invite_photos` — the wedding
-  invitation (photo files themselves live in R2).
+- `invites` (one row per invitation), `invite_data` (its config, logo, link picture and
+  song), `invite_guests`, `invite_rsvps`, `invite_photos` — the invitations (photo and song
+  files live in R2). `invite_settings` is what they ran on before 0010, unused.
 - `boti_clients`, `boti_adapters`, `boti_events` — boti: what GitHub doesn't know about
   each client (domain, bot, Supabase ref), the API library's
   specs, and the activity log (since 0008).
@@ -289,7 +306,7 @@ space-separated date, or the string comparison stops being a time comparison.
 `worker.ts`, which wraps the generated `.open-next/worker.js`. Also: `nodejs_compat`,
 static assets, the R2 incremental cache, D1 (`CONTACT_DB`), email (`EMAIL`), the image
 binding, `CF_VERSION_METADATA` (the deploy's id, for the edge cache), the
-`ghawi.app`, `www.ghawi.app`, `invite.ghawi.app`, `cv.ghawi.app` and `boti.ghawi.app` custom domains,
+`ghawi.app`, `www.ghawi.app`, `invite.ghawi.app`, `sero.ghawi.app`, `cv.ghawi.app` and `boti.ghawi.app` custom domains,
 and the non-secret vars.
 `public/_headers` sets long-lived caching for hashed assets and a week for `/media`.
 

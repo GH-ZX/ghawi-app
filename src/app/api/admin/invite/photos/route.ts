@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { isPhotoAudience, isPhotoPlacement } from "@/lib/invite";
-import { photoKey, photosBucket, requireAdminDb } from "@/lib/invite-server";
+import { photoKey, photosBucket, requireEditor } from "@/lib/invite-server";
 
 /*
- * Admin → Invitation → Photos. The browser resizes each photo before
+ * The invitation editor → Photos. The browser resizes each photo before
  * sending it (a full size and a thumbnail), so the Worker only checks and
  * stores: files in R2, one row per photo in D1.
  */
@@ -15,22 +15,25 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 const TYPES = new Set(["image/webp", "image/jpeg"]);
 const MAX_FULL = 8 * 1024 * 1024;
 const MAX_THUMB = 1024 * 1024;
+/** On one invitation. */
+const MAX_PHOTOS = 300;
 const ID = /^[a-f0-9-]{36}$/;
 
-async function guard() {
-  const auth = await requireAdminDb();
+async function guard(request: Request) {
+  const auth = await requireEditor(request);
   if ("error" in auth) return auth;
   const bucket = await photosBucket();
   if (!bucket) return { error: "no_bucket", status: 503 };
-  return { db: auth.db, bucket };
+  return { db: auth.db, invite: auth.invite, bucket };
 }
 
-export async function GET() {
-  const auth = await guard();
+export async function GET(request: Request) {
+  const auth = await guard(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   try {
     const rows = await auth.db
-      .prepare(`SELECT id, width, height, caption, audience, placement, sort, created_at FROM invite_photos ORDER BY sort, created_at`)
+      .prepare(`SELECT id, width, height, caption, audience, placement, sort, created_at FROM invite_photos WHERE invite = ?1 ORDER BY sort, created_at`)
+      .bind(auth.invite)
       .all();
     return NextResponse.json({ photos: rows.results ?? [] }, { headers: noStore });
   } catch {
@@ -39,7 +42,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await guard();
+  const auth = await guard(request);
   if ("error" in auth) return fail(auth.error, auth.status);
 
   let form: FormData;
@@ -63,6 +66,9 @@ export async function POST(request: Request) {
   if (!isPhotoAudience(audience)) return fail("bad_audience");
   if (!isPhotoPlacement(placement)) return fail("bad_placement");
 
+  const held = await auth.db.prepare(`SELECT COUNT(*) AS n FROM invite_photos WHERE invite = ?1`).bind(auth.invite).first<{ n: number }>();
+  if ((held?.n ?? 0) >= MAX_PHOTOS) return fail("too_many", 409);
+
   const id = crypto.randomUUID();
   try {
     await Promise.all([
@@ -71,10 +77,10 @@ export async function POST(request: Request) {
     ]);
     await auth.db
       .prepare(
-        `INSERT INTO invite_photos (id, width, height, full_type, thumb_type, caption, audience, placement, sort)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, (SELECT COALESCE(MAX(sort), 0) + 1 FROM invite_photos))`,
+        `INSERT INTO invite_photos (id, width, height, full_type, thumb_type, caption, audience, placement, invite, sort)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, (SELECT COALESCE(MAX(sort), 0) + 1 FROM invite_photos WHERE invite = ?9))`,
       )
-      .bind(id, width, height, full.type, thumb.type, caption, audience, placement)
+      .bind(id, width, height, full.type, thumb.type, caption, audience, placement, auth.invite)
       .run();
     return NextResponse.json({ ok: true, id }, { headers: noStore });
   } catch {
@@ -86,7 +92,7 @@ export async function POST(request: Request) {
 
 /** Edit one photo ({ id, caption?, audience?, placement? }) or set the order ({ order: [id, …] }). */
 export async function PATCH(request: Request) {
-  const auth = await guard();
+  const auth = await guard(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   let body: { id?: unknown; caption?: unknown; audience?: unknown; placement?: unknown; order?: unknown };
   try {
@@ -98,7 +104,7 @@ export async function PATCH(request: Request) {
   try {
     if (Array.isArray(body.order)) {
       const ids = body.order.filter((id): id is string => typeof id === "string" && ID.test(id)).slice(0, 500);
-      await auth.db.batch(ids.map((id, i) => auth.db.prepare(`UPDATE invite_photos SET sort = ?1 WHERE id = ?2`).bind(i + 1, id)));
+      await auth.db.batch(ids.map((id, i) => auth.db.prepare(`UPDATE invite_photos SET sort = ?1 WHERE id = ?2 AND invite = ?3`).bind(i + 1, id, auth.invite)));
       return NextResponse.json({ ok: true }, { headers: noStore });
     }
     if (typeof body.id !== "string" || !ID.test(body.id)) return fail("bad_id");
@@ -107,9 +113,9 @@ export async function PATCH(request: Request) {
     await auth.db
       .prepare(
         `UPDATE invite_photos SET caption = COALESCE(?1, caption), audience = COALESCE(?2, audience),
-           placement = COALESCE(?3, placement) WHERE id = ?4`,
+           placement = COALESCE(?3, placement) WHERE id = ?4 AND invite = ?5`,
       )
-      .bind(typeof body.caption === "string" ? body.caption.trim().slice(0, 200) : null, body.audience ?? null, body.placement ?? null, body.id)
+      .bind(typeof body.caption === "string" ? body.caption.trim().slice(0, 200) : null, body.audience ?? null, body.placement ?? null, body.id, auth.invite)
       .run();
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch {
@@ -118,12 +124,13 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await guard();
+  const auth = await guard(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   const id = new URL(request.url).searchParams.get("id") ?? "";
   if (!ID.test(id)) return fail("bad_id");
   try {
-    await auth.db.prepare(`DELETE FROM invite_photos WHERE id = ?1`).bind(id).run();
+    const gone = await auth.db.prepare(`DELETE FROM invite_photos WHERE id = ?1 AND invite = ?2`).bind(id, auth.invite).run();
+    if (!gone.meta.changes) return fail("bad_id", 404);
     await auth.bucket.delete([photoKey(id, "full"), photoKey(id, "thumb")]);
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch {
