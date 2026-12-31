@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import {
   addressee,
   describeDate,
@@ -15,7 +15,6 @@ import {
   type InviteConfig,
   type InviteGuest,
   type InvitePhoto,
-  type InviteRsvp,
   type TokenKey,
 } from "@/lib/invite";
 import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
@@ -32,7 +31,7 @@ import { BlessingRosette, VerseCartouche } from "./islamic";
 import { ModeToggle } from "./mode-toggle";
 import { Song } from "./song";
 import { Monogram } from "./monogram";
-import { RsvpForm } from "./rsvp-form";
+import { type GuestReply, RsvpForm } from "./rsvp-form";
 import { Splash } from "./splash";
 
 export type InvitationProps = {
@@ -41,7 +40,8 @@ export type InvitationProps = {
   /** Its look (theme, font, ornament) already settled for this link. */
   config: InviteConfig;
   guest: InviteGuest | null;
-  rsvp: InviteRsvp | null;
+  /** The guest's earlier reply as JSON (GuestReply), or "". */
+  reply: string;
   rsvpClosed: boolean;
   logoUrl: string | null;
   songUrl: string | null;
@@ -55,16 +55,21 @@ export type InvitationProps = {
 /** Clicks on these do their own thing; anywhere else, a tap moves to the next section. */
 const INTERACTIVE = "a, button, input, textarea, select, label, form, .viewer";
 
+const noChange = () => () => {};
+
 /** Stagger index for a reveal. */
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Invitation({ invite, config, guest, rsvp, rsvpClosed, logoUrl, songUrl, slug, photos, instant = false }: InvitationProps) {
+export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, songUrl, slug, photos, instant = false }: InvitationProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   // Welcome screen → envelope → the invitation.
   const [splashDone, setSplashDone] = useState(instant);
   const [opened, setOpened] = useState(instant);
   const onSplashDone = useCallback(() => setSplashDone(true), []);
   const onOpened = useCallback(() => setOpened(true), []);
+  // The page is drawn before the reply is known (lib/invite-template.ts), so it joins once the page is live.
+  const live = useSyncExternalStore(noChange, () => true, () => false);
+  const existing = live && reply ? (JSON.parse(reply) as GuestReply) : null;
   const to = addressee(guest);
   const parties = shownParties(config, guest?.parties);
   /** One of the page's phrases, its tokens filled in; "" when the owner blanked it. */
@@ -320,7 +325,7 @@ export function Invitation({ invite, config, guest, rsvp, rsvpClosed, logoUrl, s
             <div className="reply" data-reveal>
               {t("rsvpTitle") ? <p className="iv-kicker">{t("rsvpTitle")}</p> : null}
               {t("rsvpQuestion") ? <h2 className="reply__title">{t("rsvpQuestion")}</h2> : null}
-              <RsvpForm invite={invite} slug={slug} guestName={guest ? to : null} existing={rsvp} closed={rsvpClosed} text={t} />
+              <RsvpForm key={existing ? "replied" : "new"} invite={invite} slug={slug} guestName={guest ? to : null} existing={existing} closed={rsvpClosed} text={t} />
             </div>
           </section>
         ) : null}

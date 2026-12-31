@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { InviteRsvp } from "@/lib/invite";
 import type { TextKey } from "@/lib/invite-texts";
 import { burst } from "./confetti";
+
+/** What the form needs of a reply sent before. */
+export type GuestReply = { attending: boolean; message: string };
 
 type Props = {
   invite: string;
   slug: string;
   /** null on the general link: the guest writes their own name. */
   guestName: string | null;
-  existing: InviteRsvp | null;
+  existing: GuestReply | null;
   closed: boolean;
   /** The page's phrases, tokens filled in. */
   text: (key: TextKey) => string;

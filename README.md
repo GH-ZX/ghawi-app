@@ -247,8 +247,17 @@ leave a new database alone.
 - **The link preview** (`/invite/<id>/og.png`) is drawn from the logo on the theme's
   colour, or is a picture the owner uploads. Its `?v=` changes with either. Drawing one costs
   half a second of Worker time, so each is drawn once and kept in R2 (`og/<id>/`).
-- **A general link** is one address opened by everybody at once: `worker.ts` keeps the
-  page at the edge for a minute, under the invitation's last save, so edits show at once.
+- **Guests never wait for Next.js.** Cloudflare's free plan allows a request 10 ms of work
+  and drawing a page takes about 25, so `worker.ts` answers guests itself
+  (`src/lib/invite-edge.ts`). Each page is drawn once, kept in R2 (`pages/<id>/`) and the
+  edge cache, and stamped with the deploy, the last save, the photos and whether the day is
+  over: change any of them and the next visit draws it again. One copy serves every guest
+  invited to the same place; the guest's name, link and reply are put in as it goes out
+  (`src/lib/invite-template.ts`). A guest with a note or a theme of their own has their own
+  copy. Replies, opens, the logo, song, photos, calendar file and link picture are answered
+  there too, by the same functions the routes call under `next dev`
+  (`src/lib/invite-public.ts`). If a drawing fails, guests see the page from before the
+  edit, or a line that tries again by itself.
 - **The song** tries to play at once. Browsers refuse sound before a guest's touch, so it
   starts with the first one: the tap or swipe that opens the envelope at the latest. A
   small button turns it off.

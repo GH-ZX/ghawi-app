@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { Ended } from "@/components/invite/ended";
@@ -22,9 +23,14 @@ import {
 } from "@/lib/invite";
 import { inviteAddress, inviteUrl } from "@/lib/invite-domains";
 import { pictureVersion } from "@/lib/invite-mark";
+import { type AdminEnv, getEnv } from "@/lib/admin-server";
+import { REPLY_MARK, TEMPLATE_HEADER, TEMPLATE_SLUG, templateGuest } from "@/lib/invite-template";
 import { imageVersions, inviteDb, inviteExists, isEditor, loadConfig, loadGuest, loadPhotos, loadRsvp, loadSong } from "@/lib/invite-server";
 
-/* Every visit reads D1: the admin's edits show on the next load. */
+/*
+ * Guests rarely reach this: the Worker keeps what it draws and answers with
+ * that (lib/invite-edge.ts), asking again once anything it reads has changed.
+ */
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ invite: string; slug: string }> };
@@ -48,6 +54,11 @@ type Found = { config: InviteConfig; guest: InviteGuest | null };
 const resolve = cache(async (invite: string, slug: string): Promise<Found | { moved: string } | null> => {
   const db = await inviteDb();
   if (slug === GENERAL_SLUG) return (await inviteExists(db, invite)) ? { config: await loadConfig(db, invite), guest: null } : null;
+  if (slug === TEMPLATE_SLUG) {
+    const { ADMIN_SESSION_SECRET } = ((await getEnv()) ?? {}) as AdminEnv;
+    const guest = await templateGuest(ADMIN_SESSION_SECRET, (await headers()).get(TEMPLATE_HEADER), invite);
+    return guest && (await inviteExists(db, invite)) ? { config: await loadConfig(db, invite), guest } : null;
+  }
   if (!isGuestSlug(slug)) return null;
   const guest = await loadGuest(db, slug);
   if (!guest) return null;
@@ -117,7 +128,8 @@ export default async function InvitePage({ params, searchParams }: PageProps) {
   };
 
   const db = await inviteDb();
-  const [rsvp, versions, song] = await Promise.all([guest ? loadRsvp(db, guest.id) : null, imageVersions(db, invite), loadSong(db, invite)]);
+  const template = slug === TEMPLATE_SLUG;
+  const [rsvp, versions, song] = await Promise.all([guest && !template ? loadRsvp(db, guest.id) : null, imageVersions(db, invite), loadSong(db, invite)]);
   const logoUrl = versions.logo ? `/api/invite/logo?invite=${invite}&v=${encodeURIComponent(versions.logo)}` : null;
   const songUrl = song ? `/api/invite/song?invite=${invite}&v=${song.version}` : null;
   const audiences = audiencesFor(guest ? shownParties(config, guest.parties) : null);
@@ -130,6 +142,7 @@ export default async function InvitePage({ params, searchParams }: PageProps) {
   }
 
   const photos = await loadPhotos(db, invite, audiences, "invite");
-  const props = { invite, config, guest, photos, rsvp, rsvpClosed: rsvpClosed(config), logoUrl, songUrl, slug };
+  const reply = template ? REPLY_MARK : rsvp ? JSON.stringify({ attending: rsvp.attending, message: rsvp.message }) : "";
+  const props = { invite, config, guest, photos, reply, rsvpClosed: rsvpClosed(config), logoUrl, songUrl, slug };
   return live ? <LiveInvitation {...props} /> : <Invitation {...props} />;
 }

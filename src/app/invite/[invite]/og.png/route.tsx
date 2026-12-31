@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
-import { imageVersions, inviteDb, inviteExists, linkPictures, loadConfig, photosBucket, readData } from "@/lib/invite-server";
+import { linkPicture, PNG } from "@/lib/invite-public";
+import { imageVersions, inviteDb, linkPictures, loadConfig, photosBucket, readData } from "@/lib/invite-server";
 import { metalColor, THEME_SWATCHES } from "@/lib/invite";
-import { logoSrc, markFrame, mix, parseLogo, pictureVersion, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
+import { logoSrc, markFrame, mix, parseLogo, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,6 @@ const MOTES = [
 ] as const;
 
 const IVORY = "#FAF6EC";
-
-/** The page links it with ?v=<what it was drawn from>, so each version can be kept for good. */
-const CACHE = "public, max-age=31536000, immutable";
-const PNG = { "Content-Type": "image/png", "Cache-Control": CACHE };
 
 /**
  * The link preview WhatsApp and Telegram show: the owner's own picture when
@@ -28,21 +25,13 @@ const PNG = { "Content-Type": "image/png", "Cache-Control": CACHE };
  */
 export async function GET(_: Request, { params }: { params: Promise<{ invite: string }> }) {
   const { invite } = await params;
-  const db = await inviteDb();
-  if (!(await inviteExists(db, invite))) return new Response("No such invitation", { status: 404, headers: { "Cache-Control": "no-store" } });
-  const [config, versions, bucket] = await Promise.all([loadConfig(db, invite), imageVersions(db, invite), photosBucket()]);
+  const [db, bucket] = await Promise.all([inviteDb(), photosBucket()]);
+  const picture = await linkPicture(db, bucket, invite);
+  if (!picture) return new Response("No such invitation", { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (picture.ready) return picture.ready;
 
-  const picture = versions.share ? parseLogo((await readData(db, invite, "share"))?.value) : null;
-  if (picture) {
-    const bytes = Uint8Array.from(atob(picture.base64), (c) => c.charCodeAt(0));
-    return new Response(bytes, { headers: { "Content-Type": picture.type, "Cache-Control": CACHE, "X-Content-Type-Options": "nosniff" } });
-  }
-
-  // From the settings as they are, never from the address: ?v= can say anything.
-  const key = `${linkPictures(invite)}${pictureVersion(config, versions)}.png`;
-  const kept = await bucket?.get(key).catch(() => null);
-  if (kept) return new Response(kept.body, { headers: PNG });
-
+  const { key } = picture;
+  const [config, versions] = await Promise.all([loadConfig(db, invite), imageVersions(db, invite)]);
   const row = versions.logo ? await readData(db, invite, "logo") : null;
   const [paper, main] = THEME_SWATCHES[config.theme];
   const logo = parseLogo(row?.value);
