@@ -15,7 +15,7 @@ export function useInvite() {
     /** The page on this same host: where previews open, with the editor's session. */
     path: (slug = "general") => invitePath(id, slug),
     /** An editor route, told which invitation it is for. */
-    api: (route: "config" | "guests" | "rsvps" | "photos" | "song" | "image", params: Record<string, string | number> = {}) =>
+    api: (route: "config" | "guests" | "rsvps" | "photos" | "song" | "image" | "media", params: Record<string, string | number> = {}) =>
       `/api/admin/invite/${route}?${new URLSearchParams({ invite: id, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) })}`,
     logoUrl: (version: string | null) => (version ? `/api/invite/logo?invite=${id}&v=${encodeURIComponent(version)}` : null),
   };

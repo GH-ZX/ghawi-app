@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { LiveMessage } from "@/components/invite/live";
 import {
   addressee,
+  arabicDigits,
   arabicTokens,
   FONT_LABELS,
   INVITE_FONTS,
@@ -29,8 +30,10 @@ import {
   type TokenKey,
 } from "@/lib/invite";
 import { MAIN_INVITE } from "@/lib/invite-domains";
+import { BACKDROP_LABELS, hasLook, isReady, LOOK_KEYS } from "@/lib/invite-looks";
 import { TEXT_KEYS, textDef, type TextGroup, type TextKey } from "@/lib/invite-texts";
 import { useInvite } from "./invite-context";
+import { BackdropPicker, LooksEditor, useMedia } from "./invite-looks";
 import { LogoField, ShareField, SongField } from "./invite-media";
 
 const STATUS_LABEL = { auto: "تلقائي", live: "مفعّلة دائماً", ended: "منتهية" } as const;
@@ -153,6 +156,8 @@ export function SettingsView({
     </label>
   );
 
+  const media = useMedia();
+  const looked = LOOK_KEYS.filter((key) => hasLook(c.looks[key])).length;
   const parties = openParties(c);
   const partyName = (party: PartyKey) => c.events[party].title || PARTY_FALLBACK[party];
   const date = tokenValue("date", c);
@@ -281,6 +286,15 @@ export function SettingsView({
           <FontPicker label="خط الأسماء والعناوين" value={c.nameFont} onPick={(f) => set("nameFont", f)} sample={`${c.groomShort} ♥ ${c.brideDisplay}`} follow />
         </Section>
 
+        <Section
+          title="الخلفيات والفيديو"
+          note={c.looks.page.bg ? (isReady(c.looks.page.bg) ? BACKDROP_LABELS[c.looks.page.bg] : "خلفية لكل الدعوة") : looked ? `${arabicDigits(looked)} من الأقسام لها شكلها` : "لكل قسم خلفيته وثيمه"}
+          at="iv-hero"
+          go={setSection}
+        >
+          <LooksEditor config={c} media={media} onChange={(looks) => set("looks", looks)} go={setSection} />
+        </Section>
+
         <Section title="الشعار وصورة الرابط" note={images.logo ? "شعاركم" : "خاتمان متشابكان"} at="iv-hero" go={setSection}>
           <LogoField
             version={images.logo}
@@ -310,12 +324,28 @@ export function SettingsView({
           <SongField />
         </Section>
 
-        <Section title="شاشة الترحيب والظرف" note={plain(c.generalTitle, c)} at="" go={setSection}>
+        <Section title="افتتاح الدعوة" note={c.entrance.kind === "film" ? "فيديو" : "شاشة الترحيب والظرف"} at="" go={setSection}>
+          <div className="field ivp__wide">
+            <div className="seg" role="group" aria-label="كيف تُفتح الدعوة">
+              <button type="button" className="press" aria-pressed={c.entrance.kind === "envelope"} onClick={() => set("entrance", { ...c.entrance, kind: "envelope" })}>
+                ظرف
+              </button>
+              <button type="button" className="press" aria-pressed={c.entrance.kind === "film"} onClick={() => set("entrance", { kind: "film", bg: c.entrance.bg || "film-night" })}>
+                فيديو
+              </button>
+            </div>
+            <span className="hint">
+              {c.entrance.kind === "film"
+                ? "أول لقطة من الفيديو تظهر خلف الاسمين وزر الفتح. يكبس الضيف فيعمل الفيديو وحده على كامل الشاشة، حتى ١٢ ثانية، ثم تظهر الدعوة. مع أغنية يبقى الفيديو صامتاً، ومن دونها يُسمع صوته."
+                : "شاشة ترحيب باسم الضيف، ثم ظرف مختوم يفتحه بلمسة."}
+            </span>
+          </div>
+          {c.entrance.kind === "film" ? <BackdropPicker films value={c.entrance.bg} onPick={(bg) => set("entrance", { kind: "film", bg })} media={media} /> : null}
           {phrase("generalTitle", "عنوان الرابط العام", "مثل: دعوة خاصة")}
           {phrase("generalLine", "السطر تحته", "مثل: لحضور {المناسبة}")}
           {phrase("splashTitle", "العنوان فوق اسم المدعو", "مثل: تمّت دعوتك")}
-          {phrase("splashText", "كلمة الترحيب", undefined, true)}
-          {phrases("opening")}
+          {c.entrance.kind === "film" ? null : phrase("splashText", "كلمة الترحيب", undefined, true)}
+          {phrases("opening", c.entrance.kind === "film" ? ["splashGuestLine", "splashSkip", "envelopeLabel", "envelopeHint"] : ["filmButton"])}
           <a className="btn btn--xs btn--ghost press" href={`${invite.path()}?preview=1`} target="_blank" rel="noopener noreferrer">
             جرّب الافتتاح كما يراه الضيف (المحفوظ)
           </a>

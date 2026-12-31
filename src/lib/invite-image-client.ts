@@ -118,3 +118,43 @@ export async function prepareShare(file: File): Promise<string> {
   ctx.drawImage(canvas, (1200 - w) / 2, (630 - h) / 2, w, h);
   return out.toDataURL("image/jpeg", 0.86);
 }
+
+const toBlob = (canvas: HTMLCanvasElement, quality: number) =>
+  new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("decode"))), "image/jpeg", quality));
+
+/** A picture to lie behind the page: big enough for a tall phone, light enough for its connection. */
+export async function prepareBackground(file: File): Promise<Blob> {
+  const { canvas } = await draw(file, 1800);
+  return toBlob(canvas, 0.8);
+}
+
+/** A video's first moment, which stands in for it until it moves, and how long it is. */
+export async function firstFrame(file: File): Promise<{ still: Blob; seconds: number }> {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  try {
+    const ready = new Promise<void>((resolve, reject) => {
+      video.onseeked = () => resolve();
+      video.onerror = () => reject(new Error("decode_video"));
+      // The very first frame is often black, or not painted yet on a phone.
+      video.onloadeddata = () => (video.currentTime = Math.min(0.1, (video.duration || 1) / 2));
+      window.setTimeout(() => reject(new Error("decode_video")), 15_000);
+    });
+    video.src = url;
+    video.load();
+    await ready;
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return { still: await toBlob(canvas, 0.78), seconds: video.duration };
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}

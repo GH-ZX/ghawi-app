@@ -244,6 +244,16 @@ leave a new database alone.
 - **The logo** is a PNG, JPG, WEBP or SVG; the editor's browser removes a flat background
   and trims the margins. By default only its shape is used, in the theme's colour (a CSS
   mask), so it follows light, dark and the wax seal. Without one, two interlocked rings.
+- **Backgrounds** (`src/lib/invite-looks.ts`, `backdrop.tsx`, editor → «الخلفيات والفيديو»):
+  each section may have a look of its own (theme, light or dark, a background, its words on
+  a card), and the whole page one behind everything. A background is the theme's colour, a
+  ready-made one (`public/backdrops`: silk, marble, three short silent films) or an uploaded
+  picture or video. A section's look sets the theme's colours again on that element
+  (`.look` in `invite.css`). Videos load as they come near the screen, stop when they leave
+  it, and give way to their still on a slow connection or with reduced motion. Uploads go
+  to R2 (`media/<id>/`) and can't be deleted while an invitation shows them.
+- **The opening** is the envelope, or a film (`film-opening.tsx`): its first frame behind the
+  names until the guest taps, then the film full screen, up to 12 s, then the page.
 - **The link preview** (`/invite/<id>/og.png`) is drawn from the logo on the theme's
   colour, or is a picture the owner uploads. Its `?v=` changes with either. Drawing one costs
   half a second of Worker time, so each is drawn once and kept in R2 (`og/<id>/`).

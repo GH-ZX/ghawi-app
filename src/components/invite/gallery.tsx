@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { arabicDigits, type InvitePhoto } from "@/lib/invite";
 
 type Props = {
@@ -8,6 +8,8 @@ type Props = {
   photos: InvitePhoto[];
   /** The link's slug, so photos meant for one party reach only its guests. */
   slug: string;
+  /** The section's class, its look, and what lies behind it. */
+  look?: Partial<ComponentProps<"section">>;
 };
 
 const src = (photo: InvitePhoto, size: "thumb" | "full", slug: string) =>
@@ -18,7 +20,7 @@ const src = (photo: InvitePhoto, size: "thumb" | "full", slug: string) =>
  * fade up as they scroll in, and a full-screen viewer — swipe, arrows,
  * Escape — with the thumbnail standing in until the full photo arrives.
  */
-export function Gallery({ title, photos, slug }: Props) {
+export function Gallery({ title, photos, slug, look: { children: backdrop, ...look } = { className: "gallery" } }: Props) {
   const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -42,7 +44,8 @@ export function Gallery({ title, photos, slug }: Props) {
   if (photos.length === 0) return null;
 
   return (
-    <section ref={rootRef} className="gallery" aria-label={title}>
+    <section ref={rootRef} {...look} aria-label={title}>
+      {backdrop}
       <p className="iv-kicker" data-reveal>
         {title}
       </p>

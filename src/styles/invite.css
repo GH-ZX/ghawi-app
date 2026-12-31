@@ -3,14 +3,19 @@
  *
  * Six themes (ivory, navy, blush, terracotta, white, sage), each light by default with a
  * dark half the guest can switch to. Tokens sit on :root, chosen by the
- * theme on .iv (via :has) and the mode on <html data-mode>.
+ * theme on .iv (via :has) and the mode on <html data-mode>; a section with a
+ * look of its own (.look) sets them again for itself.
  */
 
 /* ------------------------------------------------------------------ *
  *  Tokens
  * ------------------------------------------------------------------ */
 
-:root {
+/* In a layer, so what follows (the ornament colour) has the last word however a
+   section's own look is spelled. .look is a section, or the page, with one. */
+@layer looks {
+:root,
+.look[data-theme="navy"] {
   /* navy · light (also the fallback) */
   --bg: #f7f4ee;
   --bg-2: #ede6d9;
@@ -36,7 +41,9 @@
   color-scheme: light;
 }
 
-:root[data-mode="dark"] {
+:root[data-mode="dark"],
+:root[data-mode="dark"] .look[data-theme="navy"]:not([data-mode="light"]),
+.look[data-theme="navy"][data-mode="dark"] {
   --bg: #0e1628;
   --bg-2: #121c33;
   --paper: #16213b;
@@ -60,7 +67,8 @@
   color-scheme: dark;
 }
 
-:root:has(.iv[data-theme="blush"]) {
+:root:has(.iv[data-theme="blush"]),
+.look[data-theme="blush"] {
   --bg: #fbf3f1;
   --bg-2: #f3e3e0;
   --paper: #fffdfc;
@@ -81,7 +89,9 @@
   --seal-ink: #fbefee;
   --shadow: 0 30px 60px -28px rgb(120 60 75 / 0.3);
 }
-:root[data-mode="dark"]:has(.iv[data-theme="blush"]) {
+:root[data-mode="dark"]:has(.iv[data-theme="blush"]),
+:root[data-mode="dark"] .look[data-theme="blush"]:not([data-mode="light"]),
+.look[data-theme="blush"][data-mode="dark"] {
   --bg: #1f1418;
   --bg-2: #27191e;
   --paper: #2c1e24;
@@ -102,7 +112,8 @@
   --seal-ink: #1f1418;
 }
 
-:root:has(.iv[data-theme="ivory"]) {
+:root:has(.iv[data-theme="ivory"]),
+.look[data-theme="ivory"] {
   --bg: #faf6ec;
   --bg-2: #f0e7d3;
   --paper: #fffdf7;
@@ -123,7 +134,9 @@
   --seal-ink: #f1e2c0;
   --shadow: 0 30px 60px -28px rgb(70 55 30 / 0.32);
 }
-:root[data-mode="dark"]:has(.iv[data-theme="ivory"]) {
+:root[data-mode="dark"]:has(.iv[data-theme="ivory"]),
+:root[data-mode="dark"] .look[data-theme="ivory"]:not([data-mode="light"]),
+.look[data-theme="ivory"][data-mode="dark"] {
   --bg: #18150f;
   --bg-2: #201c14;
   --paper: #25211a;
@@ -145,7 +158,8 @@
   --seal-ink: #f1e2c0;
 }
 
-:root:has(.iv[data-theme="terracotta"]) {
+:root:has(.iv[data-theme="terracotta"]),
+.look[data-theme="terracotta"] {
   --bg: #f7efe6;
   --bg-2: #eedfcf;
   --paper: #fffaf4;
@@ -166,7 +180,9 @@
   --seal-ink: #f7e3cf;
   --shadow: 0 30px 60px -28px rgb(110 55 25 / 0.32);
 }
-:root[data-mode="dark"]:has(.iv[data-theme="terracotta"]) {
+:root[data-mode="dark"]:has(.iv[data-theme="terracotta"]),
+:root[data-mode="dark"] .look[data-theme="terracotta"]:not([data-mode="light"]),
+.look[data-theme="terracotta"][data-mode="dark"] {
   --bg: #1c130f;
   --bg-2: #241913;
   --paper: #2b1e17;
@@ -187,7 +203,8 @@
   --seal-ink: #f7e3cf;
 }
 
-:root:has(.iv[data-theme="white"]) {
+:root:has(.iv[data-theme="white"]),
+.look[data-theme="white"] {
   --bg: #ffffff;
   --bg-2: #f3f3f3;
   --paper: #ffffff;
@@ -208,7 +225,9 @@
   --seal-ink: #f5f5f5;
   --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.22);
 }
-:root[data-mode="dark"]:has(.iv[data-theme="white"]) {
+:root[data-mode="dark"]:has(.iv[data-theme="white"]),
+:root[data-mode="dark"] .look[data-theme="white"]:not([data-mode="light"]),
+.look[data-theme="white"][data-mode="dark"] {
   --bg: #0e0e0f;
   --bg-2: #151517;
   --paper: #18181a;
@@ -230,7 +249,8 @@
   --shadow: 0 30px 70px -30px rgb(0 0 0 / 0.7);
 }
 
-:root:has(.iv[data-theme="sage"]) {
+:root:has(.iv[data-theme="sage"]),
+.look[data-theme="sage"] {
   --bg: #f3f4ee;
   --bg-2: #e6e9dc;
   --paper: #fcfdf8;
@@ -251,7 +271,9 @@
   --seal-ink: #eef1e4;
   --shadow: 0 30px 60px -28px rgb(40 55 30 / 0.3);
 }
-:root[data-mode="dark"]:has(.iv[data-theme="sage"]) {
+:root[data-mode="dark"]:has(.iv[data-theme="sage"]),
+:root[data-mode="dark"] .look[data-theme="sage"]:not([data-mode="light"]),
+.look[data-theme="sage"][data-mode="dark"] {
   --bg: #141812;
   --bg-2: #1a1f17;
   --paper: #1f251b;
@@ -271,36 +293,71 @@
   --seal-2: #66784f;
   --seal-ink: #141812;
 }
+}
 
 /* Ornament colour, chosen apart from the theme (Admin → Invitation). */
-.iv[data-metal="silver"] {
+:is(.iv, .look)[data-metal="silver"] {
   --gold: #8a9099;
   --gold-2: #cdd2d8;
 }
-:root[data-mode="dark"] .iv[data-metal="silver"] {
+:root[data-mode="dark"] :is(.iv, .look)[data-metal="silver"]:not([data-mode="light"]),
+:is(.iv, .look)[data-metal="silver"][data-mode="dark"] {
   --gold: #bac1c9;
   --gold-2: #e2e6eb;
 }
-.iv[data-metal="rosegold"] {
+:is(.iv, .look)[data-metal="rosegold"] {
   --gold: #b27868;
   --gold-2: #e3b9ac;
 }
-:root[data-mode="dark"] .iv[data-metal="rosegold"] {
+:root[data-mode="dark"] :is(.iv, .look)[data-metal="rosegold"]:not([data-mode="light"]),
+:is(.iv, .look)[data-metal="rosegold"][data-mode="dark"] {
   --gold: #dda898;
   --gold-2: #f1d0c4;
 }
 /* White on dark pages; a pale pearl grey on light ones, where white would vanish. */
-.iv[data-metal="pearl"] {
+:is(.iv, .look)[data-metal="pearl"] {
   --gold: #a9a39a;
   --gold-2: #e9e4db;
 }
-:root[data-mode="dark"] .iv[data-metal="pearl"] {
+:root[data-mode="dark"] :is(.iv, .look)[data-metal="pearl"]:not([data-mode="light"]),
+:is(.iv, .look)[data-metal="pearl"][data-mode="dark"] {
   --gold: #f3f0ea;
   --gold-2: #ffffff;
 }
-.iv[data-metal="theme"] {
+:is(.iv, .look)[data-metal="theme"] {
   --gold: var(--accent);
   --gold-2: color-mix(in srgb, var(--accent) 35%, var(--paper));
+}
+
+/* The few things that differ between light and dark beyond the colours. */
+:root,
+.look {
+  --icon-ink: var(--accent);
+  --silhouette: #17171b;
+  --shirt: var(--paper);
+  --map-filter: none;
+  /* The grey stills (silk, marble) are laid over this, as shadows. */
+  --still-base: color-mix(in srgb, var(--bg-2) 45%, var(--bg));
+  --still-strength: 0.5;
+}
+:root[data-mode="dark"],
+:root[data-mode="dark"] .look:not([data-mode="light"]),
+.look[data-mode="dark"] {
+  --icon-ink: var(--gold-2);
+  --silhouette: var(--ink);
+  --shirt: var(--bg);
+  --map-filter: brightness(0.85) contrast(1.05);
+  --still-base: color-mix(in srgb, var(--gold) 26%, var(--bg-2));
+  --still-strength: 1;
+}
+.look {
+  color: var(--ink);
+}
+.look[data-mode="light"] {
+  color-scheme: light;
+}
+.look[data-mode="dark"] {
+  color-scheme: dark;
 }
 
 /* ------------------------------------------------------------------ *
@@ -513,7 +570,8 @@ button {
   fill: var(--mono-ink);
 }
 /* The mark wears the theme's main colour, like their names. */
-.iv {
+.iv,
+.look {
   --mono-ink: var(--accent);
 }
 
@@ -821,7 +879,8 @@ button {
   padding: 0 16px 28px;
   display: flex;
   flex-direction: column;
-  gap: clamp(80px, 15svh, 130px);
+  --gap: clamp(80px, 15svh, 130px);
+  gap: var(--gap);
   text-align: center;
 }
 
@@ -1266,11 +1325,8 @@ button {
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
   display: grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--icon-ink);
   margin-bottom: 4px;
-}
-:root[data-mode="dark"] .iv-note__icon {
-  color: var(--gold-2);
 }
 .iv-note h3 {
   font-family: var(--text);
@@ -2199,13 +2255,9 @@ button {
 
 /* The newlyweds: black in light mode, the page's ink in dark. */
 .pair {
-  --silhouette: #17171b;
   margin: 0 0 26px;
   display: flex;
   justify-content: center;
-}
-:root[data-mode="dark"] .pair {
-  --silhouette: var(--ink);
 }
 .pair__mark {
   width: min(52vw, 200px);
@@ -2218,16 +2270,13 @@ button {
   fill: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 .pair__shirt {
-  fill: var(--paper);
+  fill: var(--shirt);
 }
 .pair__tie {
   fill: var(--silhouette);
 }
 .pair__heart {
   fill: var(--accent);
-}
-:root[data-mode="dark"] .pair__shirt {
-  fill: var(--bg);
 }
 
 /* ------------------------------------------------------------------ *
@@ -2314,11 +2363,263 @@ button {
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
 }
 .iv-map iframe {
+  filter: var(--map-filter);
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
 }
-:root[data-mode="dark"] .iv-map iframe {
-  filter: brightness(0.85) contrast(1.05);
+
+
+/* ------------------------------------------------------------------ *
+ *  Backgrounds (lib/invite-looks.ts, components/invite/backdrop.tsx)
+ * ------------------------------------------------------------------ */
+
+/* A section with something behind it keeps its words clear of the edges, where
+   the background melts into the page, or into the next section's. */
+.iv-main > .look {
+  --pad: 0px;
+  position: relative;
+  margin-block: var(--pad);
+}
+.iv-main > [data-backed]:not(.iv-hero, .iv-end) {
+  --pad: 40px;
+}
+.iv-main > [data-card] {
+  --pad: 56px;
+}
+.backdrop {
+  --blend: 80px;
+  --half: calc(var(--gap) / 2 + var(--pad));
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--half));
+  left: calc(50% - 50vw);
+  width: 100vw;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--blend), #000 calc(100% - var(--blend)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--blend), #000 calc(100% - var(--blend)), transparent);
+}
+/* Two in a row: the second is laid over the end of the first, which stays whole. */
+[data-backed] + [data-backed] > .backdrop {
+  top: calc(-1 * var(--half) - var(--blend));
+}
+[data-backed]:has(+ [data-backed]) > .backdrop {
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--blend));
+  mask-image: linear-gradient(transparent, #000 var(--blend));
+}
+.iv-hero > .backdrop {
+  top: 0;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--blend)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--blend)), transparent);
+}
+.iv-hero[data-backed]:has(+ [data-backed]) > .backdrop {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.iv-end > .backdrop {
+  bottom: -28px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--blend));
+  mask-image: linear-gradient(transparent, #000 var(--blend));
+}
+.iv-end[data-backed] {
+  padding-block: 40px 24px;
+}
+.backdrop--page {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  width: auto;
+  height: 100lvh;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.backdrop__still,
+.backdrop__film,
+.backdrop__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.backdrop__film {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.backdrop__film[data-moving] {
+  opacity: 1;
+}
+.backdrop__shade {
+  background: color-mix(in srgb, var(--bg) var(--shade), transparent);
+}
+.backdrop:is([data-bg="silk"], [data-bg="marble"]) {
+  background: var(--still-base);
+}
+.backdrop:is([data-bg="silk"], [data-bg="marble"]) .backdrop__still {
+  mix-blend-mode: multiply;
+  opacity: var(--still-strength);
+}
+/* Eight-pointed stars and the crosses between them, in the ornament colour. */
+.backdrop[data-bg="arabesque"]::before {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M48 14 58 24H72V38L82 48 72 58V72H58L48 82 38 72H24V58L14 48 24 38V24H38ZM48 0V14M48 82V96M0 48H14M82 48H96M0 24 14 14 24 0M72 0 82 14 96 24M0 72 14 82 24 96M72 96 82 82 96 72M24 24 14 14M72 24 82 14M24 72 14 82M72 72 82 82'/%3E%3Cpath d='M48 24 55 31H65V41L72 48 65 55V65H55L48 72 41 65H31V55L24 48 31 41V31H41Z' stroke-width='.6'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  opacity: 0.26;
+  -webkit-mask: var(--tile) 50% 0 / 96px 96px;
+  mask: var(--tile) 50% 0 / 96px 96px;
+}
+
+/* The words on a card, framed like the reply's. */
+.iv-main > [data-card]:not(.iv-hero, .iv-rsvp) {
+  padding-inline: 14px;
+}
+.iv-main > [data-card]:not(.iv-hero, .iv-rsvp)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px -2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent),
+    inset 0 0 0 9px color-mix(in srgb, var(--paper) 60%, transparent),
+    inset 0 0 0 10px color-mix(in srgb, var(--gold) 22%, transparent),
+    var(--shadow);
+}
+.iv-hero[data-card] .frame {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+
+/* The words straight on the background. */
+.look[data-bare] {
+  text-shadow: 0 1px 18px color-mix(in srgb, var(--bg) 75%, transparent);
+}
+.look[data-bare] :is(.reply, .cal, .iv-pill--solid) {
+  text-shadow: none;
+}
+.iv-hero[data-bare] .frame {
+  border: 0;
+  background: none;
+}
+.iv-hero[data-bare] .frame::before,
+.iv-hero[data-bare] .frame::after {
+  display: none;
+}
+/* Over a photo or a film of theirs, the names stay below the faces. */
+.iv-hero[data-bare="low"] {
+  justify-content: flex-end;
+  gap: 14px;
+}
+.iv-hero[data-bare="low"] .frame {
+  aspect-ratio: auto;
+  padding-block: 0;
+}
+.iv-hero[data-bare="low"] .backdrop__shade {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--bg) min(96%, calc(var(--shade) + 40%)), transparent),
+    color-mix(in srgb, var(--bg) calc(var(--shade) * 0.55), transparent) 62%
+  );
+}
+
+/* The opening as a film */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--bg);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.9s ease;
+}
+.opening[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.opening__pane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Until it moves, its still is what shows: some phones paint a black frame first. */
+.opening__film {
+  opacity: 0;
+}
+.opening[data-moving] .opening__film {
+  opacity: 1;
+}
+.opening__words {
+  position: relative;
+  width: 100%;
+  padding: 160px 20px max(44px, calc(env(safe-area-inset-bottom) + 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent), color-mix(in srgb, var(--bg) 60%, transparent) 60%, transparent);
+  transition: opacity 0.6s ease;
+}
+.opening:not([data-phase="waiting"]) .opening__words {
+  opacity: 0;
+  pointer-events: none;
+}
+.opening__words > * {
+  opacity: 0;
+  animation: fade-up 0.9s var(--ease) forwards 0.2s;
+}
+.opening__mono {
+  width: 76px;
+  height: auto;
+  margin-bottom: 6px;
+}
+.opening__title {
+  font-family: var(--text);
+  font-size: clamp(16px, 4.6vw, 19px);
+  color: var(--gold);
+}
+.opening__to {
+  font-family: var(--text);
+  font-size: clamp(19px, 5.4vw, 23px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.opening__couple {
+  font-size: calc(clamp(44px, 13.5vw, 68px) * var(--display-scale) * var(--fit, 1));
+  animation-delay: 0.45s;
+}
+.opening__date {
+  font-family: var(--text);
+  font-size: 16px;
+  color: var(--muted);
+  animation-delay: 0.6s;
+}
+.opening__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  min-width: 200px;
+  margin-top: 18px;
+  padding: 0 28px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  color: var(--bg);
+  font-size: 17px;
+  font-weight: 700;
+  animation-delay: 0.8s;
 }

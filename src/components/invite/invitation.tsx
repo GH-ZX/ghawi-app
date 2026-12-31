@@ -20,11 +20,13 @@ import {
 import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
 import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
+import { Backdrop, lookProps } from "./backdrop";
 import { DayStrip } from "./calendar";
 import { Contact } from "./contact";
 import { Countdown } from "./countdown";
 import { Couple, Heart } from "./couple";
 import { Envelope } from "./envelope";
+import { FilmOpening } from "./film-opening";
 import { Gallery } from "./gallery";
 import { RuleIconSvg } from "./icons";
 import { BlessingRosette, VerseCartouche } from "./islamic";
@@ -76,6 +78,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
   const fill = (line: string) => fillTemplate(line, config, { name: to, site: inviteAddress(invite) });
   const t = (key: TextKey) => fill(config.texts[key]);
   const logo = { logoUrl, tint: config.logoTint };
+  const { looks, entrance } = config;
+  const page = looks.page;
 
   // Once the envelope is gone, each element fades up as it scrolls in — once.
   useEffect(() => {
@@ -151,11 +155,31 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
     ));
 
   return (
-    <div ref={rootRef} className="iv" data-theme={config.theme} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-opened={opened || undefined} data-instant={instant || undefined}>
-      <ModeToggle />
+    <div ref={rootRef} className={page.bg || page.mode ? "iv look" : "iv"} data-theme={config.theme} data-mode={page.mode || undefined} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-opened={opened || undefined} data-instant={instant || undefined}>
+      <Backdrop look={page} page />
+      {/* An invitation made only light or only dark leaves nothing to switch. */}
+      {page.mode ? null : <ModeToggle />}
       {songUrl && !instant ? <Song src={songUrl} /> : null}
 
-      {instant ? null : splashDone ? (
+      {instant ? null : entrance.kind === "film" ? (
+        opened ? null : (
+          <FilmOpening
+            bg={entrance.bg}
+            title={fill(to ? config.splashTitle : config.generalTitle)}
+            to={to}
+            line={fill(config.generalLine)}
+            button={t("filmButton")}
+            groom={config.groomShort}
+            bride={config.brideDisplay}
+            dateLine={tokenValue("date", config)}
+            logo={logo}
+            silent={Boolean(songUrl)}
+            theme={config.theme}
+            metal={config.metal}
+            onOpened={onOpened}
+          />
+        )
+      ) : splashDone ? (
         <Envelope
           to={to}
           label={to ? t("envelopeLabel") : fill(config.generalTitle)}
@@ -183,7 +207,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
 
       <main className="iv-main" onClick={instant ? undefined : advance}>
         {/* The couple, in a square frame */}
-        <section className="iv-hero">
+        <section {...lookProps(config, "hero", "iv-hero")}>
+          <Backdrop look={looks.hero} />
           <div className="frame">
             <Monogram {...logo} className="frame__mono" />
             {t("kicker") ? <p className="frame__kicker">{t("kicker")}</p> : null}
@@ -202,7 +227,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
         </section>
 
         {/* The words */}
-        <section className="iv-words">
+        <section {...lookProps(config, "words", "iv-words")}>
+          <Backdrop look={looks.words} />
           {config.verseEnabled && config.verseText ? <VerseCartouche text={config.verseText} cite={config.verseRef} /> : null}
           <p className="iv-opening" data-reveal>
             {line(config.opening)}
@@ -225,7 +251,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
 
         {/* When */}
         {date ? (
-          <section className="iv-when">
+          <section {...lookProps(config, "when", "iv-when")}>
+            <Backdrop look={looks.when} />
             <Kicker>{t("whenTitle")}</Kicker>
             <div data-reveal>
               <DayStrip startsAt={config.startsAt} />
@@ -251,7 +278,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
 
         {/* Where */}
         {parties.length ? (
-        <section className="iv-venues">
+        <section {...lookProps(config, "venues", "iv-venues")}>
+          <Backdrop look={looks.venues} />
           <Kicker>{t(both ? "venuesTitleTwo" : "venuesTitleOne")}</Kicker>
           {both && t("venuesNote") ? (
             <p className="iv-venues__note" data-reveal>
@@ -300,11 +328,12 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
         ) : null}
 
         {/* Photos — the section only exists once the admin has added some */}
-        {photos.length ? <Gallery title={fill(config.inviteGalleryTitle)} photos={photos} slug={slug} /> : null}
+        {photos.length ? <Gallery title={fill(config.inviteGalleryTitle)} photos={photos} slug={slug} look={{ ...lookProps(config, "photos", "gallery"), children: <Backdrop look={looks.photos} /> }} /> : null}
 
         {/* Gentle requests */}
         {config.rules.length ? (
-          <section className="iv-notes">
+          <section {...lookProps(config, "notes", "iv-notes")}>
+            <Backdrop look={looks.notes} />
             <Kicker>{fill(config.notesTitle)}</Kicker>
             {config.rules.map((rule, i) => (
               <div key={i} className="iv-note" data-reveal style={at(i)}>
@@ -320,7 +349,8 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
 
         {/* RSVP */}
         {config.rsvpEnabled ? (
-          <section className="iv-rsvp" id="rsvp">
+          <section {...lookProps(config, "rsvp", "iv-rsvp")} id="rsvp">
+            <Backdrop look={looks.rsvp} />
             {config.coupleArtEnabled ? <CoupleSilhouette /> : null}
             <div className="reply" data-reveal>
               {t("rsvpTitle") ? <p className="iv-kicker">{t("rsvpTitle")}</p> : null}
@@ -331,10 +361,11 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
         ) : null}
 
         {/* Contact */}
-        {config.contactEnabled ? <Contact title={fill(config.contactTitle)} text={fill(config.contactText)} contacts={config.contacts} /> : null}
+        {config.contactEnabled ? <Contact title={fill(config.contactTitle)} text={fill(config.contactText)} contacts={config.contacts} look={{ ...lookProps(config, "contact", "iv-contact"), children: <Backdrop look={looks.contact} /> }} /> : null}
 
         {/* Farewell */}
-        <footer className="iv-end">
+        <footer {...lookProps(config, "end", "iv-end")}>
+          <Backdrop look={looks.end} />
           {config.blessingEnabled && config.blessingText ? <BlessingRosette text={fill(config.blessingText)} /> : null}
           <p className="iv-end__closing" data-reveal>
             {line(config.closing)}

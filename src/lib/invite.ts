@@ -9,6 +9,7 @@
  * starts from, and fills gaps in a stored one. No real names belong here.
  */
 
+import { sanitizeLooks, sanitizeOpening, type Looks, type Opening } from "@/lib/invite-looks";
 import { sanitizeTexts, DEFAULT_TEXTS, type InviteTexts } from "@/lib/invite-texts";
 
 export type PartyKey = "men" | "women";
@@ -178,6 +179,10 @@ export type InviteConfig = {
   contactTitle: string;
   contactText: string;
   contacts: InviteContact[];
+  /** The envelope, or a film in its place. */
+  entrance: Opening;
+  /** Backgrounds: the page's, and each section's own (invite-looks.ts). */
+  looks: Looks<InviteTheme>;
   /** Every other phrase on the page (invite-texts.ts). */
   texts: InviteTexts;
 };
@@ -296,6 +301,8 @@ export const DEFAULT_CONFIG: InviteConfig = {
   contactTitle: "للتواصل",
   contactText: "لأي سؤال أو مساعدة في الوصول، يسعدنا تواصلكم",
   contacts: [],
+  entrance: { kind: "envelope", bg: "" },
+  looks: sanitizeLooks(null, isInviteTheme),
   texts: DEFAULT_TEXTS,
 };
 
@@ -458,6 +465,8 @@ export function sanitizeConfig(input: unknown): InviteConfig {
           })
           .filter((c) => c.phone)
       : d.contacts,
+    entrance: sanitizeOpening(v.entrance),
+    looks: sanitizeLooks(v.looks, isInviteTheme),
     texts: sanitizeTexts(v.texts),
   };
 }

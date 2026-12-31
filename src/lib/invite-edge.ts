@@ -1,7 +1,7 @@
 import { addressee, DEFAULT_CONFIG, GENERAL_SLUG, isEnded, isGuestSlug, type InviteConfig } from "@/lib/invite";
 import { linkPictures, toGuest, type GuestRow } from "@/lib/invite-data";
 import { INVITE_DOMAINS, INVITE_ID, INVITE_ROOT, inviteUrl, MAIN_INVITE } from "@/lib/invite-domains";
-import { calendarFile, countOpen, linkPicture, logoFile, photoFile, PNG, saveReply, songFile, tabIcon } from "@/lib/invite-public";
+import { calendarFile, countOpen, linkPicture, logoFile, mediaFile, photoFile, PNG, saveReply, songFile, tabIcon } from "@/lib/invite-public";
 import { fillTemplateFor, prepareTemplate, signTemplate, TEMPLATE_HEADER, TEMPLATE_SLUG, type TemplateGuest } from "@/lib/invite-template";
 
 /*
@@ -78,6 +78,7 @@ async function answerFile(request: Request, url: URL, env: EdgeEnv): Promise<Res
   if (path === "/api/invite/logo") return logoFile(db, url);
   if (path === "/api/invite/song") return songFile(db, bucket, request);
   if (path === "/api/invite/ics") return calendarFile(db, url);
+  if (path.startsWith("/api/invite/media/")) return mediaFile(bucket, path.slice("/api/invite/media/".length), request);
   const photo = /^\/api\/invite\/photo\/([^/]+)$/.exec(path)?.[1];
   // Whoever edits the invitation sees every photo of it; who that is, Next.js knows.
   if (photo) return signedIn(request) ? null : photoFile(db, bucket, photo, url);

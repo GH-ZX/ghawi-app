@@ -169,6 +169,10 @@ export async function loadPhotos(db: D1Database | null, invite: string, audience
   }
 }
 
+/** Backgrounds an invitation's owner uploaded (invite-looks.ts): "<invitation>/<file>", and a video's still beside it. */
+export const mediaFiles = (invite: string) => `media/${invite}/`;
+export const mediaKey = (ref: string, still = false) => `media/${ref}${still ? ".still" : ""}`;
+
 export type InviteSong = { version: string; type: string; name: string; size: number };
 
 export const songKey = (version: string) => `song/${version}`;
