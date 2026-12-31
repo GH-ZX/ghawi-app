@@ -4,6 +4,7 @@
  * page draws it as SVG (components/invite/monogram.tsx); images made off the
  * page (link preview, tab icon, QR cards) use the string versions here.
  */
+import type { InviteConfig } from "@/lib/invite";
 
 /** In a 240 × 240 box. */
 export const RINGS = {
@@ -70,4 +71,12 @@ export function tintLogo(logo: LogoFile, ink: string): string | null {
 export function mix(a: string, b: string, amount: number): string {
   const at = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   return `#${[0, 1, 2].map((i) => Math.round(at(a, i) + (at(b, i) - at(a, i)) * amount).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** A short stand-in for what the link picture was drawn from, so an edit gives it a new address. */
+export function pictureVersion(config: Pick<InviteConfig, "theme" | "metal" | "logoTint">, versions: { logo: string | null; share: string | null }): string {
+  const seed = [versions.share, versions.logo, config.theme, config.metal, config.logoTint].join("|");
+  let hash = 5381;
+  for (const ch of seed) hash = ((hash << 5) + hash + ch.charCodeAt(0)) >>> 0;
+  return hash.toString(36);
 }

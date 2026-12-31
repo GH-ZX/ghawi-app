@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { inviteDb, loadConfig, readData } from "@/lib/invite-server";
+import { imageVersions, inviteDb, inviteExists, linkPictures, loadConfig, photosBucket, readData } from "@/lib/invite-server";
 import { metalColor, THEME_SWATCHES } from "@/lib/invite";
-import { logoSrc, markFrame, mix, parseLogo, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
+import { logoSrc, markFrame, mix, parseLogo, pictureVersion, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -14,24 +14,36 @@ const IVORY = "#FAF6EC";
 
 /** The page links it with ?v=<what it was drawn from>, so each version can be kept for good. */
 const CACHE = "public, max-age=31536000, immutable";
+const PNG = { "Content-Type": "image/png", "Cache-Control": CACHE };
 
 /**
  * The link preview WhatsApp and Telegram show: the owner's own picture when
  * they uploaded one, or the invitation's logo in ivory on its theme's colour,
  * framed like the envelope. No words — the image renderer can't join Arabic
  * letters; the names are in the title under it.
+ *
+ * Drawing one takes half a second of the Worker's time, far beyond what a
+ * request is allowed on Cloudflare's free plan, so each is drawn once and kept
+ * in R2 until something it was drawn from changes.
  */
 export async function GET(_: Request, { params }: { params: Promise<{ invite: string }> }) {
   const { invite } = await params;
   const db = await inviteDb();
-  const [config, own, row] = await Promise.all([loadConfig(db, invite), readData(db, invite, "share"), readData(db, invite, "logo")]);
+  if (!(await inviteExists(db, invite))) return new Response("No such invitation", { status: 404, headers: { "Cache-Control": "no-store" } });
+  const [config, versions, bucket] = await Promise.all([loadConfig(db, invite), imageVersions(db, invite), photosBucket()]);
 
-  const picture = parseLogo(own?.value);
+  const picture = versions.share ? parseLogo((await readData(db, invite, "share"))?.value) : null;
   if (picture) {
     const bytes = Uint8Array.from(atob(picture.base64), (c) => c.charCodeAt(0));
     return new Response(bytes, { headers: { "Content-Type": picture.type, "Cache-Control": CACHE, "X-Content-Type-Options": "nosniff" } });
   }
 
+  // From the settings as they are, never from the address: ?v= can say anything.
+  const key = `${linkPictures(invite)}${pictureVersion(config, versions)}.png`;
+  const kept = await bucket?.get(key).catch(() => null);
+  if (kept) return new Response(kept.body, { headers: PNG });
+
+  const row = versions.logo ? await readData(db, invite, "logo") : null;
   const [paper, main] = THEME_SWATCHES[config.theme];
   const logo = parseLogo(row?.value);
   const tinted = config.logoTint && logo ? tintLogo(logo, IVORY) : null;
@@ -46,7 +58,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ invite: st
     <div style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, border: `${width}px solid ${line}`, opacity, display: "flex" }} />
   );
 
-  return new ImageResponse(
+  const drawn = await new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", background }}>
         {box(28, 1.5, 0.5)}
@@ -60,6 +72,16 @@ export async function GET(_: Request, { params }: { params: Promise<{ invite: st
         <img src={mark} width={330} height={330} alt="" style={{ objectFit: "contain" }} />
       </div>
     ),
-    { width: 1200, height: 630, headers: { "Cache-Control": CACHE } },
-  );
+    { width: 1200, height: 630 },
+  ).arrayBuffer();
+  if (bucket) {
+    try {
+      await bucket.put(key, drawn, { httpMetadata: { contentType: "image/png" } });
+      const old = (await bucket.list({ prefix: linkPictures(invite) })).objects.map((o) => o.key).filter((k) => k !== key);
+      if (old.length) await bucket.delete(old);
+    } catch {
+      // Not kept: the next request draws it again.
+    }
+  }
+  return new Response(drawn, { headers: PNG });
 }

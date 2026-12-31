@@ -245,7 +245,10 @@ leave a new database alone.
   and trims the margins. By default only its shape is used, in the theme's colour (a CSS
   mask), so it follows light, dark and the wax seal. Without one, two interlocked rings.
 - **The link preview** (`/invite/<id>/og.png`) is drawn from the logo on the theme's
-  colour, or is a picture the owner uploads. Its `?v=` changes with either.
+  colour, or is a picture the owner uploads. Its `?v=` changes with either. Drawing one costs
+  half a second of Worker time, so each is drawn once and kept in R2 (`og/<id>/`).
+- **A general link** is one address opened by everybody at once: `worker.ts` keeps the
+  page at the edge for a minute, under the invitation's last save, so edits show at once.
 - **The song** tries to play at once. Browsers refuse sound before a guest's touch, so it
   starts with the first one: the tap or swipe that opens the envelope at the latest. A
   small button turns it off.

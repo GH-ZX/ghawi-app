@@ -21,6 +21,7 @@ import {
   type InviteGuest,
 } from "@/lib/invite";
 import { inviteAddress, inviteUrl } from "@/lib/invite-domains";
+import { pictureVersion } from "@/lib/invite-mark";
 import { imageVersions, inviteDb, inviteExists, isEditor, loadConfig, loadGuest, loadPhotos, loadRsvp, loadSong } from "@/lib/invite-server";
 
 /* Every visit reads D1: the admin's edits show on the next load. */
@@ -55,14 +56,6 @@ const resolve = cache(async (invite: string, slug: string): Promise<Found | { mo
 });
 
 const found = (result: Awaited<ReturnType<typeof resolve>>): Found | null => (result && "config" in result ? result : null);
-
-/** A short stand-in for what the link picture was drawn from, so an edit gives it a new address. */
-function pictureVersion(config: InviteConfig, versions: { logo: string | null; share: string | null }): string {
-  const seed = [versions.share, versions.logo, config.theme, config.metal, config.logoTint].join("|");
-  let hash = 5381;
-  for (const ch of seed) hash = ((hash << 5) + hash + ch.charCodeAt(0)) >>> 0;
-  return hash.toString(36);
-}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { invite, slug } = await params;

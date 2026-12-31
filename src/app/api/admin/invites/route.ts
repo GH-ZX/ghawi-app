@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { INVITE_DOMAINS, isInviteId, MAIN_INVITE } from "@/lib/invite-domains";
 import { isEnded } from "@/lib/invite";
-import { createInvite, inviteExists, isFreeInviteId, loadConfig, loadSong, photoKey, photosBucket, requireAdminDb, songKey } from "@/lib/invite-server";
+import { createInvite, inviteExists, isFreeInviteId, linkPictures, loadConfig, loadSong, photoKey, photosBucket, requireAdminDb, songKey } from "@/lib/invite-server";
 
 /*
  * Admin → Other: the invitations themselves. List them, start one (a copy of
@@ -125,7 +125,8 @@ export async function DELETE(request: Request) {
       auth.db.prepare(`DELETE FROM invite_data WHERE invite = ?1`).bind(id),
       auth.db.prepare(`DELETE FROM invites WHERE id = ?1`).bind(id),
     ]);
-    const files = [...(photos.results ?? []).flatMap((p) => [photoKey(p.id, "full"), photoKey(p.id, "thumb")]), ...(song ? [songKey(song.version)] : [])];
+    const drawn = (await bucket?.list({ prefix: linkPictures(id) }).catch(() => null))?.objects.map((o) => o.key) ?? [];
+    const files = [...drawn, ...(photos.results ?? []).flatMap((p) => [photoKey(p.id, "full"), photoKey(p.id, "thumb")]), ...(song ? [songKey(song.version)] : [])];
     // R2 takes up to a thousand keys at a time; 300 photos are 600.
     if (files.length) await bucket?.delete(files).catch(() => undefined);
     return NextResponse.json({ ok: true }, { headers: noStore });
