@@ -337,11 +337,17 @@
   --seal: var(--own-main);
   --seal-2: color-mix(in srgb, var(--own-main) 74%, #000);
   --seal-ink: #fffaf5;
+  --env: color-mix(in srgb, var(--own-main) 24%, #fff);
+  --env-2: color-mix(in srgb, var(--own-main) 36%, #fff);
+  --env-in: color-mix(in srgb, var(--own-main) 6%, #fff);
 }
 :root[data-mode="dark"] :is(.iv, .look)[data-own~="main"]:not([data-mode="light"]),
 :is(.iv, .look)[data-own~="main"][data-mode="dark"] {
   --accent: var(--own-main-dark);
   --accent-ink: var(--own-ink-dark);
+  --env: color-mix(in srgb, var(--own-main-dark) 26%, #120d0f);
+  --env-2: color-mix(in srgb, var(--own-main-dark) 18%, #120d0f);
+  --env-in: color-mix(in srgb, var(--own-main-dark) 5%, #120d0f);
 }
 :is(.iv, .look)[data-own~="trim"] {
   --gold: var(--own-trim);
