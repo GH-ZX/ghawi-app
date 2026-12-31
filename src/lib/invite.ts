@@ -1,14 +1,15 @@
 /*
- * The wedding invitation at invite.ghawi.app — shared types, defaults,
- * validation and formatting. Safe to import from client and server.
+ * The invitations — shared types, defaults, validation and formatting. Safe
+ * to import from client and server. Where each one lives: invite-domains.ts;
+ * every fixed phrase on the page: invite-texts.ts.
  *
- * Everything the page says lives in D1 (`invite_settings.config`), edited
- * from Admin → Invitation. DEFAULT_CONFIG mirrors the seed in
- * migrations/0004_invite.sql and only fills gaps in a stored config.
+ * Everything a page says lives in D1 (`invite_data`, one 'config' row per
+ * invitation), edited from Admin → Other or by the invitation's owner at
+ * <its address>/edit. DEFAULT_CONFIG is the neutral sample a new invitation
+ * starts from, and fills gaps in a stored one. No real names belong here.
  */
 
-export const INVITE_HOST = "invite.ghawi.app";
-export const INVITE_URL = `https://${INVITE_HOST}`;
+import { sanitizeTexts, DEFAULT_TEXTS, type InviteTexts } from "@/lib/invite-texts";
 
 export type PartyKey = "men" | "women";
 export type Parties = PartyKey | "both";
@@ -84,6 +85,8 @@ export type RuleIcon = (typeof RULE_ICONS)[number];
 
 /** One party's place. Both parties start together, at InviteConfig.startsAt. */
 export type InviteEvent = {
+  /** Off: the party has no place on the page at all. */
+  enabled: boolean;
   title: string;
   venue: string;
   address: string;
@@ -95,14 +98,16 @@ export type InviteEvent = {
 
 export type InviteRule = { icon: RuleIcon; title: string; text: string };
 
-/** auto: live until the wedding day ends, then the thank-you page. */
+/** auto: live until the day itself ends, then the thank-you page. */
 export const INVITE_STATUSES = ["auto", "live", "ended"] as const;
 export type InviteStatus = (typeof INVITE_STATUSES)[number];
 
 export type InviteConfig = {
+  /** "حفل زفاف", "حفل خطوبة"… — every phrase with {المناسبة} follows it. */
+  occasion: string;
   groomName: string;
   groomShort: string;
-  /** How the bride appears beside the groom — her name is never shown. */
+  /** How the bride appears beside the groom: her name, or "كريمته". */
   brideDisplay: string;
   /** Shown before the father's name, e.g. "الأستاذ"; may be empty. */
   groomFatherTitle: string;
@@ -114,14 +119,14 @@ export type InviteConfig = {
   /** Shown after a deceased father's name, e.g. "رحمه الله". */
   deceasedLabel: string;
   opening: string;
-  /** One sentence; may contain {groomFather}, {groom} and {brideFather}. */
+  /** One sentence; its names come from tokens (see TOKENS). */
   invitationLine: string;
   personalLine: string;
   /** The heading over the gentle requests. */
   notesTitle: string;
   closing: string;
   families: string;
-  /** The WhatsApp message the admin sends with a link; {name} and {link}. */
+  /** The WhatsApp message sent with a link; {اسم المدعو} and {الرابط}. */
   shareMessage: string;
   rules: InviteRule[];
   events: Record<PartyKey, InviteEvent>;
@@ -129,15 +134,24 @@ export type InviteConfig = {
   startsAt: string;
   /** The venues' offset from UTC, e.g. "+03:00" (Syria). */
   utcOffset: string;
+  /** The Hijri date and the countdown under the calendar. */
+  hijriEnabled: boolean;
+  countdownEnabled: boolean;
+  /** Off: the page asks for no reply at all. `rsvpOpen` only closes it. */
+  rsvpEnabled: boolean;
   rsvpOpen: boolean;
   theme: InviteTheme;
   font: InviteFont;
+  /** The face of names and headings, apart from `font`; "" follows it. */
+  nameFont: InviteFont | "";
+  /** Colour an uploaded logo like the names (its shape only), or show it as it is. */
+  logoTint: boolean;
   metal: InviteMetal;
   status: InviteStatus;
-  /** The thank-you page once the wedding is over. */
+  /** The thank-you page once it is over. */
   endedTitle: string;
   endedText: string;
-  /** Wedding photos on the thank-you page. */
+  /** Photos on the thank-you page. */
   galleryEnabled: boolean;
   galleryTitle: string;
   /** Photos on the invitation itself (hidden while there are none). */
@@ -151,7 +165,7 @@ export type InviteConfig = {
   verseRef: string;
   blessingEnabled: boolean;
   blessingText: string;
-  /** The general link's welcome: "دعوة خاصة · لحضور حفل زفاف · أحمد ♥ كريمته". */
+  /** The general link's welcome: "دعوة خاصة · لحضور حفل زفاف", over the couple. */
   generalTitle: string;
   generalLine: string;
   /** The marriage-contract mark under the invitation text. */
@@ -164,11 +178,13 @@ export type InviteConfig = {
   contactTitle: string;
   contactText: string;
   contacts: InviteContact[];
+  /** Every other phrase on the page (invite-texts.ts). */
+  texts: InviteTexts;
 };
 
 export type InviteContact = { name: string; phone: string };
 
-/** Who may see a wedding photo: everyone, or one party's guests only. */
+/** Who may see a photo: everyone, or one party's guests only. */
 export type PhotoAudience = "all" | PartyKey;
 export const PHOTO_AUDIENCES: PhotoAudience[] = ["all", "men", "women"];
 
@@ -199,6 +215,8 @@ export type InvitePhoto = {
 
 export type InviteGuest = {
   id: number;
+  /** The invitation they are a guest of. */
+  invite: string;
   slug: string;
   name: string;
   honorific: string;
@@ -216,54 +234,48 @@ export type InviteRsvp = {
   name: string;
 };
 
+/** Quick picks for the occasion; anything else can be typed. */
+export const OCCASIONS = ["حفل زفاف", "حفل خطوبة", "عقد قران"] as const;
+
 export const DEFAULT_CONFIG: InviteConfig = {
-  groomName: "أحمد خليل غاوي",
-  groomShort: "أحمد",
-  brideDisplay: "كريمته",
-  groomFatherTitle: "الأستاذ",
-  groomFather: "خليل غاوي",
+  occasion: "حفل زفاف",
+  groomName: "اسم العريس الكامل",
+  groomShort: "العريس",
+  brideDisplay: "العروس",
+  groomFatherTitle: "السيد",
+  groomFather: "والد العريس",
   groomFatherDeceased: false,
-  brideFatherTitle: "",
-  brideFather: "أحمد كنجو",
-  brideFatherDeceased: true,
+  brideFatherTitle: "السيد",
+  brideFather: "والد العروس",
+  brideFatherDeceased: false,
   deceasedLabel: "رحمه الله",
   opening: "بقلوبٍ يملؤها الفرح، وبمشاعر لا تسعها الكلمات",
-  invitationLine: "يتشرّف {groomFather} بدعوتكم لحضور حفل زفاف نجله {groom} على كريمته، ابنة {brideFather}",
+  invitationLine: "يتشرّف {والد العريس} و{والد العروس} بدعوتكم لحضور {المناسبة} {اسم العريس} و{اسم العروس}",
   personalLine: "حضوركم يُتمّ فرحتنا، ويزيد ليلتنا بهجةً وجمالاً",
   notesTitle: "ملاحظة",
   closing: "دمتم ودامت أفراحكم عامرة بالمحبة",
-  families: "آل غاوي · آل كنجو",
-  shareMessage: "{name}، يسعدنا ويشرّفنا حضوركم حفل زفاف أحمد 🤍\nدعوتكم الخاصة هنا:\n{link}",
+  families: "عائلة العريس · عائلة العروس",
+  shareMessage: "{اسم المدعو}، يسعدنا ويشرّفنا حضوركم {المناسبة} {اسم العريس} 🤍\nدعوتكم الخاصة هنا:\n{الرابط}",
   rules: [
     { icon: "child", title: "دعوة للكبار فقط", text: "حرصاً على راحتكم وهدوء الحفل، نعتذر عن اصطحاب الأطفال، ونقبّل وجناتهم عن بُعد." },
-    { icon: "smoke", title: "سهرة بلا أراكيل", text: "نرجو التكرّم بعدم إحضار الأراكيل، ليبقى الجوّ صافياً كالفرح." },
   ],
   events: {
-    men: {
-      title: "حفل الرجال",
-      venue: "مزرعة محمد عمر غاوي",
-      address: "الأتارب، طريق الابزمو",
-      mapUrl: "",
-      mapCoords: "",
-      note: "",
-    },
-    women: {
-      title: "حفل النساء",
-      venue: "صالة البركات",
-      address: "الأتارب",
-      mapUrl: "",
-      mapCoords: "",
-      note: "",
-    },
+    men: { enabled: true, title: "حفل الرجال", venue: "اسم الصالة", address: "المدينة، الحي", mapUrl: "", mapCoords: "", note: "" },
+    women: { enabled: true, title: "حفل النساء", venue: "اسم الصالة", address: "المدينة، الحي", mapUrl: "", mapCoords: "", note: "" },
   },
-  startsAt: "2026-10-25T20:00",
+  startsAt: "2027-09-10T20:00",
   utcOffset: "+03:00",
+  hijriEnabled: true,
+  countdownEnabled: true,
+  rsvpEnabled: true,
   rsvpOpen: true,
   theme: "ivory",
   font: "classic",
+  nameFont: "",
+  logoTint: true,
   metal: "gold",
   status: "auto",
-  endedTitle: "تمّ الزواج",
+  endedTitle: "تمّ الفرح",
   endedText: "شكراً لكل من شاركنا الفرح بحضوره ودعائه ومحبته",
   galleryEnabled: true,
   galleryTitle: "من ليلة الفرح",
@@ -276,14 +288,15 @@ export const DEFAULT_CONFIG: InviteConfig = {
   blessingEnabled: true,
   blessingText: "بارك الله لهما وبارك عليهما وجمع بينهما في خير",
   generalTitle: "دعوة خاصة",
-  generalLine: "لحضور حفل زفاف",
-  contractEnabled: true,
+  generalLine: "لحضور {المناسبة}",
+  contractEnabled: false,
   contractCaption: "على سُنّة الله ورسوله",
   coupleArtEnabled: true,
   contactEnabled: true,
   contactTitle: "للتواصل",
   contactText: "لأي سؤال أو مساعدة في الوصول، يسعدنا تواصلكم",
-  contacts: [{ name: "أحمد غاوي", phone: "+963992350038" }],
+  contacts: [],
+  texts: DEFAULT_TEXTS,
 };
 
 /* ------------------------------------------------------------------ *
@@ -355,6 +368,7 @@ export const mapEmbedUrl = (coords: string) => `https://maps.google.com/maps?q=$
 function sanitizeEvent(value: unknown, fallback: InviteEvent): InviteEvent {
   const v = (value && typeof value === "object" ? value : {}) as Partial<Record<keyof InviteEvent, unknown>>;
   return {
+    enabled: flag(v.enabled, true),
     title: text(v.title, fallback.title, 60),
     venue: text(v.venue, fallback.venue, 120),
     address: text(v.address, fallback.address, 200),
@@ -383,6 +397,7 @@ export function sanitizeConfig(input: unknown): InviteConfig {
     : d.rules;
 
   return {
+    occasion: text(v.occasion, d.occasion, 60),
     groomName: text(v.groomName, d.groomName, 80),
     groomShort: text(v.groomShort, d.groomShort, 40),
     brideDisplay: text(v.brideDisplay, d.brideDisplay, 40),
@@ -404,9 +419,14 @@ export function sanitizeConfig(input: unknown): InviteConfig {
     events: { men: sanitizeEvent(events.men, d.events.men), women: sanitizeEvent(events.women, d.events.women) },
     startsAt: typeof v.startsAt === "string" && (LOCAL_TIME.test(v.startsAt) || v.startsAt === "") ? v.startsAt : d.startsAt,
     utcOffset: typeof v.utcOffset === "string" && OFFSET.test(v.utcOffset) ? v.utcOffset : d.utcOffset,
+    hijriEnabled: flag(v.hijriEnabled, d.hijriEnabled),
+    countdownEnabled: flag(v.countdownEnabled, d.countdownEnabled),
+    rsvpEnabled: flag(v.rsvpEnabled, d.rsvpEnabled),
     rsvpOpen: flag(v.rsvpOpen, d.rsvpOpen),
     theme: isInviteTheme(v.theme) ? v.theme : d.theme,
     font: isInviteFont(v.font) ? v.font : d.font,
+    nameFont: isInviteFont(v.nameFont) ? v.nameFont : "",
+    logoTint: flag(v.logoTint, d.logoTint),
     metal: isInviteMetal(v.metal) ? v.metal : d.metal,
     status: (INVITE_STATUSES as readonly string[]).includes(String(v.status)) ? (v.status as InviteStatus) : d.status,
     endedTitle: text(v.endedTitle, d.endedTitle, 80),
@@ -438,13 +458,14 @@ export function sanitizeConfig(input: unknown): InviteConfig {
           })
           .filter((c) => c.phone)
       : d.contacts,
+    texts: sanitizeTexts(v.texts),
   };
 }
 
 /** Personal links: lowercase Latin, digits and dashes, e.g. "haifa" or "abu-omar". */
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 export const GENERAL_SLUG = "general";
-const RESERVED = new Set([GENERAL_SLUG, "api", "admin", "invite", "og", "favicon", "robots", "sitemap"]);
+const RESERVED = new Set([GENERAL_SLUG, "api", "admin", "edit", "invite", "p", "og", "favicon", "robots", "sitemap"]);
 
 export function isGuestSlug(value: unknown): value is string {
   return typeof value === "string" && SLUG_PATTERN.test(value) && !RESERVED.has(value);
@@ -452,6 +473,25 @@ export function isGuestSlug(value: unknown): value is string {
 
 export function partiesOf(parties: Parties): PartyKey[] {
   return parties === "both" ? PARTY_KEYS : [parties];
+}
+
+/** The parties this invitation has a place for: switched on, and not left entirely blank. */
+export function openParties(config: InviteConfig): PartyKey[] {
+  return PARTY_KEYS.filter((key) => {
+    const e = config.events[key];
+    return e.enabled && Boolean(e.title || e.venue || e.address || e.mapUrl || e.note);
+  });
+}
+
+/**
+ * The parties a link shows: the guest's own, or all of them on the general
+ * link. A guest of a party that was since removed sees what remains, never
+ * an invitation with no place on it.
+ */
+export function shownParties(config: InviteConfig, parties: Parties = "both"): PartyKey[] {
+  const open = openParties(config);
+  const own = open.filter((key) => partiesOf(parties).includes(key));
+  return own.length ? own : open;
 }
 
 /* ------------------------------------------------------------------ *
@@ -528,10 +568,51 @@ export function people(n: number): string {
   return `${arabicDigits(n)} ${n >= 3 && n <= 10 ? "أشخاص" : "شخصاً"}`;
 }
 
-/** "{groomFather}"-style placeholders split out, so names can be styled. */
-export function splitTemplate(line: string): (string | { key: string })[] {
-  return line.split(/(\{[a-zA-Z]+\})/).filter(Boolean).map((part) => (/^\{[a-zA-Z]+\}$/.test(part) ? { key: part.slice(1, -1) } : part));
+/*
+ * Tokens: words in braces that any phrase may use, filled with the
+ * invitation's own details. The admin offers them as buttons and writes the
+ * Arabic form; the English one (what older texts were saved with) means the same.
+ */
+export const TOKENS = [
+  { key: "occasion", ar: "المناسبة" },
+  { key: "groom", ar: "اسم العريس" },
+  { key: "bride", ar: "اسم العروس" },
+  { key: "groomFather", ar: "والد العريس" },
+  { key: "brideFather", ar: "والد العروس" },
+  { key: "groomFull", ar: "الاسم الكامل للعريس" },
+  { key: "families", ar: "العائلتان" },
+  { key: "date", ar: "التاريخ" },
+  { key: "name", ar: "اسم المدعو" },
+  { key: "link", ar: "الرابط" },
+  { key: "site", ar: "عنوان الدعوة" },
+] as const;
+export type TokenKey = (typeof TOKENS)[number]["key"];
+
+/** Shown in the names' own face when they come up inside a sentence. */
+export const NAME_TOKENS: readonly TokenKey[] = ["groom", "bride", "groomFather", "brideFather", "groomFull"];
+
+const TOKEN_BY_NAME = new Map<string, TokenKey>(TOKENS.flatMap((t) => [[t.key.toLowerCase(), t.key], [t.ar, t.key]] as const));
+
+export type TemplatePart = string | { key: TokenKey } | { unknown: string };
+
+/** A phrase cut at its tokens, so names can be styled and mistakes pointed out. */
+export function splitTemplate(line: string): TemplatePart[] {
+  return line
+    .split(/(\{[^{}]*\})/)
+    .filter(Boolean)
+    .map((part) => {
+      if (!/^\{[^{}]*\}$/.test(part)) return part;
+      const name = part.slice(1, -1).trim().replace(/\s+/g, " ");
+      const key = TOKEN_BY_NAME.get(name.toLowerCase());
+      return key ? { key } : { unknown: part };
+    });
 }
+
+/** The same phrase with every token in its Arabic form, for the admin's fields. */
+export const arabicTokens = (line: string) =>
+  splitTemplate(line)
+    .map((part) => (typeof part === "string" ? part : "key" in part ? `{${TOKENS.find((t) => t.key === part.key)!.ar}}` : part.unknown))
+    .join("");
 
 /** A father as the invitation names him: title, name, and "رحمه الله" after it if deceased. */
 export function fatherParts(config: InviteConfig, who: "groom" | "bride"): { title: string; name: string; after: string } {
@@ -544,16 +625,43 @@ export function fatherParts(config: InviteConfig, who: "groom" | "bride"): { tit
   };
 }
 
-/** A plain-text version of a line, for link previews and calendars. */
-export function fillTemplate(line: string, config: InviteConfig): string {
+/** What each token stands for on one link: the invitation's details, plus the guest's. */
+export type TokenExtras = { name?: string; link?: string; site?: string };
+
+export function tokenValue(key: TokenKey, config: InviteConfig, extras: TokenExtras = {}): string {
   const father = (who: "groom" | "bride") => {
     const f = fatherParts(config, who);
     return [f.title, f.name, f.after].filter(Boolean).join(" ");
   };
-  return line
-    .replace(/\{groomFather\}/g, father("groom"))
-    .replace(/\{brideFather\}/g, father("bride"))
-    .replace(/\{groom\}/g, config.groomShort);
+  switch (key) {
+    case "occasion":
+      return config.occasion;
+    case "groom":
+      return config.groomShort;
+    case "groomFull":
+      return config.groomName;
+    case "bride":
+      return config.brideDisplay;
+    case "groomFather":
+      return father("groom");
+    case "brideFather":
+      return father("bride");
+    case "families":
+      return config.families;
+    case "date": {
+      const date = describeDate(config.startsAt);
+      return date ? `${date.weekday} ${date.day} ${date.month}` : "";
+    }
+    default:
+      return extras[key] ?? "";
+  }
+}
+
+/** A phrase with its tokens filled in, as plain text. A token nobody knows leaves nothing behind. */
+export function fillTemplate(line: string, config: InviteConfig, extras: TokenExtras = {}): string {
+  return splitTemplate(line)
+    .map((part) => (typeof part === "string" ? part : "key" in part ? tokenValue(part.key, config, extras) : ""))
+    .join("");
 }
 
 /** Who the page greets: "الآنسة هيفاء", or nothing on the general link. */
@@ -564,7 +672,7 @@ export function addressee(guest: Pick<InviteGuest, "honorific" | "name"> | null)
 
 /**
  * Whether the invitation has given way to the thank-you page: forced from the
- * admin, or — on "auto" — once the wedding day is over (midnight, venue time).
+ * admin, or — on "auto" — once the day itself is over (midnight, venue time).
  */
 export function isEnded(config: InviteConfig, now = new Date()): boolean {
   if (config.status !== "auto") return config.status === "ended";
@@ -573,7 +681,7 @@ export function isEnded(config: InviteConfig, now = new Date()): boolean {
   return !Number.isNaN(end.getTime()) && now > end;
 }
 
-/** Replies stay open until the admin closes them or the wedding is over. */
+/** Replies stay open until the admin closes them or the day is over. */
 export function rsvpClosed(config: InviteConfig, now = new Date()): boolean {
-  return !config.rsvpOpen || isEnded(config, now);
+  return !config.rsvpEnabled || !config.rsvpOpen || isEnded(config, now);
 }

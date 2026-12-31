@@ -7,23 +7,23 @@ const WEEKDAY = fmt({ weekday: "long" });
 
 /**
  * A slip of a calendar: the month, then five days in a line — two before,
- * the wedding day larger in the middle on a heart, two after — read left
+ * the day itself larger in the middle on a heart, two after — read left
  * to right like the countdown.
  */
-export function WeddingCalendar({ startsAt }: { startsAt: string }) {
+export function DayStrip({ startsAt }: { startsAt: string }) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(startsAt);
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
-  const wedding = new Date(Date.UTC(year, month - 1, day));
+  const today = new Date(Date.UTC(year, month - 1, day));
   const days = [-2, -1, 0, 1, 2].map((offset) => new Date(Date.UTC(year, month - 1, day + offset)));
 
   return (
-    <div className="cal" role="img" aria-label={`${WEEKDAY.format(wedding)} ${arabicDigits(day)} ${MONTH.format(wedding)}`}>
-      <p className="cal__month">{MONTH.format(wedding)}</p>
+    <div className="cal" role="img" aria-label={`${WEEKDAY.format(today)} ${arabicDigits(day)} ${MONTH.format(today)}`}>
+      <p className="cal__month">{MONTH.format(today)}</p>
       <div className="cal__row" dir="ltr" aria-hidden="true">
         {days.map((date, i) =>
           i === 2 ? (
-            <span key={i} className="cal__day cal__day--wedding">
+            <span key={i} className="cal__day cal__day--main">
               <Heart className="cal__heart" />
               <span>{arabicDigits(date.getUTCDate())}</span>
             </span>
@@ -34,7 +34,7 @@ export function WeddingCalendar({ startsAt }: { startsAt: string }) {
           ),
         )}
       </div>
-      <p className="cal__weekday">{WEEKDAY.format(wedding)}</p>
+      <p className="cal__weekday">{WEEKDAY.format(today)}</p>
     </div>
   );
 }

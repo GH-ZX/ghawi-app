@@ -1,6 +1,6 @@
 /**
- * «أحمد ♥ كريمته» — the heart of the invitation: the groom, a heart, and
- * his bride (named only as the admin chooses; her own name never shows).
+ * The groom, a heart, and his bride, named as the owner chooses: her name,
+ * or «كريمته».
  */
 export function Couple({ groom, bride, className = "", as: Tag = "p" }: { groom: string; bride: string; className?: string; as?: "p" | "h1" }) {
   return (

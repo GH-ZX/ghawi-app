@@ -3,40 +3,42 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 /**
- * The couple's song: only the sound of the uploaded video plays, looping,
- * from the guest's first tap (browsers allow sound only after one). A small
- * button under the light/dark toggle pauses and resumes it.
+ * The couple's song: only the sound of the uploaded video plays, looping. It
+ * tries at once, which works where the browser already trusts the site; the
+ * others allow sound only from a guest's own touch, so the first one on the
+ * page starts it — the tap or the swipe that opens the envelope at the
+ * latest. The small button under the light/dark toggle turns it off and on.
  */
 export function Song({ src }: { src: string }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  /** The guest turned it off: nothing but the button brings it back. */
   const stopped = useRef(false);
 
   useEffect(() => {
     const audio = ref.current;
     if (!audio) return;
-    const start = (event: Event) => {
-      // The toggle button handles its own taps.
-      if ((event.target as Element | null)?.closest?.(".iv-song")) return;
-      if (stopped.current || !audio.paused) return;
-      audio.play().catch(() => undefined);
+    const start = () => {
+      if (!stopped.current && audio.paused) audio.play().catch(() => undefined);
     };
-    const events = ["pointerdown", "click", "touchend", "keydown"] as const;
-    events.forEach((e) => document.addEventListener(e, start, { capture: true, passive: true }));
-    return () => events.forEach((e) => document.removeEventListener(e, start, { capture: true }));
+    const onTouch = (event: Event) => {
+      // The button handles its own taps.
+      if (!(event.target as Element | null)?.closest?.(".iv-song")) start();
+    };
+    start();
+    // The end of a touch is what counts as the guest's own act; its beginning doesn't.
+    const events = ["pointerup", "touchend", "click", "keydown"] as const;
+    events.forEach((e) => document.addEventListener(e, onTouch, { capture: true, passive: true }));
+    return () => events.forEach((e) => document.removeEventListener(e, onTouch, { capture: true }));
   }, []);
 
   function toggle(event: MouseEvent) {
     event.stopPropagation();
     const audio = ref.current;
     if (!audio) return;
-    if (audio.paused) {
-      stopped.current = false;
-      audio.play().catch(() => undefined);
-    } else {
-      stopped.current = true;
-      audio.pause();
-    }
+    stopped.current = !audio.paused;
+    if (audio.paused) audio.play().catch(() => undefined);
+    else audio.pause();
   }
 
   return (
@@ -46,7 +48,6 @@ export function Song({ src }: { src: string }) {
         type="button"
         className="iv-mode iv-song"
         data-playing={playing || undefined}
-        onPointerDown={(e) => e.stopPropagation()}
         onClick={toggle}
         aria-label={playing ? "إيقاف الأغنية" : "تشغيل الأغنية"}
         aria-pressed={playing}

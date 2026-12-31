@@ -19,7 +19,7 @@ describe("POST /api/invite/rsvp", () => {
 
   /** Replies open: the admin's "live" status, whatever the date. */
   const setConfig = (config: Record<string, unknown>) =>
-    db.sqlite.prepare(`UPDATE invite_settings SET value = ?1 WHERE key = 'config'`).run(JSON.stringify(config));
+    db.sqlite.prepare(`INSERT OR REPLACE INTO invite_data (invite, key, value) VALUES ('invite', 'config', ?1)`).run(JSON.stringify(config));
 
   const addGuest = (slug: string, name: string, parties: "men" | "women" | "both", honorific = "") =>
     Number(db.sqlite.prepare(`INSERT INTO invite_guests (slug, name, parties, honorific) VALUES (?1, ?2, ?3, ?4)`).run(slug, name, parties, honorific).lastInsertRowid);
@@ -33,9 +33,8 @@ describe("POST /api/invite/rsvp", () => {
     setConfig({ status: "live", rsvpOpen: true });
   });
 
-  it("is closed once the wedding is over (the seeded date has passed)", async () => {
-    db.sqlite.exec(`DELETE FROM invite_settings WHERE key = 'config'`);
-    db.sqlite.exec(`INSERT INTO invite_settings (key, value) VALUES ('config', '{"startsAt":"2026-10-25T20:00","utcOffset":"+03:00","status":"auto"}')`);
+  it("is closed once the day is over", async () => {
+    setConfig({ startsAt: "2026-10-25T20:00", utcOffset: "+03:00", status: "auto" });
     addGuest("lina", "Lina", "women");
     const response = await reply({ slug: "lina", attending: true });
     expect(response.status).toBe(403);
@@ -91,28 +90,49 @@ describe("POST /api/invite/rsvp", () => {
 
   describe("the general link", () => {
     it("needs a name", async () => {
-      const response = await reply({ slug: "general", attending: true, name: "   " });
+      const response = await reply({ invite: "invite", slug: "general", attending: true, name: "   " });
       expect(response.status).toBe(400);
       expect(await response.json()).toEqual({ error: "need_name" });
     });
 
     it("adds a row per reply, covering both parties", async () => {
-      await reply({ slug: "general", attending: true, name: "Rami" });
-      await reply({ slug: "general", attending: true, name: "Rami" });
+      await reply({ invite: "invite", slug: "general", attending: true, name: "Rami" });
+      await reply({ invite: "invite", slug: "general", attending: true, name: "Rami" });
       expect(rows()).toHaveLength(2);
       expect(rows()[0]).toMatchObject({ guest_id: null, name: "Rami", men: 1, women: 1 });
     });
 
     it("allows eight replies an hour per IP", async () => {
-      for (let i = 0; i < 8; i += 1) expect((await reply({ slug: "general", attending: true, name: `Guest ${i}` })).status).toBe(200);
-      const ninth = await reply({ slug: "general", attending: true, name: "One more" });
+      for (let i = 0; i < 8; i += 1) expect((await reply({ invite: "invite", slug: "general", attending: true, name: `Guest ${i}` })).status).toBe(200);
+      const ninth = await reply({ invite: "invite", slug: "general", attending: true, name: "One more" });
       expect(ninth.status).toBe(429);
-      expect((await reply({ slug: "general", attending: true, name: "Elsewhere" }, "198.51.100.20")).status).toBe(200);
+      expect((await reply({ invite: "invite", slug: "general", attending: true, name: "Elsewhere" }, "198.51.100.20")).status).toBe(200);
     });
+  });
+
+  it("marks only the places the invitation has", async () => {
+    setConfig({ status: "live", rsvpOpen: true, events: { men: { enabled: false }, women: { enabled: true } } });
+    addGuest("abu-omar", "أبو عمر", "men");
+    await reply({ slug: "abu-omar", attending: true });
+    await reply({ invite: "invite", slug: "general", attending: true, name: "Rami" });
+    expect(rows().map((row) => [row.men, row.women])).toEqual([[0, 1], [0, 1]]);
+  });
+
+  it("keeps each invitation's replies to itself", async () => {
+    db.sqlite.exec(`INSERT INTO invites (id, label) VALUES ('lina', 'Lina')`);
+    db.sqlite.exec(`INSERT INTO invite_data (invite, key, value) VALUES ('lina', 'config', '{"status":"live"}')`);
+    addGuest("haifa", "Haifa", "both");
+    db.sqlite.exec(`UPDATE invite_guests SET invite = 'lina' WHERE slug = 'haifa'`);
+    setConfig({ status: "live", rsvpOpen: false });
+    // The guest's own invitation decides, whatever address the page was opened at.
+    expect((await reply({ invite: "invite", slug: "haifa", attending: true })).status).toBe(200);
+    expect((await reply({ invite: "lina", slug: "general", attending: true, name: "Rami" })).status).toBe(200);
+    expect((await reply({ invite: "nobody", slug: "general", attending: true, name: "Rami" })).status).toBe(404);
+    expect(db.rows(`SELECT invite FROM invite_rsvps`)).toEqual([{ invite: "lina" }, { invite: "lina" }]);
   });
 
   it("answers 503 without a database", async () => {
     state.env = {};
-    expect((await reply({ slug: "general", attending: true, name: "Rami" })).status).toBe(503);
+    expect((await reply({ invite: "invite", slug: "general", attending: true, name: "Rami" })).status).toBe(503);
   });
 });

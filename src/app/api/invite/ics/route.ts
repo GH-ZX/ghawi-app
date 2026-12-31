@@ -1,5 +1,6 @@
-import { INVITE_URL, startInstant, type PartyKey } from "@/lib/invite";
-import { inviteDb, loadConfig } from "@/lib/invite-server";
+import { fillTemplate, openParties, startInstant, type PartyKey } from "@/lib/invite";
+import { inviteUrl, isInviteId } from "@/lib/invite-domains";
+import { inviteDb, inviteExists, loadConfig } from "@/lib/invite-server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,15 @@ function fold(line: string): string {
   return out.join("\r\n");
 }
 
-/** One party as a calendar file, with a reminder the evening before. */
+/** One party as a calendar file, with a reminder the evening before: ?invite=<id>&party=men. */
 export async function GET(request: Request) {
-  const party = new URL(request.url).searchParams.get("party");
-  if (party !== "men" && party !== "women") return new Response("Unknown party", { status: 404 });
-
-  const config = await loadConfig(await inviteDb());
+  const query = new URL(request.url).searchParams;
+  const party = query.get("party");
+  const invite = query.get("invite");
+  const db = await inviteDb();
+  if (!isInviteId(invite) || !(await inviteExists(db, invite))) return new Response("Unknown invitation", { status: 404 });
+  const config = await loadConfig(db, invite);
+  if ((party !== "men" && party !== "women") || !openParties(config).includes(party)) return new Response("Unknown party", { status: 404 });
   const event = config.events[party as PartyKey];
   const start = startInstant(config.startsAt, config.utcOffset);
   if (!start) return new Response("No date yet", { status: 404 });
@@ -41,13 +45,13 @@ export async function GET(request: Request) {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${party}-${stamp(start)}@invite.ghawi.app`,
+    `UID:${invite}-${party}-${stamp(start)}@ghawi.app`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    `SUMMARY:${escape(`${event.title} · زفاف ${config.groomShort}`)}`,
+    `SUMMARY:${escape([event.title, fillTemplate("{المناسبة} {اسم العريس}", config)].filter(Boolean).join(" · "))}`,
     `LOCATION:${escape([event.venue, event.address].filter(Boolean).join("، "))}`,
-    `DESCRIPTION:${escape([event.note, event.mapUrl, INVITE_URL].filter(Boolean).join("\n"))}`,
+    `DESCRIPTION:${escape([event.note, event.mapUrl, inviteUrl(invite)].filter(Boolean).join("\n"))}`,
     ...(event.mapUrl ? [`URL:${event.mapUrl}`] : []),
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
@@ -61,7 +65,7 @@ export async function GET(request: Request) {
   return new Response(lines.join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="wedding-${party}.ics"`,
+      "Content-Disposition": `attachment; filename="${invite}-${party}.ics"`,
       "Cache-Control": "no-store",
     },
   });

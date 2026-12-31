@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { isGuestSlug, isInviteTheme, isParties } from "@/lib/invite";
-import { requireAdminDb } from "@/lib/invite-server";
+import { requireEditor } from "@/lib/invite-server";
 
 /*
- * Admin → Invitation → Guests: everyone with a personal link, how often
+ * The invitation editor → Guests: everyone with a personal link, how often
  * they opened it, and their reply; plus the replies from the general link.
  */
 
@@ -52,8 +52,8 @@ async function read(request: Request): Promise<GuestInput | null> {
   }
 }
 
-export async function GET() {
-  const auth = await requireAdminDb();
+export async function GET(request: Request) {
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
 
   try {
@@ -65,14 +65,16 @@ export async function GET() {
                   r.id AS rsvp_id, r.attending, r.men, r.women, r.message, r.updated_at AS replied_at
            FROM invite_guests g
            LEFT JOIN invite_rsvps r ON r.guest_id = g.id
-           ORDER BY g.id DESC`,
+           WHERE g.invite = ?1 ORDER BY g.id DESC`,
         )
+        .bind(auth.invite)
         .all(),
       auth.db
         .prepare(
           `SELECT id, name, attending, men, women, message, created_at
-           FROM invite_rsvps WHERE guest_id IS NULL ORDER BY id DESC LIMIT 500`,
+           FROM invite_rsvps WHERE guest_id IS NULL AND invite = ?1 ORDER BY id DESC LIMIT 500`,
         )
+        .bind(auth.invite)
         .all(),
     ]);
     return NextResponse.json({ guests: guests.results ?? [], general: general.results ?? [] }, { headers: noStore });
@@ -82,7 +84,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminDb();
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   const input = await read(request);
   if (!input) return fail("invalid_json");
@@ -92,10 +94,10 @@ export async function POST(request: Request) {
   try {
     const row = await auth.db
       .prepare(
-        `INSERT INTO invite_guests (slug, name, honorific, parties, seats, theme, note)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) RETURNING id`,
+        `INSERT INTO invite_guests (slug, name, honorific, parties, seats, theme, note, invite)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id`,
       )
-      .bind(guest.slug, guest.name, guest.honorific, guest.parties, guest.seats, guest.theme, guest.note)
+      .bind(guest.slug, guest.name, guest.honorific, guest.parties, guest.seats, guest.theme, guest.note, auth.invite)
       .first<{ id: number }>();
     return NextResponse.json({ ok: true, id: row?.id }, { headers: noStore });
   } catch (error) {
@@ -104,7 +106,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireAdminDb();
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   const input = await read(request);
   if (!input) return fail("invalid_json");
@@ -117,9 +119,9 @@ export async function PATCH(request: Request) {
     await auth.db
       .prepare(
         `UPDATE invite_guests SET slug = ?1, name = ?2, honorific = ?3, parties = ?4, seats = ?5, theme = ?6, note = ?7
-         WHERE id = ?8`,
+         WHERE id = ?8 AND invite = ?9`,
       )
-      .bind(guest.slug, guest.name, guest.honorific, guest.parties, guest.seats, guest.theme, guest.note, id)
+      .bind(guest.slug, guest.name, guest.honorific, guest.parties, guest.seats, guest.theme, guest.note, id, auth.invite)
       .run();
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch (error) {
@@ -128,15 +130,15 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await requireAdminDb();
+  const auth = await requireEditor(request);
   if ("error" in auth) return fail(auth.error, auth.status);
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id < 1) return fail("bad_id");
   try {
     // D1 enforces foreign keys, but delete the reply explicitly so it never lingers.
     await auth.db.batch([
-      auth.db.prepare(`DELETE FROM invite_rsvps WHERE guest_id = ?1`).bind(id),
-      auth.db.prepare(`DELETE FROM invite_guests WHERE id = ?1`).bind(id),
+      auth.db.prepare(`DELETE FROM invite_rsvps WHERE guest_id = ?1 AND invite = ?2`).bind(id, auth.invite),
+      auth.db.prepare(`DELETE FROM invite_guests WHERE id = ?1 AND invite = ?2`).bind(id, auth.invite),
     ]);
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch {

@@ -2,14 +2,18 @@
 
 import { useState, type FormEvent } from "react";
 import type { InviteRsvp } from "@/lib/invite";
+import type { TextKey } from "@/lib/invite-texts";
 import { burst } from "./confetti";
 
 type Props = {
+  invite: string;
   slug: string;
   /** null on the general link: the guest writes their own name. */
   guestName: string | null;
   existing: InviteRsvp | null;
   closed: boolean;
+  /** The page's phrases, tokens filled in. */
+  text: (key: TextKey) => string;
 };
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -20,8 +24,8 @@ const ERRORS: Record<string, string> = {
   rate_limited: "وصلنا عدد كبير من الردود من هذا الجهاز، حاولوا بعد قليل.",
 };
 
-/** "هل ستشاركوننا الفرح؟" — yes or no; a no may leave a greeting for the couple, or skip it. */
-export function RsvpForm({ slug, guestName, existing, closed }: Props) {
+/** Yes or no; a no may leave a greeting for the couple, or skip it. */
+export function RsvpForm({ invite, slug, guestName, existing, closed, text }: Props) {
   const isGeneral = guestName === null;
   const [attending, setAttending] = useState<boolean | null>(existing ? existing.attending : null);
   const [name, setName] = useState(isGeneral ? "" : (guestName ?? ""));
@@ -44,6 +48,7 @@ export function RsvpForm({ slug, guestName, existing, closed }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          invite,
           slug,
           name: name.trim(),
           attending,
@@ -67,15 +72,11 @@ export function RsvpForm({ slug, guestName, existing, closed }: Props) {
         <span className="rsvp-done__icon" aria-hidden="true">
           {attending ? "♡" : "✿"}
         </span>
-        <h3>{attending ? "وصلنا تأكيدكم، شكراً من القلب" : "وصلنا ردّكم، ونقدّر محبتكم"}</h3>
-        <p>
-          {attending
-            ? "ننتظركم بشوق، وسيكون حضوركم أجمل ما في الفرح."
-            : "سنفتقدكم، ودعواتكم تصلنا وتكفينا."}
-        </p>
+        <h3>{text(attending ? "rsvpYesTitle" : "rsvpNoTitle")}</h3>
+        <p>{text(attending ? "rsvpYesText" : "rsvpNoText")}</p>
         {!isGeneral && !closed ? (
           <button type="button" className="iv-link" onClick={() => setEditing(true)}>
-            تعديل الرد
+            {text("rsvpEdit")}
           </button>
         ) : null}
       </div>
@@ -85,8 +86,8 @@ export function RsvpForm({ slug, guestName, existing, closed }: Props) {
   if (closed) {
     return (
       <div className="rsvp-done">
-        <h3>تأكيد الحضور مغلق الآن</h3>
-        <p>للتواصل بشأن الحضور، راسلوا العائلة مباشرة.</p>
+        <h3>{text("rsvpClosedTitle")}</h3>
+        <p>{text("rsvpClosedText")}</p>
       </div>
     );
   }
@@ -95,26 +96,26 @@ export function RsvpForm({ slug, guestName, existing, closed }: Props) {
     <form className="rsvp" onSubmit={submit} noValidate>
       {isGeneral ? (
         <label className="field">
-          <span>الاسم</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" placeholder="مثلاً: عائلة أبو محمد" />
+          <span>{text("rsvpName")}</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" placeholder={text("rsvpNameHint")} />
         </label>
       ) : null}
 
       <div className="rsvp__choices" role="radiogroup" aria-label="الحضور">
         <button type="button" role="radio" aria-checked={attending === true} className="choice" onClick={() => setAttending(true)}>
           <span className="choice__mark" aria-hidden="true" />
-          بكل سرور، سنحضر
+          {text("rsvpYes")}
         </button>
         <button type="button" role="radio" aria-checked={attending === false} className="choice" onClick={() => setAttending(false)}>
           <span className="choice__mark" aria-hidden="true" />
-          نعتذر عن الحضور
+          {text("rsvpNo")}
         </button>
       </div>
 
       {attending === false ? (
         <label className="field">
-          <span>تحية للعروسين (اختياري، يمكنكم تخطّيها)</span>
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={400} rows={3} placeholder="بالرفاه والبنين، ألف مبروك…" />
+          <span>{text("rsvpGreeting")}</span>
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={400} rows={3} placeholder={text("rsvpGreetingHint")} />
         </label>
       ) : null}
 
@@ -125,7 +126,7 @@ export function RsvpForm({ slug, guestName, existing, closed }: Props) {
       ) : null}
 
       <button type="submit" className="iv-btn iv-btn--solid" disabled={attending === null || status === "sending"}>
-        {status === "sending" ? "جارٍ الإرسال…" : "أرسل الرد"}
+        {status === "sending" ? "جارٍ الإرسال…" : text("rsvpSend")}
       </button>
     </form>
   );

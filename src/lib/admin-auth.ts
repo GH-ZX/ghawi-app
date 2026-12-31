@@ -99,6 +99,12 @@ async function derive(
   return new Uint8Array(bits);
 }
 
+/** A password in the stored format, at the Workers ceiling of iterations. */
+export async function hashSecret(password: string, iterations = 100_000): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${iterations}$${toBase64(salt)}$${toBase64(await derive(password, salt, iterations))}`;
+}
+
 /** Constant-time comparison so a wrong prefix cannot be probed. */
 function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
@@ -145,31 +151,33 @@ async function hmac(secret: string, message: string): Promise<Uint8Array> {
 }
 
 /** `base64url(payload).base64url(signature)` — tamper-evident, no storage needed. */
-export async function createSessionToken(secret: string, username: string): Promise<string> {
-  const payload = `${username}.${Date.now() + SESSION_TTL_SECONDS * 1000}`;
+export async function createSessionToken(secret: string, username: string, ttlSeconds = SESSION_TTL_SECONDS): Promise<string> {
+  const payload = `${username}.${Date.now() + ttlSeconds * 1000}`;
   const encodedPayload = toBase64Url(encoder.encode(payload));
   const signature = toBase64Url(await hmac(secret, encodedPayload));
   return `${encodedPayload}.${signature}`;
 }
 
-export async function verifySessionToken(
-  secret: string,
-  token: string | undefined,
-): Promise<boolean> {
-  if (!token) return false;
+/** Who a valid, unexpired token was made for, or null. */
+export async function readSessionToken(secret: string, token: string | undefined): Promise<string | null> {
+  if (!token) return null;
 
   const separator = token.lastIndexOf(".");
-  if (separator <= 0) return false;
+  if (separator <= 0) return null;
 
   const payload = token.slice(0, separator);
   const signature = token.slice(separator + 1);
 
   const expected = toBase64Url(await hmac(secret, payload));
-  if (!timingSafeEqual(encoder.encode(signature), encoder.encode(expected))) return false;
+  if (!timingSafeEqual(encoder.encode(signature), encoder.encode(expected))) return null;
 
   const [username, expiresAt] = fromBase64Url(payload).split(".");
-  if (!username || !expiresAt) return false;
-  return Number(expiresAt) > Date.now();
+  if (!username || !expiresAt) return null;
+  return Number(expiresAt) > Date.now() ? username : null;
+}
+
+export async function verifySessionToken(secret: string, token: string | undefined): Promise<boolean> {
+  return (await readSessionToken(secret, token)) !== null;
 }
 
 export const sessionCookieOptions = {

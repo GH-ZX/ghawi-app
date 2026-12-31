@@ -1,15 +1,15 @@
 /*
- * Admin → Other → Wedding invitation (/admin/other). Only that page loads
- * this, with the invitation's fonts; the main admin carries none of it.
+ * The invitations' editor: Admin → Other (/admin/other) and each invitation's
+ * own /edit. Only those load this, with the invitations' fonts; the main admin
+ * carries none of it. Arabic, right to left.
  */
 
-/* Admin → Invitation (Arabic, right to left) */
 .ivp { display: flex; flex-direction: column; gap: 16px; }
 .ivp__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .ivp__head h2 { font-size: 22px; font-weight: 800; }
 .ivp__head p { margin-top: 4px; font-size: 14px; }
 .ivp__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 760px) { .ivp__kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .ivp__kpis { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 .ivp__general { display: flex; flex-direction: column; gap: 12px; }
 .ivp__general-text { display: flex; flex-direction: column; gap: 2px; }
 .ivp__subhead { font-size: 16px; font-weight: 800; margin-top: 10px; }
@@ -33,10 +33,7 @@
 .ivp__slug:focus-within { border-color: var(--accent); }
 .ivp .textarea.ivp__short { min-height: 70px; }
 
-.ivp__settings { display: flex; flex-direction: column; gap: 14px; padding-bottom: 80px; }
-.ivp__set { border: 1px solid var(--line); margin: 0; min-width: 0; }
-.ivp__set legend { float: inline-start; width: 100%; font-size: 16px; font-weight: 800; margin-bottom: 14px; padding: 0; }
-.ivp__set legend + * { clear: both; }
+.ivp__settings { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ivp__rules { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .ivp__rule { width: 100%; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
 @media (min-width: 760px) { .ivp__rule { grid-template-columns: 150px 1fr 1.6fr auto; align-items: center; } }
@@ -46,21 +43,20 @@
 .ivp__logo-actions { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; }
 .ivp__logo-actions label.btn { cursor: pointer; }
 
-/* The monogram outside the invitation's own stylesheet. */
-.ivp .mono { width: 100%; height: 100%; }
-.ivp .mono__frame circle { fill: none; stroke: #b08a45; stroke-width: 1.3; }
-.ivp .mono__frame .mono__thin { stroke-width: .6; }
-.ivp .mono__gem { fill: #b08a45; }
-.ivp .mono__logo { fill: #7a1f2b; }
+/* The mark outside the invitation's own stylesheet; its ink comes from the preview box. */
+.ivp .mono { display: block; width: 100%; height: 100%; }
+.ivp .mono--img { object-fit: contain; }
+.ivp .mono--mask { background: var(--mono-ink); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.ivp .mono__rings circle { fill: none; stroke: var(--mono-ink); }
+.ivp .mono__logo { fill: var(--mono-ink); }
 .ivp__font-sample { display: block; font-family: var(--f-ruqaa), serif; font-size: 30px; font-weight: 700; line-height: 1.5; color: var(--ink); text-align: center; padding: 4px 0; }
-.ivp__font-sample span { color: #b08a45; font-size: .55em; vertical-align: middle; }
 .ivp__font-sample[data-font="naskh"] { font-family: var(--f-amiri), serif; }
 .ivp__font-sample[data-font="messiri"] { font-family: var(--f-messiri), serif; font-size: 25px; }
 .ivp__font-sample[data-font="kufi"] { font-family: var(--f-kufi), sans-serif; font-size: 24px; }
 .ivp__font-sample[data-font="marhey"] { font-family: var(--f-marhey), sans-serif; font-size: 23px; }
 .ivp__font-sample[data-font="cairo"] { font-family: var(--f-cairo), sans-serif; font-size: 23px; }
 
-/* Admin → Invitation → Photos */
+/* Photos */
 .ivp__photos { display: flex; flex-direction: column; gap: 14px; }
 .ivp__upload { display: flex; flex-direction: column; gap: 12px; border-style: dashed; transition: border-color .2s ease, background-color .2s ease; }
 .ivp__upload[data-drag] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
@@ -89,5 +85,72 @@
 .ivp__qr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ivp__qr-canvas { width: 100%; height: auto; aspect-ratio: 1080 / 1380; border-radius: 14px; background: var(--surface-2); opacity: .4; transition: opacity .3s ease; }
 .ivp__qr-canvas[data-ready] { opacity: 1; }
-.ivp__set-note { margin: -6px 0 12px; max-width: 70ch; }
 .ivp__song { display: block; width: 100%; max-width: 420px; margin: 0 0 8px; }
+
+/* The settings beside the invitation itself, as it is being edited. */
+.admin__main[data-wide] { max-width: 1240px; }
+.ivp__head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ivp__head p a { color: inherit; }
+.ivp__studio { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
+
+.ivp__sec > summary { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; padding-inline-end: 44px; cursor: pointer; list-style: none; position: relative; border-radius: inherit; }
+.ivp__sec > summary::-webkit-details-marker { display: none; }
+.ivp__sec > summary::after { content: ""; position: absolute; inset-inline-end: 20px; top: calc(50% - 6px); width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.ivp__sec[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.ivp__sec > summary strong { font-size: 16px; font-weight: 800; }
+.ivp__sec > summary .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ivp__sec[open] > summary .small { display: none; }
+.ivp__sec-body { padding: 4px 18px 20px; align-items: start; }
+.ivp__sec-body > .btn { justify-self: start; }
+
+.ivp__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ivp__chip { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 0 12px; min-height: 32px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ivp__chip[aria-pressed="true"] { border-color: var(--accent); background: var(--tile); color: var(--accent-text); }
+/* The words a phrase can take, only while it is being written. */
+.ivp__chips--tokens { display: none; }
+.ivp__phrase:focus-within .ivp__chips--tokens { display: flex; }
+.ivp__reads { line-height: 1.7; white-space: pre-wrap; }
+.ivp__reads b { font-weight: 800; color: var(--accent-text); }
+
+.ivp__place { border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.ivp__place[data-off] { border-style: dashed; }
+.ivp__place-head { flex-wrap: wrap; }
+.ivp__place[data-off] strong { color: var(--muted); }
+
+.ivp__picks { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.ivp__pickone { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 12px; text-align: start; font: inherit; font-size: 14px; color: inherit; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; }
+.ivp__pickone[aria-checked="true"] { border-color: var(--accent); background: var(--tile); }
+
+.ivp__share { width: min(100%, 380px); display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface-2); }
+.ivp__share img { width: 100%; height: auto; aspect-ratio: 1200 / 630; margin-bottom: 8px; }
+.ivp__share > :not(img) { padding-inline: 14px; }
+.ivp__share-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ivp__share [dir="ltr"] { text-align: right; }
+
+/* On a phone the preview covers the screen, above the bar that opens it. */
+.ivp__live { position: fixed; z-index: 30; inset-inline: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.ivp__live .ivp__savebar { position: static; flex: 1; border: 0; box-shadow: none; background: none; padding: 0; margin: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ivp__phone { display: none; position: relative; }
+.ivp__phone iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--surface-2); }
+.ivp__phone-wait { position: absolute; inset: calc(50% - 10px) auto auto calc(50% - 10px); }
+.ivp__live[data-open] { top: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding-top: 0; padding-inline: 0; }
+.ivp__live[data-open] .ivp__phone { display: block; flex: 1; min-height: 0; }
+.ivp__live[data-open] > :not(.ivp__phone) { margin-inline: 12px; flex: none; }
+@media (min-width: 1100px) {
+  .ivp__studio { grid-template-columns: minmax(0, 1fr) 390px; align-items: start; padding-bottom: 0; }
+  .ivp__live, .ivp__live[data-open] { position: sticky; inset: auto; top: 16px; z-index: 1; height: calc(100dvh - 32px); max-height: 860px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding: 0; gap: 10px; background: none; border: 0; }
+  .ivp__live .ivp__phone { display: block; flex: 1; min-height: 0; border: 8px solid var(--ink); border-radius: 38px; overflow: hidden; background: var(--surface-2); }
+  .ivp__live > :not(.ivp__phone), .ivp__live[data-open] > :not(.ivp__phone) { margin: 0; flex: none; }
+  .ivp__live .ivp__savebar { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; }
+  .ivp__live .ivp__savebar[data-dirty] { border-color: var(--accent); }
+  .ivp__live-toggle { display: none; }
+}
+
+/* The list of invitations */
+.ivp__invites { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.ivp__invite { display: flex; flex-direction: column; gap: 10px; }
+.ivp__invite-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ivp__invite h3 { font-size: 17px; font-weight: 800; }
+.ivp__invite-top a { color: var(--accent-text); word-break: break-all; }
+.ivp__code { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--tile); }
+.ivp__code strong { font-family: var(--font-mono); font-size: 20px; letter-spacing: .06em; user-select: all; }

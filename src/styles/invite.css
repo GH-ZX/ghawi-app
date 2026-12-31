@@ -1,5 +1,5 @@
 /*
- * invite.ghawi.app — the wedding invitation.
+ * The invitations (invite.ghawi.app and the others).
  *
  * Six themes (ivory, navy, blush, terracotta, white, sage), each light by default with a
  * dark half the guest can switch to. Tokens sit on :root, chosen by the
@@ -344,6 +344,32 @@
   --display-scale: 0.74;
 }
 
+/* Names and headings in a face of their own, when the owner picks one. */
+.iv[data-name-font="classic"] {
+  --display: var(--f-ruqaa), "Aref Ruqaa", serif;
+  --display-scale: 1;
+}
+.iv[data-name-font="naskh"] {
+  --display: var(--f-amiri), "Amiri", serif;
+  --display-scale: 0.92;
+}
+.iv[data-name-font="messiri"] {
+  --display: var(--f-messiri), serif;
+  --display-scale: 0.82;
+}
+.iv[data-name-font="kufi"] {
+  --display: var(--f-kufi), sans-serif;
+  --display-scale: 0.8;
+}
+.iv[data-name-font="marhey"] {
+  --display: var(--f-marhey), sans-serif;
+  --display-scale: 0.78;
+}
+.iv[data-name-font="cairo"] {
+  --display: var(--f-cairo), sans-serif;
+  --display-scale: 0.74;
+}
+
 /* ------------------------------------------------------------------ *
  *  Base
  * ------------------------------------------------------------------ */
@@ -462,7 +488,7 @@ button {
 }
 
 /* ------------------------------------------------------------------ *
- *  Monogram and «أحمد ♥ كريمته»
+ *  The mark and the couple
  * ------------------------------------------------------------------ */
 
 .mono {
@@ -472,21 +498,21 @@ button {
 .mono--img {
   object-fit: contain;
 }
-.mono__frame circle {
+/* A logo in one colour: its shape is the mask, the theme's ink the paint. */
+.mono--mask {
+  aspect-ratio: 1;
+  background: var(--mono-ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.mono__rings circle {
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.3;
-}
-.mono__frame .mono__thin {
-  stroke-width: 0.6;
-}
-.mono__gem {
-  fill: var(--gold);
+  stroke: var(--mono-ink);
 }
 .mono__logo {
   fill: var(--mono-ink);
 }
-/* The couple's logo wears the theme's main colour, like their names. */
+/* The mark wears the theme's main colour, like their names. */
 .iv {
   --mono-ink: var(--accent);
 }
@@ -526,6 +552,9 @@ button {
   justify-content: center;
   gap: clamp(26px, 6svh, 48px);
   padding: 0 16px;
+  /* A swipe opens the envelope too. Kept from the browser, it ends as a touch
+     of the guest's own, which is what lets the song start. */
+  touch-action: none;
   background:
     radial-gradient(60% 45% at 50% 55%, color-mix(in srgb, var(--gold-2) 22%, transparent), transparent 75%),
     var(--bg);
@@ -1023,20 +1052,13 @@ button {
   line-height: 2.1;
   max-width: 21em;
 }
-.iv-father {
-  white-space: nowrap;
-}
 .iv-father__after {
   font-size: 0.78em;
   color: var(--gold);
 }
-.iv-father__name {
-  font-weight: 700;
-  color: var(--accent);
-}
-/* The groom's name inside the sentence: his own face, a touch larger,
-   with a fine gold underline. */
-.iv-groom {
+/* Names inside a sentence — the couple's and their fathers' — in the names'
+   own face, a touch larger, with a fine gold underline. */
+.iv-name {
   font-family: var(--display);
   font-weight: 700;
   font-size: calc(1.55em * var(--display-scale));
@@ -1044,6 +1066,12 @@ button {
   color: var(--accent);
   padding: 0 0.12em;
   background: linear-gradient(90deg, transparent, var(--gold), transparent) 50% 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Fathers' names are longer: a little smaller, so title and name keep to a line. */
+.iv-name--father {
+  font-size: calc(1.4em * var(--display-scale));
 }
 .iv-for {
   margin-top: 14px;
@@ -1764,6 +1792,7 @@ button {
   padding: 24px 20px;
   text-align: center;
   cursor: pointer;
+  touch-action: none;
   background:
     radial-gradient(55% 40% at 50% 45%, color-mix(in srgb, var(--gold-2) 24%, transparent), transparent 75%),
     var(--bg);
@@ -1899,7 +1928,7 @@ button {
   color: color-mix(in srgb, var(--ink) 32%, transparent);
   font-size: 16px;
 }
-.cal__day--wedding {
+.cal__day--main {
   position: relative;
   z-index: 1;
   min-width: 64px;
@@ -1917,7 +1946,7 @@ button {
   fill: var(--accent);
   filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--accent) 35%, transparent));
 }
-.cal__day--wedding > span {
+.cal__day--main > span {
   translate: 0 -0.08em;
 }
 .is-in .cal__heart {
@@ -2222,6 +2251,19 @@ button {
   color: var(--muted);
   text-decoration: none;
   unicode-bidi: isolate;
+}
+
+/* The editor's live preview: everything already in place, nothing arriving late. */
+.iv[data-instant] [data-reveal],
+.iv[data-instant] .frame,
+.iv[data-instant] .frame > *,
+.iv[data-instant] .couple--hero > *,
+.iv[data-instant] .iv-tap,
+.iv[data-instant] .iv-cue {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  transition: none;
 }
 
 /* The song toggle sits just below the light/dark one. */

@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { describeDate, metalColor, THEME_SWATCHES, type InviteConfig, type InviteTheme } from "@/lib/invite";
-import { monogramSvg } from "@/lib/invite-mark";
+import { describeDate, fillTemplate, metalColor, THEME_SWATCHES, type InviteConfig, type InviteTheme } from "@/lib/invite";
+import { ringsMark, svgSrc } from "@/lib/invite-mark";
 
 /*
  * A printable QR card for one invitation link (or the general one): the
- * guest's name, the code in the theme's colours with the أ إ monogram at
- * its heart, the date and the link. Drawn on a canvas at 1080 × 1380, so
+ * guest's name, the code in the theme's colours with the invitation's mark
+ * at its heart, the date and the link. Drawn on a canvas at 1080 × 1380, so
  * the PNG is sharp on paper and on a phone.
  */
 
@@ -21,6 +21,8 @@ type CardProps = {
   to: string;
   theme: InviteTheme;
   config: InviteConfig;
+  /** The uploaded logo; the two rings stand in without one. */
+  logoUrl: string | null;
 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -37,6 +39,24 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** The invitation's mark on a canvas of its own, in the card's ink when the logo takes a colour. */
+async function inkedMark(logoUrl: string | null, tint: boolean, ink: string): Promise<HTMLCanvasElement> {
+  const image = await loadImage(logoUrl ?? svgSrc(ringsMark(ink, 480)));
+  const canvas = document.createElement("canvas");
+  const scale = 480 / Math.max(image.naturalWidth || 480, image.naturalHeight || 480);
+  canvas.width = Math.round((image.naturalWidth || 480) * scale);
+  canvas.height = Math.round((image.naturalHeight || 480) * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  if (logoUrl && tint) {
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  return canvas;
+}
+
 /** Shrinks the font until the text fits `max` pixels wide. */
 function fitText(ctx: CanvasRenderingContext2D, text: string, font: (size: number) => string, size: number, max: number) {
   let s = size;
@@ -47,7 +67,7 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, font: (size: numbe
   }
 }
 
-async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config }: CardProps) {
+async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config, logoUrl }: CardProps) {
   const [paper, ink] = THEME_SWATCHES[theme];
   const gold = metalColor(config.metal, theme);
   const ctx = canvas.getContext("2d");
@@ -91,7 +111,7 @@ async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config }: 
   const general = !to;
   ctx.fillStyle = gold;
   ctx.font = text(44);
-  ctx.fillText(general ? `${config.generalTitle} ${config.generalLine}` : "دعوة خاصة", W / 2, 170);
+  ctx.fillText(fillTemplate(general ? `${config.generalTitle} ${config.generalLine}` : config.texts.envelopeLabel, config), W / 2, 170);
   ctx.fillStyle = ink;
   const name = general ? `${config.groomShort} ♥ ${config.brideDisplay}` : to;
   fitText(ctx, name, display, 96, W - 220);
@@ -157,15 +177,14 @@ async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config }: 
 
   const cx = ox + centre * m;
   const cy = oy + centre * m;
-  // The letters alone, no ring: ring lines near the modules read as code.
   const logo = clear * m * 1.7;
-  const svg = monogramSvg({ ink, gold, size: 240, ring: false });
-  const mark = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  const mark = await inkedMark(logoUrl, config.logoTint, ink);
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(cx, cy, logo / 2 + m * 0.4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.drawImage(mark, cx - logo / 2, cy - logo / 2, logo, logo);
+  const fit = Math.min(logo / mark.width, logo / mark.height);
+  ctx.drawImage(mark, cx - (mark.width * fit) / 2, cy - (mark.height * fit) / 2, mark.width * fit, mark.height * fit);
 
   // How to use it, when, and where.
   ctx.fillStyle = ink;
@@ -177,7 +196,7 @@ async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config }: 
   if (date) {
     ctx.fillStyle = ink;
     ctx.font = text(38, 700);
-    ctx.fillText(`${date.weekday} ${date.day} ${date.month} ${date.year} · الساعة ${date.time}`, W / 2, 1210);
+    ctx.fillText(`${date.weekday} ${date.day} ${date.month} ${date.year} · ${config.texts.timePrefix} ${date.time}`, W / 2, 1210);
   }
   ctx.direction = "ltr";
   ctx.fillStyle = gold;
@@ -185,7 +204,7 @@ async function drawCard(canvas: HTMLCanvasElement, { link, to, theme, config }: 
   ctx.fillText(link.replace(/^https?:\/\//, ""), W / 2, 1282);
 }
 
-export function QrDialog({ link, to, theme, config, message, onClose }: CardProps & { message: string; onClose: () => void }) {
+export function QrDialog({ link, to, theme, config, logoUrl, message, onClose }: CardProps & { message: string; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -196,7 +215,7 @@ export function QrDialog({ link, to, theme, config, message, onClose }: CardProp
     const canvas = canvasRef.current;
     if (!canvas) return;
     let cancelled = false;
-    drawCard(canvas, { link, to, theme, config })
+    drawCard(canvas, { link, to, theme, config, logoUrl })
       .then(() => {
         if (cancelled) return;
         setReady(true);
@@ -207,7 +226,7 @@ export function QrDialog({ link, to, theme, config, message, onClose }: CardProp
     return () => {
       cancelled = true;
     };
-  }, [link, to, theme, config, fileName]);
+  }, [link, to, theme, config, logoUrl, fileName]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

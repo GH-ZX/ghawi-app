@@ -5,16 +5,17 @@ import { Couple, Heart } from "./couple";
 import { Monogram } from "./monogram";
 
 type Props = {
+  /** «تمّت دعوتك» over a guest's name, «دعوة خاصة» on the general link. */
   title: string;
   /** "الآنسة هيفاء"; empty on the general link. */
   to: string;
+  /** Over the couple: "إلى حفل زفاف" for a guest, "لحضور حفل زفاف" on the general link. */
+  line: string;
   text: string;
-  /** On the general link: "دعوة خاصة" and "لحضور حفل زفاف", over the couple. */
-  generalTitle: string;
-  generalLine: string;
+  skip: string;
   groom: string;
   bride: string;
-  logoUrl: string | null;
+  logo: { logoUrl: string | null; tint: boolean };
   onDone: () => void;
 };
 
@@ -27,7 +28,7 @@ const FADE_MS = 650;
  * the couple, rising in one after another — then it fades into the
  * envelope.
  */
-export function Splash({ title, to, text, generalTitle, generalLine, groom, bride, logoUrl, onDone }: Props) {
+export function Splash({ title, to, line, text, skip, groom, bride, logo, onDone }: Props) {
   const [leaving, setLeaving] = useState(false);
   const done = useRef(onDone);
 
@@ -53,9 +54,9 @@ export function Splash({ title, to, text, generalTitle, generalLine, groom, brid
       data-leaving={leaving || undefined}
       onClick={() => setLeaving(true)}
       role="dialog"
-      aria-label={to ? `${title} ${to}` : `${generalTitle} ${generalLine}`}
+      aria-label={`${title} ${to || line}`}
     >
-      <Monogram logoUrl={logoUrl} bare className="splash__mono" />
+      <Monogram {...logo} className="splash__mono" />
       {to ? (
         <>
           <p className="splash__title">{title}</p>
@@ -63,8 +64,8 @@ export function Splash({ title, to, text, generalTitle, generalLine, groom, brid
         </>
       ) : (
         <>
-          <p className="splash__title">{generalTitle}</p>
-          <p className="splash__line">{generalLine}</p>
+          <p className="splash__title">{title}</p>
+          <p className="splash__line">{line}</p>
           <Couple as="h1" groom={groom} bride={bride} className="splash__name splash__name--couple" />
         </>
       )}
@@ -76,11 +77,11 @@ export function Splash({ title, to, text, generalTitle, generalLine, groom, brid
       <p className="splash__text">{text}</p>
       {to ? (
         <div className="splash__couple">
-          <span>إلى حفل زفاف</span>
+          {line ? <span>{line}</span> : null}
           <Couple groom={groom} bride={bride} />
         </div>
       ) : null}
-      <span className="splash__skip">انقر للمتابعة</span>
+      {skip ? <span className="splash__skip">{skip}</span> : null}
     </div>
   );
 }

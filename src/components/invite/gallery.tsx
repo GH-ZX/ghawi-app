@@ -14,7 +14,7 @@ const src = (photo: InvitePhoto, size: "thumb" | "full", slug: string) =>
   `/api/invite/photo/${photo.id}?s=${size}&slug=${encodeURIComponent(slug)}`;
 
 /**
- * The wedding photos on the thank-you page: two columns of thumbnails that
+ * The photos, on the invitation or its thank-you page: two columns of thumbnails that
  * fade up as they scroll in, and a full-screen viewer — swipe, arrows,
  * Escape — with the thumbnail standing in until the full photo arrives.
  */
@@ -147,7 +147,7 @@ function Viewer({
         </button>
       </div>
       <div className="viewer__top">
-        <a href={src(photo, "full", slug)} download={`wedding-${index + 1}`} aria-label="تنزيل الصورة">
+        <a href={src(photo, "full", slug)} download={`photo-${index + 1}`} aria-label="تنزيل الصورة">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
