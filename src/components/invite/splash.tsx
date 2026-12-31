@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Couple, Heart } from "./couple";
+import { Couple, Divider } from "./couple";
 import { Monogram } from "./monogram";
 
 type Props = {
@@ -69,11 +69,7 @@ export function Splash({ title, to, line, text, skip, groom, bride, logo, onDone
           <Couple as="h1" groom={groom} bride={bride} className="splash__name splash__name--couple" />
         </>
       )}
-      <span className="splash__rule" aria-hidden="true">
-        <span />
-        <Heart />
-        <span />
-      </span>
+      <Divider className="splash__rule" />
       <p className="splash__text">{text}</p>
       {to ? (
         <div className="splash__couple">

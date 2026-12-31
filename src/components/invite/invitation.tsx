@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
   addressee,
   describeDate,
@@ -18,24 +18,27 @@ import {
   type TokenKey,
 } from "@/lib/invite";
 import { INVITE_ROOT, inviteAddress, MAIN_INVITE } from "@/lib/invite-domains";
+import { inkOf } from "@/lib/invite-looks";
+import { ownColors, type MiddleKey } from "@/lib/invite-style";
 import type { TextKey } from "@/lib/invite-texts";
 import { ContractMark, CoupleSilhouette } from "./art";
-import { inkOf } from "@/lib/invite-looks";
 import { Backdrop, lookProps } from "./backdrop";
 import { DayStrip, MonthGrid } from "./calendar";
 import { Contact } from "./contact";
 import { Countdown } from "./countdown";
-import { Couple, Heart } from "./couple";
+import { Couple, Divider } from "./couple";
 import { Envelope } from "./envelope";
 import { FilmOpening } from "./film-opening";
+import { Frame } from "./frame";
 import { Gallery } from "./gallery";
 import { RuleIconSvg } from "./icons";
-import { BlessingRosette, VerseCartouche } from "./islamic";
+import { Blessing, VerseCartouche } from "./islamic";
 import { ModeToggle } from "./mode-toggle";
 import { Song } from "./song";
 import { Monogram } from "./monogram";
 import { type GuestReply, RsvpForm } from "./rsvp-form";
 import { Splash } from "./splash";
+import { StyleProvider } from "./style-context";
 
 export type InvitationProps = {
   /** The invitation's id: which one the reply, the photos and the calendar belong to. */
@@ -81,6 +84,7 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
   const logo = { logoUrl, tint: config.logoTint };
   const { looks, entrance } = config;
   const page = looks.page;
+  const { own, vars } = ownColors(config.style);
 
   // Once the envelope is gone, each element fades up as it scrolls in — once.
   useEffect(() => {
@@ -155,242 +159,247 @@ export function Invitation({ invite, config, guest, reply, rsvpClosed, logoUrl, 
       </Fragment>
     ));
 
-  return (
-    <div ref={rootRef} className={page.bg || page.mode ? "iv look" : "iv"} data-theme={config.theme} data-mode={page.mode || undefined} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-ink={inkOf(page.bg)} data-opened={opened || undefined} data-instant={instant || undefined}>
-      <Backdrop look={page} page />
-      {/* An invitation made only light or only dark leaves nothing to switch. */}
-      {page.mode ? null : <ModeToggle />}
-      {songUrl && !instant ? <Song src={songUrl} /> : null}
+  /** What stands between the first card and the farewell, in the order the owner gave it. */
+  const middle: Record<MiddleKey, ReactNode> = {
+    // The words.
+    words: (
+      <section {...lookProps(config, "words", "iv-words")}>
+        <Backdrop look={looks.words} />
+        {config.verseEnabled && config.verseText ? <VerseCartouche text={config.verseText} cite={config.verseRef} frame={config.style.verse} /> : null}
+        <p className="iv-opening" data-reveal>
+          {line(config.opening)}
+        </p>
+        <Divider className="iv-ornament" reveal />
+        <p className="iv-line" data-reveal>
+          {line(config.invitationLine)}
+        </p>
+        {config.contractEnabled ? <ContractMark caption={fill(config.contractCaption)} /> : null}
+        {to ? (
+          <div className="iv-for" data-reveal>
+            {t("forLine") ? <span>{t("forLine")}</span> : null}
+            <strong>{to}</strong>
+          </div>
+        ) : null}
+        <p className="iv-personal" data-reveal>
+          {line(guest?.note || config.personalLine)}
+        </p>
+      </section>
+    ),
+    // When.
+    when: date ? (
+      <section {...lookProps(config, "when", "iv-when")}>
+        <Backdrop look={looks.when} />
+        <Kicker>{t("whenTitle")}</Kicker>
+        <div data-reveal>
+          {config.monthEnabled ? <MonthGrid startsAt={config.startsAt} /> : <DayStrip startsAt={config.startsAt} />}
+        </div>
+        <p className="iv-dayline" data-reveal>
+          {date.weekday} {date.day} {date.month} {date.year}
+        </p>
+        <p className="iv-time" data-reveal>
+          {t("timePrefix")} {date.time}
+        </p>
+        {config.hijriEnabled && date.hijri ? (
+          <p className="iv-hijri" data-reveal>
+            {date.hijri}
+          </p>
+        ) : null}
+        {config.countdownEnabled && start ? (
+          <div className="iv-count" data-reveal>
+            <Countdown target={start.getTime()} now={t("countNow")} after={t("countAfter")} />
+          </div>
+        ) : null}
+      </section>
+    ) : null,
+    // Where.
+    venues: parties.length ? (
+    <section {...lookProps(config, "venues", "iv-venues")}>
+      <Backdrop look={looks.venues} />
+      <Kicker>{t(both ? "venuesTitleTwo" : "venuesTitleOne")}</Kicker>
+      {both && t("venuesNote") ? (
+        <p className="iv-venues__note" data-reveal>
+          {t("venuesNote")}
+        </p>
+      ) : null}
+      <div className="iv-venues__list" data-count={parties.length}>
+        {parties.map((key, i) => {
+          const event = config.events[key];
+          return (
+            <article key={key} className="iv-venue" data-reveal style={at(i)}>
+              {event.title ? <h2 className="iv-venue__title">{event.title}</h2> : null}
+              {event.venue ? <p className="iv-venue__name">{event.venue}</p> : null}
+              {event.address ? <p className="iv-venue__address">{event.address}</p> : null}
+              {event.note ? <p className="iv-venue__note">{event.note}</p> : null}
+              {event.mapCoords ? (
+                <div className="iv-map">
+                  <iframe
+                    title={`خريطة ${event.venue || event.title}`}
+                    src={mapEmbedUrl(event.mapCoords)}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              ) : null}
+              <div className="iv-venue__links">
+                {event.mapUrl ? (
+                  <a className="iv-pill iv-pill--solid" href={event.mapUrl} target="_blank" rel="noopener noreferrer">
+                    <PinIcon /> {t("mapButton")}
+                  </a>
+                ) : t("mapSoon") ? (
+                  <span className="iv-pill iv-pill--quiet">{t("mapSoon")}</span>
+                ) : null}
+                {start ? (
+                  <a className="iv-pill" href={`/api/invite/ics?invite=${invite}&party=${key}`} download>
+                    <CalendarIcon /> {t("calendarButton")}
+                  </a>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+    ) : null,
+    // Photos — the section only exists once the admin has added some.
+    photos: photos.length ? <Gallery title={fill(config.inviteGalleryTitle)} photos={photos} slug={slug} look={{ ...lookProps(config, "photos", "gallery"), children: <Backdrop look={looks.photos} /> }} /> : null,
+    // Gentle requests.
+    notes: config.rules.length ? (
+      <section {...lookProps(config, "notes", "iv-notes")}>
+        <Backdrop look={looks.notes} />
+        <Kicker>{fill(config.notesTitle)}</Kicker>
+        {config.rules.map((rule, i) => (
+          <div key={i} className="iv-note" data-reveal style={at(i)}>
+            <span className="iv-note__icon" aria-hidden="true">
+              <RuleIconSvg icon={rule.icon} />
+            </span>
+            {rule.title ? <h3>{fill(rule.title)}</h3> : null}
+            {rule.text ? <p>{fill(rule.text)}</p> : null}
+          </div>
+        ))}
+      </section>
+    ) : null,
+    // RSVP.
+    rsvp: config.rsvpEnabled ? (
+      <section {...lookProps(config, "rsvp", "iv-rsvp")} id="rsvp">
+        <Backdrop look={looks.rsvp} />
+        {config.coupleArtEnabled ? <CoupleSilhouette /> : null}
+        <div className="reply" data-reveal>
+          {t("rsvpTitle") ? <p className="iv-kicker">{t("rsvpTitle")}</p> : null}
+          {t("rsvpQuestion") ? <h2 className="reply__title">{t("rsvpQuestion")}</h2> : null}
+          <RsvpForm key={existing ? "replied" : "new"} invite={invite} slug={slug} guestName={guest ? to : null} existing={existing} closed={rsvpClosed} text={t} />
+        </div>
+      </section>
+    ) : null,
+    // Contact.
+    contact: config.contactEnabled ? <Contact title={fill(config.contactTitle)} text={fill(config.contactText)} contacts={config.contacts} look={{ ...lookProps(config, "contact", "iv-contact"), children: <Backdrop look={looks.contact} /> }} /> : null,
+  };
 
-      {instant ? null : entrance.kind === "film" ? (
-        opened ? null : (
-          <FilmOpening
-            bg={entrance.bg}
-            title={fill(to ? config.splashTitle : config.generalTitle)}
+  return (
+    <StyleProvider style={config.style}>
+      <div ref={rootRef} className={page.bg || page.mode ? "iv look" : "iv"} data-theme={config.theme} data-mode={page.mode || undefined} data-font={config.font} data-name-font={config.nameFont || undefined} data-metal={config.metal} data-own={own} data-ink={inkOf(page.bg)} style={vars} data-opened={opened || undefined} data-instant={instant || undefined}>
+        <Backdrop look={page} page />
+        {/* An invitation made only light or only dark leaves nothing to switch. */}
+        {page.mode ? null : <ModeToggle />}
+        {songUrl && !instant ? <Song src={songUrl} /> : null}
+
+        {instant ? null : entrance.kind === "film" ? (
+          opened ? null : (
+            <FilmOpening
+              bg={entrance.bg}
+              title={fill(to ? config.splashTitle : config.generalTitle)}
+              to={to}
+              line={fill(config.generalLine)}
+              button={t("filmButton")}
+              groom={config.groomShort}
+              bride={config.brideDisplay}
+              dateLine={tokenValue("date", config)}
+              logo={logo}
+              silent={Boolean(songUrl)}
+              theme={config.theme}
+              metal={config.metal}
+              onOpened={onOpened}
+            />
+          )
+        ) : splashDone ? (
+          <Envelope
             to={to}
-            line={fill(config.generalLine)}
-            button={t("filmButton")}
+            label={to ? t("envelopeLabel") : fill(config.generalTitle)}
+            generalLine={fill(config.generalLine)}
+            hint={t("envelopeHint")}
             groom={config.groomShort}
             bride={config.brideDisplay}
             dateLine={tokenValue("date", config)}
             logo={logo}
-            silent={Boolean(songUrl)}
-            theme={config.theme}
-            metal={config.metal}
             onOpened={onOpened}
           />
-        )
-      ) : splashDone ? (
-        <Envelope
-          to={to}
-          label={to ? t("envelopeLabel") : fill(config.generalTitle)}
-          generalLine={fill(config.generalLine)}
-          hint={t("envelopeHint")}
-          groom={config.groomShort}
-          bride={config.brideDisplay}
-          dateLine={tokenValue("date", config)}
-          logo={logo}
-          onOpened={onOpened}
-        />
-      ) : (
-        <Splash
-          title={fill(to ? config.splashTitle : config.generalTitle)}
-          to={to}
-          line={to ? t("splashGuestLine") : fill(config.generalLine)}
-          text={fill(config.splashText)}
-          skip={t("splashSkip")}
-          groom={config.groomShort}
-          bride={config.brideDisplay}
-          logo={logo}
-          onDone={onSplashDone}
-        />
-      )}
+        ) : (
+          <Splash
+            title={fill(to ? config.splashTitle : config.generalTitle)}
+            to={to}
+            line={to ? t("splashGuestLine") : fill(config.generalLine)}
+            text={fill(config.splashText)}
+            skip={t("splashSkip")}
+            groom={config.groomShort}
+            bride={config.brideDisplay}
+            logo={logo}
+            onDone={onSplashDone}
+          />
+        )}
 
-      <main className="iv-main" onClick={instant ? undefined : advance}>
-        {/* The couple, in a square frame */}
-        <section {...lookProps(config, "hero", "iv-hero")}>
-          <Backdrop look={looks.hero} />
-          <div className="frame">
-            <Monogram {...logo} className="frame__mono" />
-            {t("kicker") ? <p className="frame__kicker">{t("kicker")}</p> : null}
-            <Couple as="h1" groom={config.groomShort} bride={config.brideDisplay} className="couple--hero" />
-            {date ? (
-              <p className="frame__date">
-                {date.weekday} {date.day} {date.month} {date.year}
-                <span>
-                  {t("timePrefix")} {date.time}
-                </span>
-              </p>
-            ) : null}
-          </div>
-          {t("heroTap") ? <p className="iv-tap">{t("heroTap")}</p> : null}
-          <span className="iv-cue" aria-hidden="true" />
-        </section>
+        <main className="iv-main" onClick={instant ? undefined : advance}>
+          {/* The couple, in a square frame */}
+          <section {...lookProps(config, "hero", "iv-hero")}>
+            <Backdrop look={looks.hero} />
+            <Frame kind={config.style.frame}>
+              <Monogram {...logo} className="frame__mono" />
+              {t("kicker") ? <p className="frame__kicker">{t("kicker")}</p> : null}
+              <Couple as="h1" groom={config.groomShort} bride={config.brideDisplay} className="couple--hero" />
+              {date ? (
+                <p className="frame__date">
+                  {date.weekday} {date.day} {date.month} {date.year}
+                  <span>
+                    {t("timePrefix")} {date.time}
+                  </span>
+                </p>
+              ) : null}
+            </Frame>
+            {t("heroTap") ? <p className="iv-tap">{t("heroTap")}</p> : null}
+            <span className="iv-cue" aria-hidden="true" />
+          </section>
 
-        {/* The words */}
-        <section {...lookProps(config, "words", "iv-words")}>
-          <Backdrop look={looks.words} />
-          {config.verseEnabled && config.verseText ? <VerseCartouche text={config.verseText} cite={config.verseRef} /> : null}
-          <p className="iv-opening" data-reveal>
-            {line(config.opening)}
-          </p>
-          <Ornament />
-          <p className="iv-line" data-reveal>
-            {line(config.invitationLine)}
-          </p>
-          {config.contractEnabled ? <ContractMark caption={fill(config.contractCaption)} /> : null}
-          {to ? (
-            <div className="iv-for" data-reveal>
-              {t("forLine") ? <span>{t("forLine")}</span> : null}
-              <strong>{to}</strong>
-            </div>
-          ) : null}
-          <p className="iv-personal" data-reveal>
-            {line(guest?.note || config.personalLine)}
-          </p>
-        </section>
+          {config.style.order.map((key) => (
+            <Fragment key={key}>{middle[key]}</Fragment>
+          ))}
 
-        {/* When */}
-        {date ? (
-          <section {...lookProps(config, "when", "iv-when")}>
-            <Backdrop look={looks.when} />
-            <Kicker>{t("whenTitle")}</Kicker>
+          {/* Farewell */}
+          <footer {...lookProps(config, "end", "iv-end")}>
+            <Backdrop look={looks.end} />
+            {config.blessingEnabled && config.blessingText ? <Blessing text={fill(config.blessingText)} emblem={config.style.emblem} /> : null}
+            <p className="iv-end__closing" data-reveal>
+              {line(config.closing)}
+            </p>
             <div data-reveal>
-              {config.monthEnabled ? <MonthGrid startsAt={config.startsAt} /> : <DayStrip startsAt={config.startsAt} />}
+              <Couple groom={config.groomShort} bride={config.brideDisplay} className="couple--end" />
             </div>
-            <p className="iv-dayline" data-reveal>
-              {date.weekday} {date.day} {date.month} {date.year}
-            </p>
-            <p className="iv-time" data-reveal>
-              {t("timePrefix")} {date.time}
-            </p>
-            {config.hijriEnabled && date.hijri ? (
-              <p className="iv-hijri" data-reveal>
-                {date.hijri}
+            {config.families ? (
+              <p className="iv-end__families" data-reveal>
+                {config.families}
               </p>
             ) : null}
-            {config.countdownEnabled && start ? (
-              <div className="iv-count" data-reveal>
-                <Countdown target={start.getTime()} now={t("countNow")} after={t("countAfter")} />
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        {/* Where */}
-        {parties.length ? (
-        <section {...lookProps(config, "venues", "iv-venues")}>
-          <Backdrop look={looks.venues} />
-          <Kicker>{t(both ? "venuesTitleTwo" : "venuesTitleOne")}</Kicker>
-          {both && t("venuesNote") ? (
-            <p className="iv-venues__note" data-reveal>
-              {t("venuesNote")}
-            </p>
-          ) : null}
-          <div className="iv-venues__list" data-count={parties.length}>
-            {parties.map((key, i) => {
-              const event = config.events[key];
-              return (
-                <article key={key} className="iv-venue" data-reveal style={at(i)}>
-                  {event.title ? <h2 className="iv-venue__title">{event.title}</h2> : null}
-                  {event.venue ? <p className="iv-venue__name">{event.venue}</p> : null}
-                  {event.address ? <p className="iv-venue__address">{event.address}</p> : null}
-                  {event.note ? <p className="iv-venue__note">{event.note}</p> : null}
-                  {event.mapCoords ? (
-                    <div className="iv-map">
-                      <iframe
-                        title={`خريطة ${event.venue || event.title}`}
-                        src={mapEmbedUrl(event.mapCoords)}
-                        loading="lazy"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : null}
-                  <div className="iv-venue__links">
-                    {event.mapUrl ? (
-                      <a className="iv-pill iv-pill--solid" href={event.mapUrl} target="_blank" rel="noopener noreferrer">
-                        <PinIcon /> {t("mapButton")}
-                      </a>
-                    ) : t("mapSoon") ? (
-                      <span className="iv-pill iv-pill--quiet">{t("mapSoon")}</span>
-                    ) : null}
-                    {start ? (
-                      <a className="iv-pill" href={`/api/invite/ics?invite=${invite}&party=${key}`} download>
-                        <CalendarIcon /> {t("calendarButton")}
-                      </a>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-        ) : null}
-
-        {/* Photos — the section only exists once the admin has added some */}
-        {photos.length ? <Gallery title={fill(config.inviteGalleryTitle)} photos={photos} slug={slug} look={{ ...lookProps(config, "photos", "gallery"), children: <Backdrop look={looks.photos} /> }} /> : null}
-
-        {/* Gentle requests */}
-        {config.rules.length ? (
-          <section {...lookProps(config, "notes", "iv-notes")}>
-            <Backdrop look={looks.notes} />
-            <Kicker>{fill(config.notesTitle)}</Kicker>
-            {config.rules.map((rule, i) => (
-              <div key={i} className="iv-note" data-reveal style={at(i)}>
-                <span className="iv-note__icon" aria-hidden="true">
-                  <RuleIconSvg icon={rule.icon} />
-                </span>
-                {rule.title ? <h3>{fill(rule.title)}</h3> : null}
-                {rule.text ? <p>{fill(rule.text)}</p> : null}
-              </div>
-            ))}
-          </section>
-        ) : null}
-
-        {/* RSVP */}
-        {config.rsvpEnabled ? (
-          <section {...lookProps(config, "rsvp", "iv-rsvp")} id="rsvp">
-            <Backdrop look={looks.rsvp} />
-            {config.coupleArtEnabled ? <CoupleSilhouette /> : null}
-            <div className="reply" data-reveal>
-              {t("rsvpTitle") ? <p className="iv-kicker">{t("rsvpTitle")}</p> : null}
-              {t("rsvpQuestion") ? <h2 className="reply__title">{t("rsvpQuestion")}</h2> : null}
-              <RsvpForm key={existing ? "replied" : "new"} invite={invite} slug={slug} guestName={guest ? to : null} existing={existing} closed={rsvpClosed} text={t} />
+            <div className="iv-end__mark" data-reveal>
+              <Monogram {...logo} className="iv-end__mono" />
             </div>
-          </section>
-        ) : null}
-
-        {/* Contact */}
-        {config.contactEnabled ? <Contact title={fill(config.contactTitle)} text={fill(config.contactText)} contacts={config.contacts} look={{ ...lookProps(config, "contact", "iv-contact"), children: <Backdrop look={looks.contact} /> }} /> : null}
-
-        {/* Farewell */}
-        <footer {...lookProps(config, "end", "iv-end")}>
-          <Backdrop look={looks.end} />
-          {config.blessingEnabled && config.blessingText ? <BlessingRosette text={fill(config.blessingText)} /> : null}
-          <p className="iv-end__closing" data-reveal>
-            {line(config.closing)}
-          </p>
-          <div data-reveal>
-            <Couple groom={config.groomShort} bride={config.brideDisplay} className="couple--end" />
-          </div>
-          {config.families ? (
-            <p className="iv-end__families" data-reveal>
-              {config.families}
-            </p>
-          ) : null}
-          <div className="iv-end__mark" data-reveal>
-            <Monogram {...logo} className="iv-end__mono" />
-          </div>
-          {t("footer") ? <p className="iv-end__site">{t("footer")}</p> : null}
-          {invite === MAIN_INVITE && t("credit") ? (
-            <a className="iv-credit" href={`https://${INVITE_ROOT}`} target="_blank" rel="noopener">
-              {t("credit")}
-            </a>
-          ) : null}
-        </footer>
-      </main>
-    </div>
+            {t("footer") ? <p className="iv-end__site">{t("footer")}</p> : null}
+            {invite === MAIN_INVITE && t("credit") ? (
+              <a className="iv-credit" href={`https://${INVITE_ROOT}`} target="_blank" rel="noopener">
+                {t("credit")}
+              </a>
+            ) : null}
+          </footer>
+        </main>
+      </div>
+    </StyleProvider>
   );
 }
 
@@ -401,17 +410,6 @@ function Kicker({ children }: { children: string }) {
     <p className="iv-kicker" data-reveal>
       {children}
     </p>
-  );
-}
-
-/** A thin gold rule with a small heart at its centre. */
-function Ornament() {
-  return (
-    <span className="iv-ornament" aria-hidden="true" data-reveal>
-      <span />
-      <Heart />
-      <span />
-    </span>
   );
 }
 

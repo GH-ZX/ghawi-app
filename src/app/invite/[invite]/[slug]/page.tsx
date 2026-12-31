@@ -120,8 +120,11 @@ export default async function InvitePage({ params, searchParams }: PageProps) {
   // Look previews are cosmetic; the thank-you page and its photos before the
   // day is over, and the live preview, are for whoever may edit this invitation.
   const editor = preview && (query.ended !== undefined || query.live !== undefined) && (await isEditor(invite));
+  const ownTheme = guest?.theme && guest.theme !== result.config.theme;
   const config: InviteConfig = {
     ...result.config,
+    // A guest's own theme brings its own colours.
+    style: ownTheme ? { ...result.config.style, main: "", trim: "" } : result.config.style,
     theme: preview && isInviteTheme(query.theme) ? query.theme : (guest?.theme ?? result.config.theme),
     font: preview && isInviteFont(query.font) ? query.font : result.config.font,
     metal: preview && isInviteMetal(query.metal) ? query.metal : result.config.metal,

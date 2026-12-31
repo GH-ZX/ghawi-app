@@ -224,3 +224,23 @@
 .ivl__themes { display: flex; flex-wrap: wrap; gap: 8px; }
 .ivl__theme { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: inherit; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
 .ivl__theme[aria-checked="true"] { border-color: var(--accent); background: var(--tile); }
+
+/* Drawings, frames, own colours, the sections' order */
+.ivs__shapes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+.ivs__shape { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 9px; font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: inherit; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; }
+.ivs__shape[aria-checked="true"] { border-color: var(--accent); background: var(--tile); }
+.ivs__drawn { --drawn-on: var(--surface); display: grid; place-items: center; width: 60px; height: 56px; color: var(--accent-text); }
+.ivs__shape[aria-checked="true"] .ivs__drawn { --drawn-on: var(--tile); }
+.ivs__drawn svg { width: 100%; height: 100%; overflow: visible; }
+.ivs__letter { font-size: 30px; font-weight: 700; line-height: 1; }
+.ivs__colors { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.ivs__color { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 16px; }
+.ivs__color label { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ivs__color input { width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: none; cursor: pointer; overflow: hidden; }
+.ivs__color input::-webkit-color-swatch-wrapper { padding: 0; }
+.ivs__color input::-webkit-color-swatch { border: 0; }
+.ivs__order { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 460px; }
+.ivs__order li { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 14px; padding-inline-end: 6px; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; font-weight: 600; }
+.ivs__order li > :first-child { flex: 1; }
+.ivs__order li[data-off] { border-style: dashed; color: var(--muted); }
+.ivs__order .btn { min-width: 44px; min-height: 40px; }

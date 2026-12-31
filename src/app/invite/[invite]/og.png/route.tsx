@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { linkPicture, PNG } from "@/lib/invite-public";
 import { imageVersions, inviteDb, linkPictures, loadConfig, photosBucket, readData } from "@/lib/invite-server";
-import { metalColor, THEME_SWATCHES } from "@/lib/invite";
+import { pictureColors } from "@/lib/invite";
 import { logoSrc, markFrame, mix, parseLogo, ringsMark, svgSrc, tintLogo } from "@/lib/invite-mark";
 
 export const dynamic = "force-dynamic";
@@ -33,13 +33,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ invite: st
   const { key } = picture;
   const [config, versions] = await Promise.all([loadConfig(db, invite), imageVersions(db, invite)]);
   const row = versions.logo ? await readData(db, invite, "logo") : null;
-  const [paper, main] = THEME_SWATCHES[config.theme];
+  const { paper, main, gold } = pictureColors(config);
   const logo = parseLogo(row?.value);
   const tinted = config.logoTint && logo ? tintLogo(logo, IVORY) : null;
   // A picture that can't be recoloured keeps its colours, on the theme's paper.
   const light = Boolean(logo && !tinted);
   const mark = tinted ? svgSrc(tinted) : logo ? logoSrc(logo) : svgSrc(ringsMark(IVORY, 480));
-  const line = light ? metalColor(config.metal, config.theme) : IVORY;
+  const line = light ? gold : IVORY;
   const background = light
     ? `radial-gradient(circle at 50% 45%, ${mix(paper, "#ffffff", 0.6)} 0%, ${paper} 60%, ${mix(paper, main, 0.12)} 100%)`
     : `radial-gradient(circle at 50% 45%, ${mix(main, "#ffffff", 0.14)} 0%, ${main} 45%, ${mix(main, "#000000", 0.3)} 100%)`;

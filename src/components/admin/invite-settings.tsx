@@ -30,11 +30,13 @@ import {
   type TokenKey,
 } from "@/lib/invite";
 import { MAIN_INVITE } from "@/lib/invite-domains";
-import { BACKDROP_LABELS, hasLook, isReady, LOOK_KEYS } from "@/lib/invite-looks";
+import { BACKDROP_LABELS, hasLook, isReady, LOOK_KEYS, SECTIONS } from "@/lib/invite-looks";
+import { DIVIDER_LABELS, EMBLEM_LABELS, FRAME_LABELS, type InviteStyle } from "@/lib/invite-style";
 import { TEXT_KEYS, textDef, type TextGroup, type TextKey } from "@/lib/invite-texts";
 import { useInvite } from "./invite-context";
 import { BackdropPicker, LooksEditor, useMedia } from "./invite-looks";
 import { LogoField, ShareField, SongField } from "./invite-media";
+import { OrderEditor, OwnColors, ShapesEditor } from "./invite-shapes";
 
 const STATUS_LABEL = { auto: "تلقائي", live: "مفعّلة دائماً", ended: "منتهية" } as const;
 
@@ -88,6 +90,7 @@ export function SettingsView({
   const dirty = JSON.stringify(c) !== JSON.stringify(saved);
 
   const set = <K extends keyof InviteConfig>(key: K, value: InviteConfig[K]) => setC((current) => ({ ...current, [key]: value }));
+  const setStyle = (change: Partial<InviteStyle>) => setC((current) => ({ ...current, style: { ...current.style, ...change } }));
   const setText = (key: TextKey, value: string) => setC((current) => ({ ...current, texts: { ...current.texts, [key]: value } }));
   const setEvent = <K extends keyof InviteEvent>(party: PartyKey, key: K, value: InviteEvent[K]) =>
     setC((current) => ({ ...current, events: { ...current.events, [party]: { ...current.events[party], [key]: value } } }));
@@ -161,6 +164,8 @@ export function SettingsView({
   const parties = openParties(c);
   const partyName = (party: PartyKey) => c.events[party].title || PARTY_FALLBACK[party];
   const date = tokenValue("date", c);
+  /** Which sections have something to show; the photos are kept apart from the settings, so theirs is only said there. */
+  const shows = { words: true, when: Boolean(date), venues: parties.length > 0, photos: true, notes: c.rules.length > 0, rsvp: c.rsvpEnabled, contact: c.contactEnabled && c.contacts.length > 0 };
 
   return (
     <div className="ivp__studio">
@@ -283,8 +288,17 @@ export function SettingsView({
               </Pick>
             ))}
           </Picker>
+          <OwnColors style={c.style} theme={{ main: THEME_SWATCHES[c.theme][1], trim: metalColor(c.metal, c.theme) }} onChange={setStyle} />
           <FontPicker label="خط الدعوة" value={c.font} onPick={(f) => f && set("font", f)} sample={`${c.groomShort} ♥ ${c.brideDisplay}`} />
           <FontPicker label="خط الأسماء والعناوين" value={c.nameFont} onPick={(f) => set("nameFont", f)} sample={`${c.groomShort} ♥ ${c.brideDisplay}`} follow />
+        </Section>
+
+        <Section title="الأشكال والزخارف" note={`${EMBLEM_LABELS[c.style.emblem]} · ${FRAME_LABELS[c.style.frame]} · ${DIVIDER_LABELS[c.style.divider]}`} at="" go={setSection}>
+          <ShapesEditor style={c.style} onChange={setStyle} go={setSection} />
+        </Section>
+
+        <Section title="ترتيب الأقسام" note={c.style.order.map((key) => SECTIONS[key].label).join(" · ")} at="" go={setSection}>
+          <OrderEditor order={c.style.order} hidden={(key) => !shows[key]} onChange={setStyle} go={setSection} />
         </Section>
 
         <Section
@@ -433,7 +447,7 @@ export function SettingsView({
           {text("verseRef", "المرجع")}
           {check("contractEnabled", "رمز عقد القران (لفافة بختم وريشة) تحت جملة الدعوة")}
           {phrase("contractCaption", "العبارة تحته")}
-          {check("blessingEnabled", "النجمة الثمانية مع الخاتمين والدعاء قبل الختام")}
+          {check("blessingEnabled", "الدعاء قبل الختام، ومعه الرسم المختار في «الأشكال والزخارف»")}
           {phrase("blessingText", "الدعاء", undefined, true)}
         </Section>
 

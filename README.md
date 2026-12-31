@@ -254,6 +254,13 @@ leave a new database alone.
   itself, and takes over when it has arrived. It stops out of sight, and is left out with
   data saving or reduced motion. Uploads go
   to R2 (`media/<id>/`) and can't be deleted while an invitation shows them.
+- **Drawings, own colours, order** (`src/lib/invite-style.ts`, `drawings.tsx`, editor →
+  «الأشكال والزخارف»): the drawing over the closing blessing, the frame round the names, the
+  verse's frame, the mark between lines and between the names, and the names' size. Two
+  colours can replace the theme's; each is made readable on light and on dark, and the link
+  picture, the tab icon and the QR cards follow it. The sections between the first card and
+  the farewell go in any order. To add a drawing: its key and label in `invite-style.ts`,
+  its shape in `DRAWN`.
 - **The opening** is the envelope, or a film (`film-opening.tsx`): its first frame behind the
   names until the guest taps, then the film full screen, up to 12 s, then the page. Where the
   film hasn't arrived by the tap, its still comes closer for a moment and the page opens.
