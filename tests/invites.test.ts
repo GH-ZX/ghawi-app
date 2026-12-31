@@ -116,7 +116,7 @@ describe("splitting the one invitation (0010, 0011)", () => {
       events: { men: { title: "", venue: "" }, women: { title: "حفل النساء", venue: "صالة" } }, startsAt: "2027-01-13T17:00",
     };
     db.prepare(`UPDATE invite_settings SET value = ?1, updated_at = '2026-12-30T10:00:00.000Z' WHERE key = 'config'`).run(JSON.stringify(edited));
-    db.exec(`INSERT INTO invite_settings (key, value, updated_at) VALUES ('song', '{"version":"1"}', '2026-12-30T00:00:00.000Z')`);
+    db.exec(`INSERT INTO invite_settings (key, value, updated_at) VALUES ('song', '{"version":"1"}', '2026-12-30T00:00:00.000Z'), ('logo', 'data:image/png;base64,AAAA', '2026-12-30T00:00:00.000Z')`);
     db.exec(`INSERT INTO invite_guests (id, slug, name, created_at) VALUES (1, 'old', 'Old', '2026-10-20T00:00:00.000Z'), (2, 'new', 'New', '2026-12-30T00:00:00.000Z')`);
     db.exec(`INSERT INTO invite_rsvps (guest_id, name, attending, created_at) VALUES (1, 'Old', 1, '2026-12-31T00:00:00.000Z'), (NULL, 'Then', 1, '2026-10-21T00:00:00.000Z'), (NULL, 'Now', 1, '2026-12-31T00:00:00.000Z')`);
     db.exec(`INSERT INTO invite_photos (id, width, height, full_type, thumb_type, created_at) VALUES ('p', 1, 1, 'a', 'a', '2026-11-02T00:00:00.000Z')`);
@@ -132,13 +132,15 @@ describe("splitting the one invitation (0010, 0011)", () => {
     expect(all(db, `SELECT invite, key FROM invite_data WHERE key <> 'config' ORDER BY invite, key`)).toEqual([
       { invite: "ahmed", key: "logo" }, { invite: "sero", key: "logo" }, { invite: "sero", key: "song" },
     ]);
+    // Both logos are the drawn ones, which can take a colour.
+    expect(all(db, `SELECT invite FROM invite_data WHERE key = 'logo' AND value LIKE 'data:image/svg+xml%' ORDER BY invite`)).toEqual([{ invite: "ahmed" }, { invite: "sero" }]);
     expect(all(db, `SELECT slug, invite FROM invite_guests ORDER BY id`)).toEqual([{ slug: "old", invite: "ahmed" }, { slug: "new", invite: "sero" }]);
     expect(all(db, `SELECT name, invite FROM invite_rsvps ORDER BY id`)).toEqual([
       { name: "Old", invite: "ahmed" }, { name: "Then", invite: "ahmed" }, { name: "Now", invite: "sero" },
     ]);
     expect(all(db, `SELECT invite FROM invite_photos`)).toEqual([{ invite: "ahmed" }]);
     // What the site ran on is still there, should this have to be undone.
-    expect(all(db, `SELECT key FROM invite_settings ORDER BY key`)).toEqual([{ key: "config" }, { key: "song" }]);
+    expect(all(db, `SELECT key FROM invite_settings ORDER BY key`)).toEqual([{ key: "config" }, { key: "logo" }, { key: "song" }]);
   });
 
   it("makes only the general invitation on a new database", () => {

@@ -31,7 +31,7 @@
 .ivp__slug .input { border: 0; background: transparent; padding-inline-start: 2px; font-family: var(--font-mono); }
 .ivp__slug .input:focus { box-shadow: none; }
 .ivp__slug:focus-within { border-color: var(--accent); }
-.ivp .textarea.ivp__short { min-height: 70px; }
+.ivp .textarea.ivp__short { min-height: 70px; field-sizing: content; }
 
 .ivp__settings { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ivp__rules { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }

@@ -656,7 +656,7 @@ button {
   height: auto;
 }
 .env__couple {
-  font-size: calc(clamp(24px, 7.4vw, 34px) * var(--display-scale));
+  font-size: calc(clamp(24px, 7.4vw, 34px) * var(--display-scale) * var(--fit, 1));
 }
 .env__card-date {
   font-family: var(--text);
@@ -902,7 +902,7 @@ button {
   word-spacing: 0.2em;
 }
 .couple--hero {
-  font-size: calc(18.5cqi * var(--display-scale));
+  font-size: calc(18.5cqi * var(--display-scale) * var(--fit, 1));
   gap: 0.28em;
   margin: 1cqi 0;
 }
@@ -1514,7 +1514,7 @@ button {
   max-width: 20em;
 }
 .couple--end {
-  font-size: calc(clamp(36px, 10vw, 48px) * var(--display-scale));
+  font-size: calc(clamp(36px, 10vw, 48px) * var(--display-scale) * var(--fit, 1));
 }
 .iv-end__families {
   font-family: var(--text);
@@ -2097,7 +2097,7 @@ button {
   animation-delay: 0.5s;
 }
 .splash__name--couple {
-  font-size: calc(clamp(40px, 12vw, 60px) * var(--display-scale));
+  font-size: calc(clamp(40px, 12vw, 60px) * var(--display-scale) * var(--fit, 1));
 }
 
 /* ------------------------------------------------------------------ *

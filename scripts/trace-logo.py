@@ -1,8 +1,7 @@
-"""Trace the engagement logo (أ إ, two interlaced alefs) into clean SVG paths.
+"""Trace a logo's picture (dark on light) into a clean SVG, ready to upload to an invitation.
 
 Usage (from the repo root; needs `pip install opencv-python-headless potracer`):
-  python scripts/trace-logo.py src/assets/invite/logo-source.jpg public/invite-logo.svg src/lib/invite-logo.ts
-
+  python scripts/trace-logo.py src/assets/invite/logo-source.jpg logo.svg
 
   1. Upscale 6× (bicubic) and blur lightly: removes JPEG stair-steps.
   2. Threshold, then fill small enclosed holes: removes the faint grey "V"
@@ -15,7 +14,7 @@ import cv2
 import numpy as np
 import potrace
 
-src, out_svg, out_ts = sys.argv[1], sys.argv[2], sys.argv[3]
+src, out_svg = sys.argv[1], sys.argv[2]
 S = 6
 
 img = cv2.imread(src, cv2.IMREAD_GRAYSCALE)
@@ -66,17 +65,5 @@ print(f"viewBox 0 0 {f(vw)} {f(vh)} | curves {len(parts)} | path chars {len(path
 with open(out_svg, "w", encoding="utf-8") as fh:
     fh.write(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f(vw)} {f(vh)}">'
-        f'<title>أ إ — Ahmed and his bride</title>'
         f'<path fill="#1a1a1a" fill-rule="evenodd" d="{path}"/></svg>\n'
-    )
-with open(out_ts, "w", encoding="utf-8") as fh:
-    fh.write(
-        "/*\n"
-        " * The couple's logo — أ and إ as two interlaced alefs, the hamza above the\n"
-        " * first and below the second — from the engagement. Traced from the original\n"
-        " * artwork (src/assets/invite/logo-source.jpg) by scripts/trace-logo.py:\n"
-        " * JPEG edges smoothed, a stray overlap line inside the first stroke removed.\n"
-        " */\n\n"
-        f"export const LOGO_VIEWBOX = {{ width: {f(vw)}, height: {f(vh)} }};\n\n"
-        f'export const LOGO_PATH = "{path}";\n'
     )

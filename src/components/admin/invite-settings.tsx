@@ -248,7 +248,7 @@ export function SettingsView({
                     <label className="field ivp__wide">
                       <span className="field__label">رابط الموقع على الخريطة</span>
                       <input className="input" dir="ltr" type="url" value={event.mapUrl} onChange={(e) => setEvent(party, "mapUrl", e.target.value)} placeholder="https://maps.app.goo.gl/…" />
-                      <span className="hint">من خرائط Google: شارك، ثم نسخ الرابط. الخريطة تظهر بعد الحفظ.</span>
+                      <span className="hint">من خرائط Google: شارك، ثم نسخ الرابط. الزر يفتحه، وتظهر معه خريطة صغيرة بعد الحفظ إن كان في الرابط إحداثيات المكان.</span>
                     </label>
                     {field("note", "ملاحظة (اختياري)", "مثلاً: يوجد موقف سيارات بجانب الصالة")}
                   </div>

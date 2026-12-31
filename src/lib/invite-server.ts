@@ -71,20 +71,8 @@ export async function inviteExists(db: D1Database | null, invite: string): Promi
 
 export async function loadConfig(db: D1Database | null, invite: string): Promise<InviteConfig> {
   const row = await readData(db, invite, "config");
-  if (!db || !row) return DEFAULT_CONFIG;
   try {
-    const config = sanitizeConfig(JSON.parse(row.value));
-    // A map link saved before maps were drawn: look its point up once and keep it.
-    const missing = Object.values(config.events).some((e) => e.mapUrl && !e.mapCoords);
-    if (!missing) return config;
-    const filled = await withMapCoords(config);
-    if (Object.values(filled.events).some((e, i) => e.mapCoords !== Object.values(config.events)[i].mapCoords)) {
-      await db
-        .prepare(`UPDATE invite_data SET value = ?1 WHERE invite = ?2 AND key = 'config'`)
-        .bind(JSON.stringify(filled), invite)
-        .run();
-    }
-    return filled;
+    return row ? sanitizeConfig(JSON.parse(row.value)) : DEFAULT_CONFIG;
   } catch {
     return DEFAULT_CONFIG;
   }
